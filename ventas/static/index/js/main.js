@@ -94,11 +94,13 @@ function eliminarProducto(id) {
   document.getElementById("id_producto_eliminar").value = id;
 }
 
-function editarPersonal(id, nombre, telefono, cargo) {
+function editarPersonal(id, nombre, apellido, codigo,telefono, email) {
   document.getElementById("id_personal_editar").value = id;
   document.getElementById("nombre_editar").value = nombre;
+  document.getElementById("apellido_editar").value = apellido;
+  document.getElementById("codigo_editar").value = codigo;
   document.getElementById("telefono_editar").value = telefono;
-  document.getElementById("cargo_editar").value = cargo;
+  document.getElementById("email_editar").value = email;
 }
 
 function eliminarPersonal(id) {
