@@ -9,4 +9,7 @@ urlpatterns = [
     path("clientes/delete/", views.clientes_delete_view, name="DeleteCliente"),
     path("productos/", views.productos_view, name="productos"),
     path("productos/add/", views.productos_add_view, name="AddProducto"),
+    path("add_venta/", views.add_ventas.as_view(), name="AddVenta"),
+    path("export/", views.export_pdf_view, name="ExportPDF"),
+    path("export/<id>/<iva>", views.export_pdf_view, name="ExportPDF"),
 ]
