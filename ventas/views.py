@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
 from .models import cliente, productos
-from .forms import AddClienteForm, EditClienteForm
+from .forms import AddClienteForm, EditClienteForm, AddProductoForm
 from django.contrib import messages
 
 
@@ -56,3 +56,30 @@ def clientes_delete_view(request):
         customer = cliente.objects.get(pk=request.POST.get("id_personal_eliminar"))
         customer.delete()
     return redirect("clientes")
+
+
+#################################  Sección para productos #################################
+
+
+def productos_view(request):
+    products = productos.objects.all()
+    form_products = AddProductoForm()
+    # form_customer_edit = EditClienteForm()
+    context = {
+        "productos": products,
+        "form_products": form_products,
+        # "form_customer_edit": form_customer_edit,
+    }
+    return render(request, "productos.html", context=context)
+
+
+def productos_add_view(request):
+    if request.POST:
+        form_product = AddProductoForm(request.POST, request.FILES)
+        if form_product.is_valid():
+            try:
+                form_product.save()
+            except:
+                messages.error(request, "Error al agregar el producto")
+                return redirect("productos")
+    return redirect("productos")
