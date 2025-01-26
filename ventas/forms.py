@@ -1,5 +1,5 @@
 from django import forms
-from ventas.models import cliente
+from ventas.models import cliente, productos
 
 
 class AddClienteForm(forms.ModelForm):
@@ -67,4 +67,18 @@ class EditClienteForm(forms.ModelForm):
                     "placeholder": "Ingrese el email del cliente",
                 }
             ),
+        }
+
+
+######################################## Sección para productos ########################################
+class AddProductoForm(forms.ModelForm):
+    class Meta:
+        model = productos
+        fields = ("nombre", "sku", "codigo_barras", "stock", "precio")
+        labels = {
+            "nombre": "Nombre",
+            "sku": "SKU",
+            "codigo_barras": "Codigo de barras",
+            "stock": "Stock",
+            "precio": "Precio",
         }
