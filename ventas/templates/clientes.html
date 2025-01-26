@@ -1,0 +1,11 @@
+{% extends "base.html" %} {% load static %} {% block content %}
+<div>
+  <h1>Home customers</h1>
+  <p>This is the home page.</p>
+  {% for i in clientes %}
+  <p>{{i.nombre}}</p>
+  <p>{{i.apellido}}</p>
+  <p>{{i.codigo}}</p>
+  {% endfor %}
+</div>
+{% endblock %}
