@@ -1,5 +1,5 @@
 from django.contrib import admin
-from ventas.models import cliente, productos
+from ventas.models import cliente, productos, company
 
 
 # Register your models here.
@@ -25,5 +25,17 @@ class productosAdmin(admin.ModelAdmin):
     fieldsets = ()
 
 
+class companyAdmin(admin.ModelAdmin):
+    list_display = ("nombre", "direccion", "telefono")
+    search_fields = ("nombre", "direccion")
+    readonly_fields = ("created_at", "updated_at")
+    list_per_page = 50
+    ordering = ("nombre",)
+    list_filter = ()
+    filter_horizontal = ()
+    fieldsets = ()
+
+
+admin.site.register(company, companyAdmin)
 admin.site.register(productos, productosAdmin)
 admin.site.register(cliente, clienteAdmin)

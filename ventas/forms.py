@@ -82,3 +82,49 @@ class AddProductoForm(forms.ModelForm):
             "stock": "Stock",
             "precio": "Precio",
         }
+
+
+class EditProductoForm(forms.ModelForm):
+    class Meta:
+        model = productos
+        fields = ("sku", "codigo_barras", "stock", "precio")
+        labels = {
+            "sku": "SKU",
+            "codigo_barras": "Codigo de Barras",
+            "stock": "Cantidad",
+            "precio": "Precio",
+        }
+        widgets = {
+            "sku": forms.TextInput(
+                attrs={
+                    "type": "text",
+                    "id": "sku_editar",
+                    "class": "form-control",
+                    "placeholder": "Ingrese el sku del producto",
+                }
+            ),
+            "codigo_barras": forms.TextInput(
+                attrs={
+                    "type": "text",
+                    "id": "codigo_barras_editar",
+                    "class": "form-control",
+                    "placeholder": "Ingrese el codigo de barras del producto",
+                }
+            ),
+            "stock": forms.NumberInput(
+                attrs={
+                    "type": "number",
+                    "id": "stock_editar",
+                    "class": "form-control",
+                    "placeholder": "Ingrese la cantidad del producto",
+                }
+            ),
+            "precio": forms.NumberInput(
+                attrs={
+                    "type": "number",
+                    "id": "precio_editar",
+                    "class": "form-control",
+                    "placeholder": "Ingrese el precio del producto",
+                }
+            ),
+        }

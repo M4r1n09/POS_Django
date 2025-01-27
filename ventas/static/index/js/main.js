@@ -93,6 +93,13 @@ function eliminarPreventivo(id) {
 function eliminarProducto(id) {
   document.getElementById("id_producto_eliminar").value = id;
 }
+function editarProducto(id, sku, codigo_barras, stock, precio) {
+  document.getElementById("id_producto_editar").value = id;
+  document.getElementById("sku_editar").value = sku;
+  document.getElementById("codigo_barras_editar").value = codigo_barras;
+  document.getElementById("stock_editar").value = stock;
+  document.getElementById("precio_editar").value = precio;
+}
 
 function editarPersonal(id, nombre, apellido, codigo,telefono, email) {
   document.getElementById("id_personal_editar").value = id;
