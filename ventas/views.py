@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
 from .models import cliente, productos, Egreso, ProductosEgreso
-from .forms import AddClienteForm, EditClienteForm, AddProductoForm
+from .forms import AddClienteForm, EditClienteForm, AddProductoForm, EditProductoForm
 from django.contrib import messages
 from django.views.generic import ListView
 from django.http import JsonResponse, HttpResponse
@@ -71,11 +71,11 @@ def clientes_delete_view(request):
 def productos_view(request):
     products = productos.objects.all()
     form_products = AddProductoForm()
-    # form_customer_edit = EditClienteForm()
+    form_producto_edit = EditProductoForm()
     context = {
         "productos": products,
         "form_products": form_products,
-        # "form_customer_edit": form_customer_edit,
+        "form_producto_edit": form_producto_edit,
     }
     return render(request, "productos.html", context=context)
 
@@ -89,6 +89,30 @@ def productos_add_view(request):
             except:
                 messages.error(request, "Error al agregar el producto")
                 return redirect("productos")
+    return redirect("productos")
+
+
+def productos_edit_view(request):
+    if request.POST:
+        print(request.POST)
+        product = productos.objects.get(pk=request.POST.get("id_producto_editar"))
+        form_edit_product = EditProductoForm(
+            request.POST, request.FILES, instance=product
+        )
+        if form_edit_product.is_valid():
+            try:
+                form_edit_product.save()
+            except:
+                messages.error(request, "Error al agregar cliente")
+                return redirect("productos")
+    return redirect("productos")
+
+
+def producto_delete_view(request):
+    if request.POST:
+        # print(request.POST)
+        product = productos.objects.get(pk=request.POST.get("id_producto_eliminar"))
+        product.delete()
     return redirect("productos")
 
 
@@ -124,6 +148,12 @@ class add_ventas(ListView):
             data["error"] = str(e)
 
         return JsonResponse(data, safe=False)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["productos_lista"] = productos.objects.all()
+        context["clientes_lista"] = cliente.objects.all()
+        return context
 
 
 def export_pdf_view(request, id, iva):

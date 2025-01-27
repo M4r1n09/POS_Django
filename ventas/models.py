@@ -3,6 +3,23 @@ from django.forms import model_to_dict
 
 
 # Create your models here.
+class company(models.Model):
+    nombre = models.CharField(max_length=50)
+    direccion = models.CharField(max_length=100)
+    telefono = models.CharField(max_length=15)
+    email = models.EmailField(max_length=100)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Company"
+        verbose_name_plural = "Companys"
+        ordering = ["nombre"]
+
+    def __str__(self):
+        return self.nombre
+
+
 class cliente(models.Model):
     nombre = models.CharField(max_length=50)
     apellido = models.CharField(max_length=50)
