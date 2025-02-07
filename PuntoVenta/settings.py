@@ -12,9 +12,17 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 
 from pathlib import Path
 import os
+import environ
+
+env = environ.Env(
+    # set casting, default value
+    DEBUG=(bool, True)
+)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+environ.Env.read_env(os.path.join(BASE_DIR, ".env"))
 
 
 # Quick-start development settings - unsuitable for production
@@ -32,6 +40,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    "jazzmin",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -42,6 +51,28 @@ INSTALLED_APPS = [
     "widget_tweaks",
     "django.contrib.humanize",
 ]
+
+"""Configuracion de Jazzmin"""
+JAZZMIN_SETTINGS = {
+    "site_title": "Point Of Sale Marín",
+    "site_header": "POS Marín",
+    "site_brand": env("NAME_PROJECT"),  # Nombre del proyecto
+    "site_logo": "index/img/logo_empresarial_.png",
+    "login_logo": "index/img/logo_empresarial_.svg",
+    "welcome_sign": "Bienvenido al admin",
+    "copyright": "Erick Marín",
+    "show_sidebar": True,
+    "hide_models": [],
+    "icons": {
+        "ventas.cliente": "fa fa-users",
+        "ventas.company": "fas fa-building",
+        "ventas.productos": "fa fa-cubes",
+        "ventas.Egreso": "fa fa-cogs",
+        "ventas.ProductosEgreso": "fa fa-shopping-cart",
+    },
+    "show_ui_builder": False,
+    "theme": "cyborg",
+}
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

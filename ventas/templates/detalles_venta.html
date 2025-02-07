@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="card w-full max-w-4xl mx-auto">
+
+    <div class="card-header">
+        <h2 class="card-title text-2xl">Detalles de Venta</h2>
+    </div>
+    <div class="card-content">
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="flex items-center">
+                <i class="icon-package mr-2"></i>
+                <span class="font-semibold">Número de Orden:</span>
+                <span class="ml-2">{{ venta.id }}</span>
+            </div>
+            <div class="flex items-center">
+                <i class="icon-calendar mr-2"></i>
+                <span class="font-semibold">Fecha:</span>
+                <span class="ml-2">{{ venta.fecha_pedido }}</span>
+            </div>
+            <div class="flex items-center">
+                <i class="icon-dollar-sign mr-2"></i>
+                <span class="font-semibold">Subtotal:</span>
+                <span class="ml-2">${{ venta.total }}</span>
+            </div>
+        </div>
+        <div style="max-height: 68vh; overflow-y: auto;">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th class="text-right">Cantidad</th>
+                        <th class="text-right">Precio Unitario</th>
+                        <th class="text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for producto in productos_venta %}
+                    
+                    <tr>
+                        <td>{{ producto.producto.nombre }}</td>
+                        <td class="text-right">{{ producto.cantidad }}</td>
+                        <td class="text-right">${{ producto.producto.precio }}</td>
+                        <td class="text-right">${{ producto.total}}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>  
+        
+        <div class="mt-6 flex justify-between items-center">
+            <div class="text-xl font-bold">
+                Total: ${{ venta.total }}
+            </div>
+        </div>
+    </div>
+</div>
+<div class="d-grid gap-2">
+    <a href={% url "ventas" %} class="btn btn-dark">
+    Vovler
+    </a>
+  </div>
+{% endblock %}

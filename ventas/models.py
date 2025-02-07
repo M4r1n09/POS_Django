@@ -38,70 +38,74 @@ class cliente(models.Model):
         return self.nombre + " " + self.apellido
 
 
-class productos(models.Model):
+class Productos(models.Model):
     nombre = models.CharField(max_length=50)
     codigo_barras = models.CharField(max_length=50, unique=True)
-    sku = models.CharField(max_length=50)
-    status = models.BooleanField(default=0)
+    categoria = models.CharField(max_length=150)
+    subcategoria = models.CharField(max_length=150, blank=True)
     descripcion = models.TextField()
     stock = models.IntegerField()
-    precio = models.DecimalField(max_digits=10, decimal_places=2)
+    precio = models.DecimalField(max_digits=20, decimal_places=2, null=False)
     imagen = models.ImageField(upload_to="productos", null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.CharField(max_length=50)
+    updated_at = models.CharField(max_length=50)
 
     class Meta:
         verbose_name = "Producto"
         verbose_name_plural = "Productos"
         ordering = ["nombre"]
 
-        def __str__(self):
-            return self.nombre
+    def __str__(self):
+        return self.nombre
 
 
-class Egreso(models.Model):
-    fecha_pedido = models.DateField(max_length=255)
-    cliente = models.ForeignKey(
-        cliente, on_delete=models.SET_NULL, null=True, related_name="clientee"
-    )
-    total = models.DecimalField(max_digits=20, decimal_places=2, default=0)
-    pagado = models.DecimalField(max_digits=20, decimal_places=2, default=0)
-    comentarios = models.TextField(blank=True, null=True)
-    created = models.DateTimeField(auto_now=True)
-    ticket = models.BooleanField(default=True)
-    desglosar = models.BooleanField(default=True)
-    updated = models.DateTimeField(auto_now_add=True, null=True)
+class medio_pago(models.Model):
+    pago_efectivo = models.DecimalField(max_digits=20, decimal_places=2, default=0)
+    pago_tarjeta = models.DecimalField(max_digits=20, decimal_places=2, default=0)
+    pago_transferencia = models.DecimalField(max_digits=20, decimal_places=2, default=0)
+    pago_vales = models.DecimalField(max_digits=20, decimal_places=2, default=0)
+    pago_otro = models.DecimalField(max_digits=20, decimal_places=2, default=0)
 
     class Meta:
-        verbose_name = "egreso"
-        verbose_name_plural = "egresos"
-        order_with_respect_to = "fecha_pedido"
-
-    def __str__(self):
-        return str(self.id)
+        verbose_name = "Medio de Pago"
+        verbose_name_plural = "Medios de Pago"
+        ordering = ["id"]
 
 
-class ProductosEgreso(models.Model):
-    egreso = models.ForeignKey(Egreso, on_delete=models.CASCADE)
-    producto = models.ForeignKey(productos, on_delete=models.CASCADE)
-    cantidad = models.DecimalField(max_digits=20, decimal_places=2, null=False)
-    precio = models.DecimalField(max_digits=20, decimal_places=2, null=False, default=0)
+class Venta(models.Model):
+    total = models.DecimalField(max_digits=20, decimal_places=2, default=0)
+    cambio = models.DecimalField(max_digits=20, decimal_places=2, default=0)
+    fecha_pedido = models.DateTimeField(auto_now=True)
+    tipo_pago = models.ForeignKey(
+        medio_pago, on_delete=models.CASCADE, null=True, blank=True
+    )
     subtotal = models.DecimalField(
         max_digits=20, decimal_places=2, null=False, default=0
     )
-    iva = models.DecimalField(max_digits=20, decimal_places=2, null=False, default=0)
-    total = models.DecimalField(max_digits=20, decimal_places=2, null=False, default=0)
+
+    class Meta:
+        verbose_name = "venta"
+        verbose_name_plural = "ventas"
+        order_with_respect_to = "fecha_pedido"
+
+    # def __str__(self):
+    #     return str(self.fecha_pedido)
+
+
+class ProductoVenta(models.Model):
+    venta = models.ForeignKey(Venta, on_delete=models.CASCADE)
+    producto = models.ForeignKey(Productos, on_delete=models.CASCADE)
+    cantidad = models.DecimalField(max_digits=20, decimal_places=2)
     created = models.DateTimeField(auto_now_add=True)
-    entregado = models.BooleanField(default=True)
-    devolucion = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = "producto egreso"
         verbose_name_plural = "productos egreso"
         order_with_respect_to = "created"
 
-    def __str__(self):
-        return self.producto
+    @property
+    def total(self):
+        return round(self.cantidad * self.producto.precio, 2)
 
     def toJSON(self):
         item = model_to_dict(self, exclude=["created"])
