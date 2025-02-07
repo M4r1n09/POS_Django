@@ -1,3 +1,36 @@
+.product-card {
+   transition: all 0.3s ease;
+   cursor: pointer;
+}
+
+.product-card:hover {
+   transform: translateY(-5px);
+   box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.card-img-container {
+   height: 150px;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+}
+
+.card-img-container img {
+   max-height: 100%;
+   object-fit: contain;
+}
+
+.sticky-top {
+   top: 0;
+   height: 100vh;
+   display: flex;
+   flex-direction: column;
+}
+
+.is-invalid {
+   border-color: red;
+ }
+ 
 .abs-center {
     display: flex;
     align-items: center;
@@ -53,3 +86,18 @@ table, th, td {
    color: #fff;
    
 }
+
+.full-height {
+   height: 89vh; /* Ocupa toda la altura de la ventana */
+   display: flex; /* Utiliza flexbox para el diseño */
+   flex-direction: column; /* Coloca los elementos en columna */
+ }
+
+ .content {
+   flex: 1; /* Permite que esta sección ocupe el espacio disponible */
+   overflow-y: auto; /* Permite el desplazamiento vertical si el contenido es más alto que la ventana */
+ }
+
+ .footer {
+   margin-top: auto; /* Empuja este elemento hacia abajo */
+ }

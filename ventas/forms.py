@@ -1,5 +1,5 @@
 from django import forms
-from ventas.models import cliente, productos
+from ventas.models import cliente, Productos
 
 
 class AddClienteForm(forms.ModelForm):
@@ -70,14 +70,14 @@ class EditClienteForm(forms.ModelForm):
         }
 
 
-######################################## Sección para productos ########################################
+######################################## Sección para Productos ########################################
 class AddProductoForm(forms.ModelForm):
     class Meta:
-        model = productos
-        fields = ("nombre", "sku", "codigo_barras", "stock", "precio")
+        model = Productos
+        fields = ("nombre", "categoria", "codigo_barras", "stock", "precio")
         labels = {
             "nombre": "Nombre",
-            "sku": "SKU",
+            "categoria": "Categoria",
             "codigo_barras": "Codigo de barras",
             "stock": "Stock",
             "precio": "Precio",
@@ -86,21 +86,21 @@ class AddProductoForm(forms.ModelForm):
 
 class EditProductoForm(forms.ModelForm):
     class Meta:
-        model = productos
-        fields = ("sku", "codigo_barras", "stock", "precio")
+        model = Productos
+        fields = ("categoria", "codigo_barras", "stock", "precio")
         labels = {
-            "sku": "SKU",
+            "categoria": "Categoria",
             "codigo_barras": "Codigo de Barras",
             "stock": "Cantidad",
             "precio": "Precio",
         }
         widgets = {
-            "sku": forms.TextInput(
+            "categoria": forms.TextInput(
                 attrs={
                     "type": "text",
-                    "id": "sku_editar",
+                    "id": "categoria_editar",
                     "class": "form-control",
-                    "placeholder": "Ingrese el sku del producto",
+                    "placeholder": "Ingrese la categoria del producto",
                 }
             ),
             "codigo_barras": forms.TextInput(

@@ -1,0 +1,430 @@
+{% extends "base.html" %} 
+{% load static %} 
+{% load widget_tweaks %} 
+{% load humanize %} 
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/decimal.js/10.2.4/decimal.min.js"></script>
+<body class="bg-light">
+  <!-- Modal -->
+  <div
+    class="modal fade"
+    id="ConfirmacionModal"
+    data-bs-backdrop="static"
+    data-bs-keyboard="false"
+    tabindex="-1"
+    aria-labelledby="staticBackdropLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-info">
+          <h1 class="modal-title fs-5" id="staticBackdropLabel">
+            Confirmación de pago
+          </h1>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div class="modal-body" style="overflow: scroll; max-height: 80vh">
+          <table class="table table-hover">
+            <thead class="table-light">
+              <tr>
+                <th>Método</th>
+                <th>Monto {{moneda}}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Efectivo {{moneda}} :</td>
+                <td>
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="efectivo"
+                    placeholder="$ 0.00 "
+                  />
+                </td>
+              </tr>
+              <tr>
+                <td>Tarjeta {{moneda}} :</td>
+                <td>
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="tarjeta"
+                    placeholder="$ 0.00  "
+                  />
+                </td>
+              </tr>
+              <tr>
+                <td>Transferencia {{moneda}} :</td>
+                <td>
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="transferencia"
+                    placeholder="$ 0.00  "
+                  />
+                </td>
+              </tr>
+              <tr>
+                <td>Vales {{moneda}} :</td>
+                <td>
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="vales"
+                    placeholder="$ 0.00  "
+                  />
+                </td>
+              </tr>
+              <tr>
+                <td>Otro {{moneda}} :</td>
+                <td>
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="otro"
+                    placeholder="$ 0.00 "
+                  />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="modal-footer bg-info">
+          <button
+            type="button"
+            class="btn btn-danger btn-lg"
+            data-bs-dismiss="modal"
+          >
+            Close
+          </button>
+          <button onclick="saveData()" id="btn" class="btn btn-success btn-lg">
+            Agregar Venta <i class="fas fa-money-bill"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Área Principal de Productos -->
+      <div class="col-md-9 p-3">
+        <!-- Barra de Búsqueda -->
+        <div class="card mb-3">
+          <div class="card-body">
+            <div class="input-group">
+              <span class="input-group-text"
+                ><i class="fas fa-search"></i
+              ></span>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Buscar productos..."
+                id="search"
+                name="search"
+                aria-label="Buscar productos"
+                required
+              />
+              <button
+                id="clear-search"
+                class="btn btn-outline-danger"
+                type="button"
+                aria-label="Borrar búsqueda"
+              >
+                <i class="fas fa-window-close"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- Cuadrícula de Productos -->
+        <div
+          class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3"
+          style="overflow: scroll; max-height: 70vh"
+        >
+        {% for product in productos_lista %}
+        <div class="col">
+            <div class="card h-100 product-card">
+                <div class="card-img-container">
+                    <img
+                        src="{% static 'index/img/categorias/' %}{{ product.categoria }}.png"
+                        srcset="{% static 'index/img/categorias/' %}{{ product.categoria }}_small.png 500w, {% static 'index/img/categorias/' %}{{ product.categoria }}_medium.png 1000w, {% static 'index/img/categorias/' %}{{ product.categoria }}_large.png 1500w"
+                        sizes="(max-width: 600px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        class="card-img-top p-2"
+                        alt="{{ product.categoria }} - {{ product.nombre }}"
+                    />
+                </div>
+                <div class="card-body text-center">
+                    <h6 class="card-title">{{ product.nombre }}</h6>
+                    <p class="card-text text-muted">${{ product.precio }}</p>
+                    <p class="card-text text-muted">{{ product.codigo_barras }}</p>
+                    <button
+                        class="btn btn-primary add-to-cart"
+                        data-id="{{ product.id }}"
+                        data-nombre="{{ product.nombre }}"
+                        data-precio="{{ product.precio|floatformat:2 }}"
+                    >
+                        Agregar al carrito
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        </div>
+      </div>
+
+      <!-- Panel del Carrito -->
+      <div class="col-md-3 bg-white border-start full-height">
+        <div class="sticky-top">
+          <div
+            class="border-bottom p-3 d-flex align-items-center justify-content-between"
+          >
+            <div><i class="fas fa-print"></i></div>
+            <div class="text-center flex-grow-1 mx-2">
+              <i class="bi bi-cart" aria-hidden="true"></i> Ticket de venta
+            </div>
+            <div><i class="fas fa-sliders-h"></i></div>
+          </div>
+          <!-- productos -->
+          <div class="content p-3">
+            <table class="table table-borderless" id="cart-table">
+              <tbody>
+                <!-- Aquí se agregarán los productos del carrito -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Total y Cancelar productos -->
+          <div class="footer border-top mt-3 pt-3">
+            <div class="d-flex justify-content-between">
+              <span>Cantidad total</span>
+              <strong id="total-amount">$0.00</strong>
+            </div>
+
+            <div class="p-3 border-top mt-auto">
+              <button
+                type="button"
+                class="btn btn-success w-100"
+                id="sell-button"
+                aria-label="Completar venta"
+                data-bs-toggle="modal"
+              >
+                Agregar Venta <i class="fas fa-money-bill"></i>
+              </button>
+            </div>
+
+            <div class="p-3 border-top mt-auto">
+              <strong class="btn s w-100" id="product-count"
+                >0 productos</strong
+              >
+              <button
+                id="cancel-sale"
+                class="btn btn-outline-danger w-100"
+                type="button"
+                aria-label="Cancelar venta"
+              >
+                Cancelar venta
+                <i class="fas fa-window-close" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const productos_json = {{ productos_json|safe }};
+    let cart = [];
+    let totalAmount = 0;
+    let productCount = 0;
+    var verts = {
+      items: {
+        total: 0.00,
+        products: cart,
+      },
+    };
+
+    // Función para actualizar la tabla del carrito
+    function updateCartTable() {
+      const cartTableBody = document.querySelector("#cart-table tbody");
+      cartTableBody.innerHTML = ""; // Limpiar la tabla
+
+      cart.forEach((item, index) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <th scope="row">${item.nombre}</th>
+          <td>${item.cantidad}</td>
+          <td>$${(item.precio * item.cantidad).toFixed(2)}</td>
+          <td>
+            <button type="button" class="btn btn-danger remove-item" data-index="${index}" aria-label="Eliminar ${item.nombre}">
+              <i class="fas fa-trash-alt"></i>
+            </button>
+          </td>
+        `;
+        cartTableBody.appendChild(row);
+      });
+    }
+
+    // Función para actualizar el total y el contador de productos
+    function updateTotal() {
+      totalAmount = cart.reduce((sum, item) => sum + item.precio * item.cantidad, 0);
+      productCount = cart.reduce((sum, item) => sum + item.cantidad, 0);
+
+      // Actualizar el objeto verts
+      verts.items.total = totalAmount;
+      verts.items.products = cart;
+
+      document.getElementById("total-amount").textContent = `$${totalAmount.toFixed(2)}`;
+      document.getElementById("product-count").textContent = `${productCount} productos`;
+    }
+
+    // Función para agregar un producto al carrito
+    function addToCart(productId, productNombre, productPrecio) {
+      const existingProduct = cart.find((item) => item.id === productId);
+      if (existingProduct) {
+        existingProduct.cantidad += 1; // Incrementar la cantidad
+      } else {
+        cart.push({ id: productId, nombre: productNombre, precio: productPrecio, cantidad: 1 });
+      }
+
+      updateCartTable();
+      updateTotal(); // Esto ahora actualizará verts también
+    }
+
+    // Guardar datos
+    function saveData() {
+      if (parseFloat(verts.items.total) == 0) {
+          Swal.fire({
+              icon: 'error',
+              title: '',
+              text: "No hay ningún producto agregado a la lista",
+          });
+          return;
+      }
+
+      $.ajax({
+          url: "{% url 'NewSale' %}",
+          type: 'POST',
+          data: {
+              csrfmiddlewaretoken: '{{ csrf_token }}',
+              'action': 'save',
+              'efectivo': document.getElementById("efectivo").value,
+              'tarjeta': document.getElementById("tarjeta").value,
+              'transferencia': document.getElementById("transferencia").value,
+              'vales': document.getElementById("vales").value,
+              'otro': document.getElementById("otro").value,
+              'verts': JSON.stringify(verts.items),
+          },
+          dataType: 'json',
+      }).done(function (data){
+          if (data.success) {
+             // Oculta el modal de tipo de pago
+            $('#ConfirmacionModal').modal('hide');
+
+            // Muestra el mensaje de éxito
+            Swal.fire({
+                icon: 'success',
+                title: 'Éxito',
+                text: data.success + "\nCambio: " + data.cambio.toFixed(2),
+            });
+
+            // Aquí puedes actualizar el HTML si es necesario
+            // Por ejemplo, si tienes un elemento para mostrar el cambio:
+            document.getElementById("cambio-display").textContent = "Cambio: $" + data.cambio.toFixed(2);
+            document.getElementById("cambio-display").style.display = "block"; // Muestra el elemento
+          }
+      }).fail(function (jqXHR, textStatus, errorThrown){
+          Swal.fire({
+              icon: 'error',
+              title: 'Oops...',
+              text: textStatus,
+              footer: errorThrown
+          });
+      });
+    }
+
+    // Evento para agregar productos al carrito desde la cuadrícula
+    document.querySelectorAll(".add-to-cart").forEach((button) => {
+      button.addEventListener("click", () => {
+        const productId = button.getAttribute("data-id");
+        const productNombre = button.getAttribute("data-nombre");
+        const productPrecio = parseFloat(button.getAttribute("data-precio"));
+        addToCart(productId, productNombre, productPrecio);
+      });
+    });
+
+    // Evento para agregar productos al carrito desde el input de búsqueda
+    document.getElementById("search").addEventListener("keypress", (event) => {
+      if (event.key === "Enter") {
+        const searchTerm = event.target.value.trim();
+        if (searchTerm === "") return;
+
+        const product = productos_json.find(
+          (p) => p.id.toString() === searchTerm || p.nombre.toLowerCase().includes(searchTerm.toLowerCase()) || p.codigo_barras.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+
+        if (product) {
+          addToCart(product.id, product.nombre, product.precio);
+          event.target.value = ""; // Limpiar el input
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: '',
+            text: "No se encontró el producto solicitado.",
+          });
+          event.target.classList.add("is-invalid"); // Add invalid class for styling
+        }
+      }
+    });
+
+    // Clear invalid class on input change
+    document.getElementById("search").addEventListener("input", (event) => {
+      event.target.classList.remove("is-invalid");
+    });
+
+    // Evento para eliminar productos del carrito
+    document.querySelector("#cart-table").addEventListener("click", (event) => {
+      if (event.target.closest(".remove-item")) {
+        const index = event.target.closest(".remove-item").getAttribute("data-index");
+        cart.splice(index, 1); // Eliminar el producto del carrito
+        updateCartTable();
+        updateTotal(); // Esto ahora actualizará verts también
+      }
+    });
+
+    // Evento para limpiar la búsqueda
+    document.getElementById("clear-search").addEventListener("click", function () {
+      document.getElementById("search").value = "";
+    });
+
+    // Evento para completar la venta
+    document.getElementById("sell-button").addEventListener("click", function () {
+      if (cart.length === 0) {
+        Swal.fire({
+          icon: 'error',
+          title: '',
+          text: "No hay ningún producto agregado a la lista",
+        });
+        return;
+      }
+      $('#ConfirmacionModal').modal('show');
+    });
+
+    // Evento para cancelar la venta
+    document.getElementById("cancel-sale").addEventListener("click", function () {
+      cart = []; // Vaciar el carrito
+      updateCartTable();
+      updateTotal(); // Esto ahora actualizará verts también
+    });
+  </script>
+</body>
+
+{% endblock %}
