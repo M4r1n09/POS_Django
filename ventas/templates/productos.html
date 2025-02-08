@@ -40,61 +40,80 @@
     </div>
 </div>
 
-<div id="EditarProductoModal" class="modal">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header bg-info">
-                <h5 class="modal-title text-dark">Editar</h5>
-            </div>
-            <div class="modal-body bg-dark text-white">
-                <form method="POST" action="{% url 'EditProducto' %}" enctype="multipart/form-data">{% csrf_token %}
-                    <input type="hidden" id="id_producto_editar" name="id_producto_editar">
-                    {% for field in form_producto_edit %}
-                    <p>{{ field.label }} <br>
-                        {{ field|add_class:"form-control" }}</p>
-                    {% for error in field.errors %}
-                    <div class="alert alert-danger">{{ error }}</div>
-                    {% endfor %}
-                    {% endfor %}
-                    {% for error in form.non_field_errors %}
-                    <div class="alert alert-danger">{{ error }}</div>
-                    {% endfor %}
-            </div>
-            <div class="modal-footer bg-dark text-white">
-                <button type="button" class="btn btn-danger" data-dismiss="modal">
-                    Volver
-                </button>
-                <button type="submit" class="btn btn-success">
-                    Aceptar
-                </button>
-                </form>
-            </div>
-        </div>
+<div
+class="modal fade"
+id="EditarProductoModal"
+tabindex="-1"
+aria-labelledby="staticBackdropLabel"
+aria-hidden="true"
+>
+<div class="modal-dialog">
+  <div class="modal-content">
+    <div class="modal-header bg-info">
+      <h1 class="modal-title fs-5" id="staticBackdropLabel">
+        Editar producto
+      </h1>
     </div>
+    <div class="modal-body" style="overflow: scroll; max-height: 70vh">
+        <form method="POST" action="{% url 'EditProducto' %}" enctype="multipart/form-data">{% csrf_token %}
+            <input type="hidden" id="id_producto_editar" name="id_producto_editar">
+            {% for field in form_producto_edit %}
+                <p>{{ field.label }} <br>
+                    {{ field|add_class:"form-control" }}</p>
+                    {% for error in field.errors %}
+                        <div class="alert alert-danger">{{ error }}</div>
+                    {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+                <div class="alert alert-danger">{{ error }}</div>
+            {% endfor %}
+    </div>
+
+    <div class="modal-footer bg-info">
+        <button type="button" class="btn btn-danger btn-lg" data-dismiss="modal">
+            Volver
+        </button>
+      <button type="submit" class="btn btn-success btn-lg">
+        Editar producto <i class="fas fa-edit"></i>
+      </button>
+    </form>
+    </div>
+  </div>
+</div>
 </div>
 
-<div id="EliminarProductoModal" class="modal">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header bg-info">
-                <h5 class="modal-title text-dark">Eliminar</h5>
-            </div>
-            <div class="modal-body bg-dark text-white">
-                <p class="labelmodal">¿Estás seguro?</p>
+<div
+class="modal fade"
+id="EliminarProductoModal"
+data-bs-backdrop="static"
+data-bs-keyboard="false"
+tabindex="-1"
+aria-labelledby="staticBackdropLabel"
+aria-hidden="true"
+>
+<div class="modal-dialog">
+  <div class="modal-content">
+    <div class="modal-header bg-info">
+      <h1 class="modal-title fs-5" id="staticBackdropLabel">
+        Eliminar producto
+      </h1>
+    </div>
+    <div class="modal-body">
+        <h3 class="labelmodal" style="align:center">¿Estás seguro?</h3>
                 <form method="POST" action="{% url 'DeleteProducto' %}">{% csrf_token %}
                     <input type="hidden" id="id_producto_eliminar" name="id_producto_eliminar">
-            </div>
-            <div class="modal-footer bg-dark text-white">
-                <button type="button" class="btn btn-danger" data-dismiss="modal">
-                    Volver
-                </button>
-                <button type="submit" class="btn btn-success">
-                    Aceptar
-                </button>
-                </form>
-            </div>
-        </div>
     </div>
+    <div class="modal-footer bg-info">
+        <button type="button" class="btn btn-danger btn-lg" data-dismiss="modal">
+            Volver
+        </button>
+      <button type="submit" class="btn btn-success btn-lg">
+        Eliminar producto <i class="fas fa-trash"></i>
+      </button>
+    </form>
+    </div>
+  </div>
+</div>
 </div>
 
 <div class="row">
@@ -113,44 +132,47 @@
                 <table class="table">
                     <thead class="table-dark">
                         <tr>
-                            <th># ID</th>
-                            <th>SKU</th>
-                            <th>Codigo de Barras</th>
-                            <th>Stock</th>
-                            <th>Precio Unitario</th>
                             <th>Nombre</th>
+                            <th>Codigo de Barras</th>
+                            <th>Categoria</th>
+                            <th>Cantidades</th>
+                            <th>Precio Unitario</th>
                             <th>Opciones</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for i in productos %}
                         <tr>
-                            <td>{{ i.id }}</td>
-                            <td>{{ i.sku }}</td>
+                            <td>{{ i.nombre }}</td>
                             <td>{{ i.codigo_barras }}</td>
+                            <td>{{ i.categoria }}</td>
                             <td>{{ i.stock }}</td>
                             <td>{{ i.precio }}</td>
-                            <td>{{ i.nombre }}</td>
+                            
                             <td>
                                 <button 
-                                    onclick="editarProducto(this)" 
-                                    class="btn btn-outline-dark btn-sm" 
-                                    data-toggle="modal" 
-                                    data-target="#EditarProductoModal" 
-                                    data-id="{{ i.id }}" 
-                                    data-sku="{{ i.sku }}" 
-                                    data-codigo-barras="{{ i.codigo_barras }}" 
-                                    data-stock="{{ i.stock }}" 
-                                    data-precio="{{ i.precio }}">
-                                    <img src="{% static 'index/img/editar.png' %}" alt="Editar" width="30">
-                                </button>
+                                onclick="editarProducto(this)" 
+                                class="btn btn-outline-dark btn-sm" 
+                                data-toggle="modal" 
+                                data-target="#EditarProductoModal" 
+                                data-id="{{ i.id }}"
+                                data-nombre="{{ i.nombre }}"
+                                data-categoria="{{ i.categoria}}"
+                                data-subcategoria="{{ i.subcategoria}}"
+                                data-codigo-barras="{{ i.codigo_barras }}" 
+                                data-descripcion="{{i.descripcion}}"
+                                data-stock="{{ i.stock }}" 
+                                data-precio="{{ i.precio }}"
+                            >
+                                <i class="fas fa-edit"></i>
+                            </button>
                                 <button 
                                     onclick="eliminarProducto(this)" 
                                     class="btn btn-outline-dark btn-sm" 
                                     data-toggle="modal" 
                                     data-target="#EliminarProductoModal" 
                                     data-id="{{ i.id }}">
-                                    <img src="{% static 'index/img/delete.png' %}" alt="Eliminar" width="30">
+                                    <i class="fas fa-trash"></i>
                                 </button>
                             </td>
                         </tr>
@@ -176,19 +198,29 @@
 
 <script>
     function editarProducto(button) {
-        const id = button.getAttribute('data-id');
-        const sku = button.getAttribute('data-sku');
+        const id_product = button.getAttribute('data-id');
+        const nombre = button.getAttribute('data-nombre');
+        const categoria = button.getAttribute('data-categoria');
+        const subcategoria = button.getAttribute('data-subcategoria');
         const codigoBarras = button.getAttribute('data-codigo-barras');
+        const descripcion = button.getAttribute('data-descripcion');
         const stock = button.getAttribute('data-stock');
         const precio = button.getAttribute('data-precio');
-
-        document.getElementById('id_producto_editar').value = id;
-        // Set other fields similarly
+    
+        // Asignar valores a los campos de edición
+        document.getElementById("id_producto_editar").value = id_product;
+        document.getElementById("nombre_editar").value = nombre;
+        document.getElementById("categoria_editar").value = categoria;
+        document.getElementById("subcategoria_editar").value = subcategoria;
+        document.getElementById("codigo_barras_editar").value = codigoBarras;
+        document.getElementById("descripcion_editar").value = descripcion;
+        document.getElementById("stock_editar").value = stock;
+        document.getElementById("precio_editar").value = precio;
     }
 
     function eliminarProducto(button) {
-        const id = button.getAttribute('data-id');
-        document.getElementById('id_producto_eliminar').value = id;
+        const id_product = button.getAttribute('data-id');
+        document.getElementById('id_producto_eliminar').value = id_product;
     }
 </script>
 

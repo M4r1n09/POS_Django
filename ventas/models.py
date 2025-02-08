@@ -46,7 +46,6 @@ class Productos(models.Model):
     descripcion = models.TextField()
     stock = models.IntegerField()
     precio = models.DecimalField(max_digits=20, decimal_places=2, null=False)
-    imagen = models.ImageField(upload_to="productos", null=True, blank=True)
     created_at = models.CharField(max_length=50)
     updated_at = models.CharField(max_length=50)
 
