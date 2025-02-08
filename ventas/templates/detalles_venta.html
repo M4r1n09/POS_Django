@@ -2,6 +2,7 @@
 {% load static %}
 
 {% block content %}
+<br>
 <div class="card w-full max-w-4xl mx-auto">
 
     <div class="card-header">
@@ -9,21 +10,47 @@
     </div>
     <div class="card-content">
         <div class="grid grid-cols-2 gap-4 mb-6">
-            <div class="flex items-center">
-                <i class="icon-package mr-2"></i>
-                <span class="font-semibold">Número de Orden:</span>
-                <span class="ml-2">{{ venta.id }}</span>
-            </div>
-            <div class="flex items-center">
-                <i class="icon-calendar mr-2"></i>
-                <span class="font-semibold">Fecha:</span>
-                <span class="ml-2">{{ venta.fecha_pedido }}</span>
-            </div>
-            <div class="flex items-center">
-                <i class="icon-dollar-sign mr-2"></i>
-                <span class="font-semibold">Subtotal:</span>
-                <span class="ml-2">${{ venta.total }}</span>
-            </div>
+            <div class="row">
+                <div class="col-sm-6 col-md-5 col-lg-6">
+                    <div class="flex items-center">
+                        <i class="fas fa-shopping-basket"></i>
+                        <span class="font-semibold">Número de Orden:</span>
+                        <span class="ml-2">{{ venta.id }}</span>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-calendar-check"></i>
+                        <span class="font-semibold">Fecha:</span>
+                        <span class="ml-2">{{ venta.fecha_pedido }}</span>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span class="font-semibold">Subtotal:</span>
+                        <span class="ml-2">${{ venta.total }}</span>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-5 offset-md-2 col-lg-6 offset-lg-0">
+                    <table class="table">
+                        <thead class="table-dark">
+                          <tr>
+                            <th scope="col"><i class="fas fa-coins"></i> Efectivo</th>
+                            <th scope="col"><i class="far fa-credit-card"></i> Tarjeta</th>
+                            <th scope="col"><i class="fas fa-comment-dollar"></i> Transferencia</th>
+                            <th scope="col"><i class="fas fa-money-bill-wave-alt"></i> Vales</th>
+                            <th scope="col"><i class="fas fa-store-alt"></i> Otros</th>
+                          </tr>
+                        </thead> 
+                        <tbody class="table-group-divider">
+                          <tr>
+                            <th scope="row">$ {{ venta.tipo_pago.pago_efectivo }}</th>
+                            <td>$ {{ venta.tipo_pago.pago_tarjeta }}</td>
+                            <td>$ {{ venta.tipo_pago.pago_transferencia }}</td>
+                            <td>$ {{ venta.tipo_pago.pago_vales }}</td>
+                            <td>$ {{ venta.tipo_pago.pago_otro }}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                </div>
+              </div>
         </div>
         <div style="max-height: 68vh; overflow-y: auto;">
             <table class="table">
@@ -58,7 +85,7 @@
 </div>
 <div class="d-grid gap-2">
     <a href={% url "ventas" %} class="btn btn-dark">
-    Vovler
+        <i class="fas fa-arrow-left"></i>   Vovler
     </a>
   </div>
 {% endblock %}

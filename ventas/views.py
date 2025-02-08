@@ -13,6 +13,29 @@ import json
 from django.http import JsonResponse
 from datetime import time
 from decimal import Decimal
+import serial.tools.list_ports
+
+
+def open_cash_register(request):
+    if request.method == "POST":
+        # # try:
+        data = {}
+        # # Cambia 'COM3' por el puerto correcto de tu caja registradora
+        # port = "COM3"  # Para Windows
+        # # port = '/dev/ttyUSB0'  # Para Linux
+        # # port = '/dev/tty.usbmodemXXXX'  # Para Mac
+
+        # # Configura el puerto serie
+        # ser = serial.Serial(port, baudrate=9600, timeout=1)
+        # ser.write(b"OPEN")  # Envía el comando para abrir la caja
+        # ser.close()  # Cierra el puerto
+        data["opened"] = True
+
+        return JsonResponse(data, safe=False)
+    #     except Exception as e:
+    #         return JsonResponse({"opened": False, "error": str(e)})
+
+    # return JsonResponse({"opened": False, "error": "Método no permitido."})
 
 
 # Create your views here.

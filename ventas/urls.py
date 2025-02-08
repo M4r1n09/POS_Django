@@ -15,6 +15,6 @@ urlpatterns = [
     path("productos/edit/", views.productos_edit_view, name="EditProducto"),
     path("productos/delete/", views.producto_delete_view, name="DeleteProducto"),
     path("new_sale/", views.new_sale_view.as_view(), name="NewSale"),
-    path('venta/<str:numero_orden>/', views.detalles_venta, name='detalles_venta'),
-    
+    path("venta/<str:numero_orden>/", views.detalles_venta, name="detalles_venta"),
+    path("open-cash-register/", views.open_cash_register, name="open_cash_register"),
 ]
