@@ -1,4 +1,4 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from .models import cliente, Productos, Venta, ProductoVenta, medio_pago
 from .forms import AddClienteForm, EditClienteForm, AddProductoForm, EditProductoForm
 from django.contrib import messages
@@ -14,74 +14,84 @@ from django.http import JsonResponse
 from datetime import time
 from decimal import Decimal
 
+
 # Create your views here.
 def ventas_view(request):
-    ventas = Venta.objects.all()
+    ventas = Venta.objects.all().order_by(
+        "-fecha_pedido"
+    )  # Cambia "fecha_pedido" a "-fecha_pedido"
     num_ventas = len(ventas)
     context = {"num_ventas": num_ventas, "ventas": ventas}
     return render(request, "ventas.html", context=context)
 
+
 def detalles_venta(request, numero_orden):
     # Busca la venta usando el número de orden
     venta = get_object_or_404(Venta, id=numero_orden)
-    
+
     # Obtén los productos asociados a esta venta
     productos_venta = ProductoVenta.objects.filter(venta=venta)
 
-    return render(request, 'detalles_venta.html', {'venta': venta, 'productos_venta': productos_venta})
-
-def clientes_view(request):
-    clientes = cliente.objects.all()
-    form_customer = AddClienteForm()
-    form_customer_edit = EditClienteForm()
-    context = {
-        "clientes": clientes,
-        "form_customer": form_customer,
-        "form_customer_edit": form_customer_edit,
-    }
-    return render(request, "clientes.html", context=context)
+    return render(
+        request,
+        "detalles_venta.html",
+        {"venta": venta, "productos_venta": productos_venta},
+    )
 
 
-def clientes_add_view(request):
-    if request.POST:
-        form_customer = AddClienteForm(request.POST, request.FILES)
-        if form_customer.is_valid():
-            try:
-                form_customer.save()
-            except:
-                messages.error(request, "Error al agregar cliente")
-                return redirect("clientes")
-    return redirect("clientes")
+# def clientes_view(request):
+#     clientes = cliente.objects.all()
+#     form_customer = AddClienteForm()
+#     form_customer_edit = EditClienteForm()
+#     context = {
+#         "clientes": clientes,
+#         "form_customer": form_customer,
+#         "form_customer_edit": form_customer_edit,
+#     }
+#     return render(request, "clientes.html", context=context)
 
 
-def clientes_edit_view(request):
-    if request.POST:
-        customer = cliente.objects.get(pk=request.POST.get("id_personal_editar"))
-        form_edit_customer = EditClienteForm(
-            request.POST, request.FILES, instance=customer
-        )
-        if form_edit_customer.is_valid():
-            try:
-                form_edit_customer.save()
-            except:
-                messages.error(request, "Error al agregar cliente")
-                return redirect("clientes")
-    return redirect("clientes")
+# def clientes_add_view(request):
+#     if request.POST:
+#         form_customer = AddClienteForm(request.POST, request.FILES)
+#         if form_customer.is_valid():
+#             try:
+#                 form_customer.save()
+#             except:
+#                 messages.error(request, "Error al agregar cliente")
+#                 return redirect("clientes")
+#     return redirect("clientes")
 
 
-def clientes_delete_view(request):
-    if request.POST:
-        # print(request.POST)
-        customer = cliente.objects.get(pk=request.POST.get("id_personal_eliminar"))
-        customer.delete()
-    return redirect("clientes")
+# def clientes_edit_view(request):
+#     if request.POST:
+#         customer = cliente.objects.get(pk=request.POST.get("id_personal_editar"))
+#         form_edit_customer = EditClienteForm(
+#             request.POST, request.FILES, instance=customer
+#         )
+#         if form_edit_customer.is_valid():
+#             try:
+#                 form_edit_customer.save()
+#             except:
+#                 messages.error(request, "Error al agregar cliente")
+#                 return redirect("clientes")
+#     return redirect("clientes")
+
+
+# def clientes_delete_view(request):
+#     if request.POST:
+#         # print(request.POST)
+#         customer = cliente.objects.get(pk=request.POST.get("id_personal_eliminar"))
+#         customer.delete()
+#     return redirect("clientes")
 
 
 #################################  Sección para productos #################################
 
 
 def productos_view(request):
-    products = Productos.objects.all()
+    products = Productos.objects.filter(stock__gt=0)
+    print(products)
     form_products = AddProductoForm()
     form_producto_edit = EditProductoForm()
     context = {
@@ -127,11 +137,15 @@ def producto_delete_view(request):
         product.delete()
     return redirect("productos")
 
+
+################################# sección para ventas #########################################
 class DecimalEncoder(json.JSONEncoder):
     def default(self, obj):
         if isinstance(obj, Decimal):
             return float(obj)  # Convertir Decimal a float
         return super(DecimalEncoder, self).default(obj)
+
+
 class new_sale_view(ListView):
     template_name = "new_sale.html"
     model = Venta
@@ -139,46 +153,34 @@ class new_sale_view(ListView):
     def dispatch(self, request, *args, **kwargs):
         return super().dispatch(request, *args, **kwargs)
 
-    def post(self, request, *ars, **kwargs):
+    def post(self, request, *args, **kwargs):
         data = {}
         try:
-            # Obtén el QueryDict
             query_dict = request.POST
-            # Convierte el QueryDict a un diccionario normal
             data = {key: value[0] for key, value in query_dict.lists()}
-            # Si necesitas convertir el campo 'verts' a un diccionario
             if "verts" in data:
-                data["verts"] = json.loads(
-                    data["verts"]
-                )  # Convierte el string JSON a un diccionario
-
+                data["verts"] = json.loads(data["verts"])
             if data["action"] == "save":
-                # Procesar los datos de pago
                 total_efectivo = float(data.get("efectivo", 0) or 0)
                 total_tarjeta = float(data.get("tarjeta", 0) or 0)
                 total_transferencia = float(data.get("transferencia", 0) or 0)
                 total_vales = float(data.get("vales", 0) or 0)
                 total_otro = float(data.get("otro", 0) or 0)
-                # print(
-                #     f"efectivo: {total_efectivo}\n tarjeta: {total_tarjeta}\ntransferencia: {total_transferencia}\nvales: {total_vales}\notro: {total_otro}"
-                # )
-                total_pago = (
+                pago_total = (
                     total_efectivo
                     + total_tarjeta
                     + total_transferencia
                     + total_vales
                     + total_otro
                 )
-                # print(f"Total pago: {total_pago}")
-                # Obtener el total de la venta
+
                 datos = data["verts"]
                 venta_total = float(datos["total"])
-                # print(f"Venta total: {venta_total}")
-                # Calcular el cambio
-                cambio = total_pago - venta_total
-                # print(f"Cambio: {cambio}")
-                # Guardar el medio de pago
-
+                cambio = pago_total - venta_total
+                if cambio < 0:
+                    data["error"] = "El pago es menor al total de la venta"
+                    return JsonResponse(data, safe=False)
+                # Crear instancia de medio_pago
                 medio_pago_instance = medio_pago.objects.create(
                     pago_efectivo=total_efectivo,
                     pago_tarjeta=total_tarjeta,
@@ -186,54 +188,44 @@ class new_sale_view(ListView):
                     pago_vales=total_vales,
                     pago_otro=total_otro,
                 )
-                # print(medio_pago_instance)
-
-                # Guardar la venta
+                # Crear instancia de Venta
                 venta_instance = Venta.objects.create(
-                    total=venta_total, cambio=cambio, tipo_pago=medio_pago_instance, subtotal=venta_total
+                    total=venta_total,
+                    cambio=cambio,
+                    tipo_pago=medio_pago_instance,
+                    subtotal=venta_total,
                 )
 
-                # Guardar los productos
+                # Procesar productos
                 for producto_data in datos.get("products", []):
-                    # print(producto_data)
                     producto_id = producto_data["id"]
-
-                    # Obtén el producto usando get
                     try:
                         producto_actual = Productos.objects.get(id=producto_id)
                     except Productos.DoesNotExist:
                         print(f"Producto con ID {producto_id} no encontrado.")
-                        continue  # Salta a la siguiente iteración si el producto no existe
+                        continue
 
-                    # print(producto_actual)
                     cantidad = int(producto_data["cantidad"])
-
-                    # Verifica si hay suficiente stock
                     if producto_actual.stock >= cantidad:
-                        # Actualiza el stock
                         producto_actual.stock -= cantidad
-                        producto_actual.save()  # Guarda los cambios en el stock
+                        producto_actual.save()
 
-                        precio = float(producto_data["precio"])
-                        subtotal = cantidad * precio
-                        total_producto = subtotal
-
-                        # Crea la instancia de ProductosEgreso
+                        # Crear instancia de ProductoVenta
                         ProductoVenta.objects.create(
                             venta=venta_instance,
-                            producto=producto_actual,  # Pasa el objeto del producto
+                            producto=producto_actual,
                             cantidad=cantidad,
-                            precio_unitario=precio,
-                            total=total_producto,
                         )
                         print("Se creó el producto")
                     else:
                         print(
-                            f"No hay suficiente stock para el producto {producto_actual.nombre}. Stock actual: {producto_actual.stock}, cantidad solicitada: {cantidad}."
+                            f"No hay suficiente stock para el producto {producto_actual.nombre}."
                         )
 
+                # Respuesta exitosa
                 data["success"] = "Venta guardada exitosamente."
                 data["cambio"] = cambio
+                print(data)
 
         except Exception as e:
             data["error"] = str(e)
@@ -242,73 +234,16 @@ class new_sale_view(ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["productos_lista"] = Productos.objects.all()
-        
+        # Obtener los productos con stock disponible
+        context["productos_lista"] = Productos.objects.filter(stock__gt=0)
+
         # Obtener todos los productos
         productos_ = Productos.objects.all()
         data = list(productos_.values())
-        
-        context["productos_json"] = json.dumps(data, cls=DecimalEncoder)  # Usar el encoder personalizado
-        context["clientes_lista"] = cliente.objects.all()
+        context["productos_json"] = json.dumps(
+            data, cls=DecimalEncoder
+        )  # Usar el encoder personalizado
         context["moneda"] = "$"
-        return context
-
-
-################################# sección para ventas #########################################
-class add_ventas(ListView):
-    template_name = "add_ventas.html"
-    model = Venta
-
-    def dispatch(self, request, *args, **kwargs):
-        return super().dispatch(request, *args, **kwargs)
-
-    """
-    def get_queryset(self):
-        return ProductosPreventivo.objects.filter(
-            preventivo=self.kwargs['id']
-        )
-    """
-
-    def post(self, request, *ars, **kwargs):
-        data = {}
-        try:
-            action = request.POST["action"]
-            if action == "autocomplete":
-                data = []
-                for i in Productos.objects.filter(
-                    descripcion__icontains=request.POST["term"]
-                )[0:10]:
-                    item = i.toJSON()
-                    item["value"] = i.descripcion
-                    data.append(item)
-            # elif action == "save":
-            #     total = float(request.POST["efectivo"])
-            #     total = total + float(request.POST["tarjeta"])
-            #     total = total + float(request.POST["trasnferencia"])
-            #     total = total + float(request.POST["vales"])
-            #     total = total + float(request.POST["otro"])
-            #     fecha = request.POST["fecha"]
-            #     id_cliente = request.POST["id_cliente"]
-            #     customer = cliente.objects.get(pk=id_cliente)
-            #     datos = json.loads(request.POST["verts"])
-            #     total_venta = float(datos["total"])
-            #     ticket = request.POST["ticket"]
-            #     desglosar_iva_num = int(request.POST["desglosar"])
-            #     if desglosar_iva_num == 0:
-            #         desglosar_iva_num = False
-            #     elif desglosar_iva_num == 1:
-            #         desglosar_iva_num = True
-            else:
-                data["error"] = "Ha ocurrido un error"
-        except Exception as e:
-            data["error"] = str(e)
-
-        return JsonResponse(data, safe=False)
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["productos_lista"] = Productos.objects.all()
-        context["clientes_lista"] = cliente.objects.all()
         return context
 
 
