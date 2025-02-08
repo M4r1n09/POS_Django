@@ -1,6 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import cliente, Productos, Venta, ProductoVenta, medio_pago
-from .forms import AddClienteForm, EditClienteForm, AddProductoForm, EditProductoForm
+from .forms import AddProductoForm, EditProductoForm
 from django.contrib import messages
 from django.views.generic import ListView
 from django.http import JsonResponse, HttpResponse
@@ -115,6 +115,7 @@ def productos_add_view(request):
 
 
 def productos_edit_view(request):
+    print(request)
     if request.POST:
         print(request.POST)
         product = Productos.objects.get(pk=request.POST.get("id_producto_editar"))
@@ -125,7 +126,7 @@ def productos_edit_view(request):
             try:
                 form_edit_product.save()
             except:
-                messages.error(request, "Error al agregar cliente")
+                messages.error(request, "Error al agregar el producto")
                 return redirect("productos")
     return redirect("productos")
 
@@ -254,8 +255,8 @@ def export_pdf_view(request, id, iva):
     subtotal = 0
     iva_suma = 0
 
-    venta = Egreso.objects.get(pk=float(id))
-    datos = ProductosEgreso.objects.filter(egreso=venta)
+    venta = Venta.objects.get(pk=float(id))
+    datos = ProductoVenta.objects.filter(egreso=venta)
     for i in datos:
         subtotal = subtotal + float(i.subtotal)
         iva_suma = iva_suma + float(i.iva)
@@ -265,11 +266,11 @@ def export_pdf_view(request, id, iva):
         "num_ticket": id,
         "iva": iva,
         "fecha": venta.fecha_pedido,
-        "cliente": venta.cliente.nombre,
+        # "cliente": venta.cliente.nombre,
         "items": datos,
         "total": venta.total,
         "empresa": empresa,
-        "comentarios": venta.comentarios,
+        # "comentarios": venta.comentarios,
         "subtotal": subtotal,
         "iva_suma": iva_suma,
     }
