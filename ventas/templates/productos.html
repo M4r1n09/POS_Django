@@ -145,7 +145,7 @@ aria-hidden="true"
                         <tr>
                             <td>{{ i.nombre }}</td>
                             <td>{{ i.codigo_barras }}</td>
-                            <td>{{ i.categoria }}</td>
+                            <td>{{ i.categoria.nombre }}</td>
                             <td>{{ i.stock }}</td>
                             <td>{{ i.precio }}</td>
                             
@@ -157,8 +157,8 @@ aria-hidden="true"
                                 data-target="#EditarProductoModal" 
                                 data-id="{{ i.id }}"
                                 data-nombre="{{ i.nombre }}"
-                                data-categoria="{{ i.categoria}}"
-                                data-subcategoria="{{ i.subcategoria}}"
+                                data-categoria="{{ i.categoria.nombre}}"
+                                data-subcategoria="{{ i.subcategoria.nombre}}"
                                 data-codigo-barras="{{ i.codigo_barras }}" 
                                 data-descripcion="{{i.descripcion}}"
                                 data-stock="{{ i.stock }}" 

@@ -1,5 +1,15 @@
+from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.forms import model_to_dict
+
+
+# class CustomUser(AbstractUser):
+#     ROLE_CHOICES = [
+#         ("admin", "Admin"),
+#         ("user", "User "),
+#         # Agrega más roles según sea necesario
+#     ]
+#     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default="user")
 
 
 # Create your models here.
@@ -38,11 +48,25 @@ class cliente(models.Model):
         return self.nombre + " " + self.apellido
 
 
+class categoria(models.Model):
+    nombre = models.CharField(max_length=50)
+
+    def __str__(self):
+        return self.nombre
+
+
+class subcategoria(models.Model):
+    nombre = models.CharField(max_length=50)
+
+    def __str__(self):
+        return self.nombre
+
+
 class Productos(models.Model):
     nombre = models.CharField(max_length=50)
     codigo_barras = models.CharField(max_length=50, unique=True)
-    categoria = models.CharField(max_length=150)
-    subcategoria = models.CharField(max_length=150, blank=True)
+    categoria = models.ForeignKey(categoria, on_delete=models.CASCADE)
+    subcategoria = models.ForeignKey(subcategoria, on_delete=models.CASCADE, null=True)
     descripcion = models.TextField()
     stock = models.IntegerField()
     precio = models.DecimalField(max_digits=20, decimal_places=2, null=False)

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+{% load widget_tweaks %}
+{% block content %}
+
+<body>
+  <div class="container">
+    <h1>Registro de Usuario</h1>
+    <form method="post" action="{% url 'register' %}">
+      {% csrf_token %}
+      {{ form.username.label_tag }}
+      {{ form.username|add_class:"form-control" }} <!-- Agrega clases de Bootstrap si es necesario -->
+
+      {{ form.email.label_tag }}
+      {{ form.email|add_class:"form-control" }}
+
+      {{ form.password1.label_tag }}
+      {{ form.password1|add_class:"form-control" }}
+
+      {{ form.password2.label_tag }}
+      {{ form.password2|add_class:"form-control" }}
+
+      <label for="role">Rol:</label>
+      <select id="role" name="role" required class="form-control">
+        <option value="">Seleccione un rol</option>
+        {% for role in roles %}
+        <option value="{{ role.id }}">{{ role.name }}</option>
+        {% endfor %}
+      </select>
+
+      {{ form.first_name.label_tag }}
+      {{ form.first_name|add_class:"form-control" }}
+
+      {{ form.last_name.label_tag }}
+      {{ form.last_name|add_class:"form-control" }}
+
+      <button type="submit" class="btn btn-primary">Registrar</button>
+    </form>
+  </div>
+</body>
+
+{% endblock %}

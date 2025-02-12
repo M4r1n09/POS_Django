@@ -41,13 +41,13 @@ ALLOWED_HOSTS = []
 
 INSTALLED_APPS = [
     "jazzmin",
+    "ventas",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "ventas",
     "widget_tweaks",
     "django.contrib.humanize",
 ]
@@ -134,7 +134,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
+# AUTH_USER_MODEL = "ventas.CustomUser"
 # Internationalization
 # https://docs.djangoproject.com/en/5.1/topics/i18n/
 
