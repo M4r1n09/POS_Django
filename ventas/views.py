@@ -1,6 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import cliente, Productos, Venta, ProductoVenta, medio_pago
-from .forms import AddProductoForm, EditProductoForm
+from .forms import AddProductoForm, EditProductoForm  # , UserRegisterForm
 from django.contrib import messages
 from django.views.generic import ListView
 from django.http import JsonResponse, HttpResponse
@@ -14,6 +14,8 @@ from django.http import JsonResponse
 from datetime import time
 from decimal import Decimal
 import serial.tools.list_ports
+from django.contrib.auth import login, authenticate
+from django.contrib.auth import logout
 
 
 def open_cash_register(request):
@@ -311,3 +313,39 @@ def export_pdf_view(request, id, iva):
     )
 
     return response
+
+
+################################# seccion para login #################################
+# def register(request):
+#     if request.method == "POST":
+#         form = UserRegisterForm(request.POST)
+#         if form.is_valid():
+#             user = form.save()
+#             user.role = form.cleaned_data.get("role")  # Asigna el rol
+#             user.save()  # Guarda el usuario con el rol
+#             username = form.cleaned_data.get("username")
+#             password = form.cleaned_data.get("password1")
+#             user = authenticate(username=username, password=password)
+#             login(request, user)
+#             return redirect("NewSale")  # Redirige a la página de inicio
+#     else:
+#         form = UserRegisterForm()
+#     return render(request, "register.html", {"form": form})
+
+
+def user_login(request):
+    if request.method == "POST":
+        username = request.POST["username"]
+        password = request.POST["password"]
+        user = authenticate(request, username=username, password=password)
+        if user is not None:
+            login(request, user)
+            return redirect("NewSale")  # Redirige a la página de inicio
+        else:
+            messages.error(request, "Credenciales inválidas. Intenta de nuevo.")
+    return render(request, "login.html")
+
+
+def user_logout(request):
+    logout(request)
+    return redirect("login")
