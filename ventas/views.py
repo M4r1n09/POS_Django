@@ -16,8 +16,10 @@ from decimal import Decimal
 import serial.tools.list_ports
 from django.contrib.auth import login, authenticate
 from django.contrib.auth import logout
+import datetime
 
 
+################################# Funciones para VENTAS ####################################
 def open_cash_register(request):
     if request.method == "POST":
         # # try:
@@ -64,107 +66,6 @@ def detalles_venta(request, numero_orden):
     )
 
 
-# def clientes_view(request):
-#     clientes = cliente.objects.all()
-#     form_customer = AddClienteForm()
-#     form_customer_edit = EditClienteForm()
-#     context = {
-#         "clientes": clientes,
-#         "form_customer": form_customer,
-#         "form_customer_edit": form_customer_edit,
-#     }
-#     return render(request, "clientes.html", context=context)
-
-
-# def clientes_add_view(request):
-#     if request.POST:
-#         form_customer = AddClienteForm(request.POST, request.FILES)
-#         if form_customer.is_valid():
-#             try:
-#                 form_customer.save()
-#             except:
-#                 messages.error(request, "Error al agregar cliente")
-#                 return redirect("clientes")
-#     return redirect("clientes")
-
-
-# def clientes_edit_view(request):
-#     if request.POST:
-#         customer = cliente.objects.get(pk=request.POST.get("id_personal_editar"))
-#         form_edit_customer = EditClienteForm(
-#             request.POST, request.FILES, instance=customer
-#         )
-#         if form_edit_customer.is_valid():
-#             try:
-#                 form_edit_customer.save()
-#             except:
-#                 messages.error(request, "Error al agregar cliente")
-#                 return redirect("clientes")
-#     return redirect("clientes")
-
-
-# def clientes_delete_view(request):
-#     if request.POST:
-#         # print(request.POST)
-#         customer = cliente.objects.get(pk=request.POST.get("id_personal_eliminar"))
-#         customer.delete()
-#     return redirect("clientes")
-
-
-#################################  Sección para productos #################################
-
-
-def productos_view(request):
-    products = Productos.objects.filter(stock__gt=0)
-    print(products)
-    form_products = AddProductoForm()
-    form_producto_edit = EditProductoForm()
-    context = {
-        "productos": products,
-        "form_products": form_products,
-        "form_producto_edit": form_producto_edit,
-    }
-    return render(request, "productos.html", context=context)
-
-
-def productos_add_view(request):
-    if request.POST:
-        form_product = AddProductoForm(request.POST, request.FILES)
-        if form_product.is_valid():
-            try:
-                form_product.save()
-            except:
-                messages.error(request, "Error al agregar el producto")
-                return redirect("productos")
-    return redirect("productos")
-
-
-def productos_edit_view(request):
-    print(request)
-    if request.POST:
-        print(request.POST)
-        product = Productos.objects.get(pk=request.POST.get("id_producto_editar"))
-        form_edit_product = EditProductoForm(
-            request.POST, request.FILES, instance=product
-        )
-        if form_edit_product.is_valid():
-            try:
-                form_edit_product.save()
-            except:
-                messages.error(request, "Error al agregar el producto")
-                return redirect("productos")
-    return redirect("productos")
-
-
-def producto_delete_view(request):
-    if request.POST:
-        # print(request.POST)
-        product = Productos.objects.get(pk=request.POST.get("id_producto_eliminar"))
-        product.delete()
-    return redirect("productos")
-
-
-################################# sección para ventas #########################################
 class DecimalEncoder(json.JSONEncoder):
     def default(self, obj):
         if isinstance(obj, Decimal):
@@ -273,6 +174,62 @@ class new_sale_view(ListView):
         return context
 
 
+#################################  Sección para productos #################################
+
+
+def productos_view(request):
+    products = Productos.objects.filter(stock__gt=0)
+    print(products)
+    form_products = AddProductoForm()
+    form_producto_edit = EditProductoForm()
+    context = {
+        "productos": products,
+        "form_products": form_products,
+        "form_producto_edit": form_producto_edit,
+    }
+    return render(request, "productos.html", context=context)
+
+
+def productos_add_view(request):
+    if request.POST:
+        form_product = AddProductoForm(request.POST, request.FILES)
+        if form_product.is_valid():
+            try:
+                form_product.save()
+            except:
+                messages.error(request, "Error al agregar el producto")
+                return redirect("productos")
+    return redirect("productos")
+
+
+def productos_edit_view(request):
+    print(request)
+    if request.POST:
+        print(request.POST)
+        product = Productos.objects.get(pk=request.POST.get("id_producto_editar"))
+        form_edit_product = EditProductoForm(
+            request.POST, request.FILES, instance=product
+        )
+        if form_edit_product.is_valid():
+            try:
+                form_edit_product.save()
+            except:
+                messages.error(request, "Error al agregar el producto")
+                return redirect("productos")
+    return redirect("productos")
+
+
+def producto_delete_view(request):
+    if request.POST:
+        # print(request.POST)
+        product = Productos.objects.get(pk=request.POST.get("id_producto_eliminar"))
+        product.delete()
+    return redirect("productos")
+
+
+################################# sección para ticket #########################################
+
+
 def export_pdf_view(request, id, iva):
     # print(id)
     template = get_template("ticket.html")
@@ -315,22 +272,7 @@ def export_pdf_view(request, id, iva):
     return response
 
 
-################################# seccion para login #################################
-# def register(request):
-#     if request.method == "POST":
-#         form = UserRegisterForm(request.POST)
-#         if form.is_valid():
-#             user = form.save()
-#             user.role = form.cleaned_data.get("role")  # Asigna el rol
-#             user.save()  # Guarda el usuario con el rol
-#             username = form.cleaned_data.get("username")
-#             password = form.cleaned_data.get("password1")
-#             user = authenticate(username=username, password=password)
-#             login(request, user)
-#             return redirect("NewSale")  # Redirige a la página de inicio
-#     else:
-#         form = UserRegisterForm()
-#     return render(request, "register.html", {"form": form})
+################################# seccion para login, logout y register #################################
 
 
 def user_login(request):
@@ -349,3 +291,39 @@ def user_login(request):
 def user_logout(request):
     logout(request)
     return redirect("login")
+
+
+# def register(request):
+#     if request.method == "POST":
+#         form = UserRegisterForm(request.POST)
+#         if form.is_valid():
+#             user = form.save()
+#             user.role = form.cleaned_data.get("role")  # Asigna el rol
+#             user.save()  # Guarda el usuario con el rol
+#             username = form.cleaned_data.get("username")
+#             password = form.cleaned_data.get("password1")
+#             user = authenticate(username=username, password=password)
+#             login(request, user)
+#             return redirect("NewSale")  # Redirige a la página de inicio
+#     else:
+#         form = UserRegisterForm()
+#     return render(request, "register.html", {"form": form})
+
+################################# seccion para dashboard #################################
+
+
+def dashboard(request):
+    if request.user.is_authenticated:
+        # if request.user.role == "Administrador":
+        total_productos = len(Productos.objects.all())
+        total_ventas = len(Venta.objects.all())
+        context = {
+            "current_datetime": datetime.time,
+            "products_count": total_productos,
+            "sales_count": total_ventas,
+            "employes_count": 12,
+            "user": request.user,
+        }
+        return render(request, "dashboard.html", context)
+    # else:
+    #     return redirect("NewSale")
