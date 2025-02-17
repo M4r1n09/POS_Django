@@ -1,0 +1,92 @@
+/* static/css/dashboard.css */
+:root {
+    --navy: #2c3e50;
+    --yellow: #f1c40f;
+    --blue: #3498db;
+    --gold: #f39c12;
+    --red: #e74c3c;
+    --green: #2ecc71;
+    --purple: #9b59b6;
+    --dark: #34495e;
+    --info: #3498db;
+    --orange: #d35400;
+    --gray: #95a5a6;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f5f6fa;
+}
+
+.top-bar {
+    background-color: #fff;
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    padding: 1rem;
+}
+
+.card {
+    border-radius: 4px;
+    padding: 1.5rem;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card .number {
+    font-size: 2.5rem;
+    font-weight: bold;
+}
+
+.card .label {
+    font-size: 1.1rem;
+    margin-top: 0.5rem;
+}
+
+.card .icon {
+    font-size: 2.5rem;
+    opacity: 0.8;
+}
+
+/* Colores de las tarjetas */
+.navy { background-color: var(--navy); }
+.yellow { background-color: var(--yellow); }
+.blue { background-color: var(--blue); }
+.gold { background-color: var(--gold); }
+.red { background-color: var(--red); }
+.green { background-color: var(--green); }
+.purple { background-color: var(--purple); }
+.dark { background-color: var(--dark); }
+.info { background-color: var(--info); }
+.orange { background-color: var(--orange); }
+.gray { background-color: var(--gray); }
+
+
+.badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background-color: #e74c3c;
+    color: white;
+    border-radius: 50%;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.8rem;
+}

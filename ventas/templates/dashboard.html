@@ -1,0 +1,113 @@
+{% extends "base.html" %} {% load static %} {% load widget_tweaks %} {% load
+humanize %} {% block content %}
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <link rel="stylesheet" href="{% static 'index/css/dashboard.css' %}" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <!-- Contenido principal -->
+    <main>
+      <!-- Enlaces rápidos -->
+      <section class="quick-links" style="alige:center">
+        <h2>Dashboard</h2>
+        <div class="grid-container">
+            <!-- Ventas -->
+            <div class="card green">
+                <div class="card-content">
+                <div class="number">{{ sales_count }}</div>
+                <div class="label">Ventas</div>
+                </div>
+                <div class="icon">
+                <i class="fas fa-shopping-cart"></i>
+                </div>
+            </div>
+
+          <!-- Productos -->
+          <div class="card yellow">
+            <div class="card-content">
+              <div class="number">{{ products_count }}</div>
+              <div class="label">Productos</div>
+            </div>
+            <div class="icon">
+              <i class="fas fa-barcode"></i>
+            </div>
+          </div>
+
+
+          <!-- Empleados -->
+          <div class="card purple">
+            <div class="card-content">
+              <div class="number">{{ employes_count }}</div>
+              <div class="label">Empleados</div>
+            </div>
+            <div class="icon">
+              <i class="fas fa-users"></i>
+            </div>
+          </div>
+          <!-- POS -->
+           <a href="{% url 'NewSale' %}">
+            <div class="card navy">
+                <div class="card-content">
+                <div class="label">POS</div>
+                </div>
+                <div class="icon">
+                <i class="fas fa-cash-register"></i>
+                </div>
+            </div>
+          </a>
+          <!-- Configuración -->
+          <div class="card dark">
+            <div class="card-content">
+              <div class="label">Configuración</div>
+            </div>
+            <div class="icon">
+              <i class="fas fa-cogs"></i>
+            </div>
+          </div>
+
+          <!-- Informes -->
+          <div class="card info">
+            <div class="card-content">
+              <div class="label">Informes</div>
+            </div>
+            <div class="icon">
+              <i class="fas fa-chart-bar"></i>
+            </div>
+          </div>
+
+          <!-- Backup -->
+          {% comment %}
+          <div class="card gray">
+            <div class="card-content">
+              <div class="label">Backup</div>
+            </div>
+            <div class="icon">
+              <i class="fas fa-database"></i>
+            </div>
+          </div>
+          {% endcomment %}
+        </div>
+      </section>
+    </main>
+    <br>
+    <main>
+        <div class="container text-center">
+            <div class="row align-items-start">
+              <div class="col">
+                Sección para resumen de ventas
+              </div>
+              <div class="col">
+                Sección para tendencia de ventas
+              </div>
+            </div>
+          </div>
+    </main>
+    </div>
+  </body>
+</html>
+{% endblock %}
