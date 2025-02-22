@@ -120,68 +120,66 @@ class EditProductoForm(forms.ModelForm):
         )
         labels = {
             "nombre": "Nombre",
-            "categoria": "Categoria",
-            "subcategoria": "Subcategoria",
-            "codigo_barras": "Codigo de barras",
-            "descripcion": "Descripcion",
+            "categoria": "Categoría",
+            "subcategoria": "Subcategoría",
+            "codigo_barras": "Código de barras",
+            "descripcion": "Descripción",
             "stock": "Cantidad",
             "precio": "Precio",
         }
         widgets = {
             "nombre": forms.TextInput(
                 attrs={
-                    "type": "text",
                     "id": "nombre_editar",
                     "class": "form-control",
                     "placeholder": "Ingrese el nombre del producto",
+                    # "readonly": "readonly",  # Campo no editable
                 }
             ),
-            "categoria": forms.TextInput(
+            "categoria": forms.Select(
                 attrs={
-                    "type": "text",
                     "id": "categoria_editar",
                     "class": "form-control",
-                    "placeholder": "Ingrese la categoria del producto",
                 }
             ),
-            "subcategoria": forms.TextInput(
+            "subcategoria": forms.Select(
                 attrs={
-                    "type": "text",
                     "id": "subcategoria_editar",
                     "class": "form-control",
-                    "placeholder": "Ingrese la subcategoria del producto",
                 }
             ),
             "codigo_barras": forms.TextInput(
                 attrs={
-                    "type": "text",
                     "id": "codigo_barras_editar",
                     "class": "form-control",
-                    "placeholder": "Ingrese el codigo de barras del producto",
+                    "placeholder": "Ingrese el código de barras del producto",
+                    # "readonly": "readonly",  # Campo no editablek
                 }
             ),
             "descripcion": forms.Textarea(
                 attrs={
-                    "type": "text",
                     "id": "descripcion_editar",
                     "class": "form-control",
-                    "placeholder": "Ingrese la descripcion del producto",
+                    "placeholder": "Ingrese la descripción del producto",
+                    "rows": 3,  # Puedes ajustar el número de filas
+                    # "readonly": "readonly",  # Campo no editable
                 }
             ),
             "stock": forms.NumberInput(
                 attrs={
-                    "type": "number",
                     "id": "stock_editar",
                     "class": "form-control",
                     "placeholder": "Ingrese la cantidad del producto",
+                    "required": True,
                 }
             ),
             "precio": forms.NumberInput(
                 attrs={
-                    "type": "number",
                     "id": "precio_editar",
                     "class": "form-control",
                     "placeholder": "Ingrese el precio del producto",
+                    "step": "0.01",
+                    "required": True,
                 }
             ),
         }

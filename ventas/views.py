@@ -1,5 +1,5 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import cliente, Productos, Venta, ProductoVenta, medio_pago
+from .models import Productos, Venta, ProductoVenta, medio_pago
 from .forms import AddProductoForm, EditProductoForm  # , UserRegisterForm
 from django.contrib import messages
 from django.views.generic import ListView
@@ -10,13 +10,16 @@ from weasyprint import HTML, CSS
 from django.conf import settings
 import os
 import json
-from django.http import JsonResponse
-from datetime import time
-from decimal import Decimal
-import serial.tools.list_ports
+from decimal import Decimal, InvalidOperation
 from django.contrib.auth import login, authenticate
 from django.contrib.auth import logout
-import datetime
+from ventas.utils import (
+    ReporteVentas,
+    obtener_plot_pie,
+    obtener_plot_barras_solidas,
+    obtener_plot_barras_color,
+)
+from datetime import datetime
 
 
 ################################# Funciones para VENTAS ####################################
@@ -49,10 +52,10 @@ def ventas_view(request):
     )  # Cambia "fecha_pedido" a "-fecha_pedido"
     num_ventas = len(ventas)
     context = {"num_ventas": num_ventas, "ventas": ventas}
-    return render(request, "ventas.html", context=context)
+    return render(request, "ventas/ventas.html", context=context)
 
 
-def detalles_venta(request, numero_orden):
+def DetallesVenta(request, numero_orden):
     # Busca la venta usando el número de orden
     venta = get_object_or_404(Venta, id=numero_orden)
 
@@ -73,99 +76,111 @@ class DecimalEncoder(json.JSONEncoder):
         return super(DecimalEncoder, self).default(obj)
 
 
-class new_sale_view(ListView):
-    template_name = "new_sale.html"
+class NuevaVentaView(ListView):
+    template_name = "ventas/ventas_nueva.html"
     model = Venta
 
     def dispatch(self, request, *args, **kwargs):
         return super().dispatch(request, *args, **kwargs)
 
     def post(self, request, *args, **kwargs):
-        data = {}
+        response_data = {}
         try:
-            query_dict = request.POST
-            data = {key: value[0] for key, value in query_dict.lists()}
+            data = self.extract_post_data(request.POST)
             if "verts" in data:
                 data["verts"] = json.loads(data["verts"])
-            if data["action"] == "save":
-                total_efectivo = float(data.get("efectivo", 0) or 0)
-                total_tarjeta = float(data.get("tarjeta", 0) or 0)
-                total_transferencia = float(data.get("transferencia", 0) or 0)
-                total_vales = float(data.get("vales", 0) or 0)
-                total_otro = float(data.get("otro", 0) or 0)
-                pago_total = (
-                    total_efectivo
-                    + total_tarjeta
-                    + total_transferencia
-                    + total_vales
-                    + total_otro
-                )
 
-                datos = data["verts"]
-                venta_total = float(datos["total"])
-                cambio = pago_total - venta_total
-                if cambio < 0:
-                    data["error"] = "El pago es menor al total de la venta"
-                    return JsonResponse(data, safe=False)
-                # Crear instancia de medio_pago
-                medio_pago_instance = medio_pago.objects.create(
-                    pago_efectivo=total_efectivo,
-                    pago_tarjeta=total_tarjeta,
-                    pago_transferencia=total_transferencia,
-                    pago_vales=total_vales,
-                    pago_otro=total_otro,
-                )
-                # Crear instancia de Venta
-                venta_instance = Venta.objects.create(
-                    total=venta_total,
-                    cambio=cambio,
-                    tipo_pago=medio_pago_instance,
-                    subtotal=venta_total,
-                )
-
-                # Procesar productos
-                for producto_data in datos.get("products", []):
-                    producto_id = producto_data["id"]
-                    try:
-                        producto_actual = Productos.objects.get(id=producto_id)
-                    except Productos.DoesNotExist:
-                        print(f"Producto con ID {producto_id} no encontrado.")
-                        continue
-
-                    cantidad = int(producto_data["cantidad"])
-                    if producto_actual.stock >= cantidad:
-                        producto_actual.stock -= cantidad
-                        producto_actual.save()
-
-                        # Crear instancia de ProductoVenta
-                        ProductoVenta.objects.create(
-                            venta=venta_instance,
-                            producto=producto_actual,
-                            cantidad=cantidad,
-                        )
-                        print("Se creó el producto")
-                    else:
-                        print(
-                            f"No hay suficiente stock para el producto {producto_actual.nombre}."
-                        )
-
-                # Respuesta exitosa
-                data["success"] = "Venta guardada exitosamente."
-                data["cambio"] = cambio
-                print(data)
-
+            if data.get("action") == "save":
+                response_data = self.handle_sale(data)
+        except ValueError as e:
+            response_data["error"] = str(e)
         except Exception as e:
-            data["error"] = str(e)
+            response_data["error"] = "Ocurrió un error inesperado."
+        return JsonResponse(response_data, safe=False)
 
-        return JsonResponse(data, safe=False)
+    def extract_post_data(self, query_dict):
+        """Extrae y convierte los datos del POST a un diccionario."""
+        return {key: value[0] for key, value in query_dict.lists()}
+
+    def handle_sale(self, data):
+        """Maneja la lógica de la venta."""
+
+        def safe_decimal(value):
+            """Convierte un valor a Decimal de manera segura."""
+            try:
+                return Decimal(value)
+            except (ValueError, InvalidOperation):
+                return Decimal(0)
+
+        total_efectivo = safe_decimal(data.get("efectivo", 0))
+        total_tarjeta = safe_decimal(data.get("tarjeta", 0))
+        total_transferencia = safe_decimal(data.get("transferencia", 0))
+        total_vales = safe_decimal(data.get("vales", 0))
+        total_otro = safe_decimal(data.get("otro", 0))
+
+        pago_total = (
+            total_efectivo
+            + total_tarjeta
+            + total_transferencia
+            + total_vales
+            + total_otro
+        )
+
+        datos = data.get("verts", {})
+        venta_total = safe_decimal(datos.get("total", 0))
+        cambio = pago_total - venta_total
+
+        if cambio < 0:
+            return {"error": "El pago es menor al total de la venta"}
+
+        medio_pago_instance = medio_pago.objects.create(
+            pago_efectivo=total_efectivo,
+            pago_tarjeta=total_tarjeta,
+            pago_transferencia=total_transferencia,
+            pago_vales=total_vales,
+            pago_otro=total_otro,
+        )
+
+        venta_instance = Venta.objects.create(
+            total=venta_total,
+            cambio=cambio,
+            tipo_pago=medio_pago_instance,
+            subtotal=venta_total,
+        )
+
+        self.process_products(datos.get("products", []), venta_instance)
+
+        return {"success": "Venta guardada exitosamente.", "cambio": cambio}
+
+    def process_products(self, products_data, venta_instance):
+        """Procesa los productos de la venta."""
+        for producto_data in products_data:
+            producto_id = producto_data["id"]
+            producto_actual = get_object_or_404(Productos, id=producto_id)
+
+            cantidad = int(producto_data["cantidad"])
+            if producto_actual.stock >= cantidad:
+                producto_actual.stock -= cantidad
+                producto_actual.save()
+
+                ProductoVenta.objects.create(
+                    venta=venta_instance,
+                    producto=producto_actual,
+                    cantidad=cantidad,
+                )
+            else:
+                print(
+                    f"No hay suficiente stock para el producto {producto_actual.nombre}."
+                )
 
     def get_context_data(self, **kwargs):
+        """Agrega contexto adicional para la plantilla."""
         context = super().get_context_data(**kwargs)
         # Obtener los productos con stock disponible
         context["productos_lista"] = Productos.objects.filter(stock__gt=0)
 
         # Obtener todos los productos
-        productos_ = Productos.objects.all()
+        productos_ = Productos.objects.filter(stock__gt=0)
         data = list(productos_.values())
         context["productos_json"] = json.dumps(
             data, cls=DecimalEncoder
@@ -178,8 +193,7 @@ class new_sale_view(ListView):
 
 
 def productos_view(request):
-    products = Productos.objects.filter(stock__gt=0)
-    print(products)
+    products = Productos.objects.all()
     form_products = AddProductoForm()
     form_producto_edit = EditProductoForm()
     context = {
@@ -187,7 +201,7 @@ def productos_view(request):
         "form_products": form_products,
         "form_producto_edit": form_producto_edit,
     }
-    return render(request, "productos.html", context=context)
+    return render(request, "inventarios/productos.html", context=context)
 
 
 def productos_add_view(request):
@@ -205,7 +219,6 @@ def productos_add_view(request):
 def productos_edit_view(request):
     print(request)
     if request.POST:
-        print(request.POST)
         product = Productos.objects.get(pk=request.POST.get("id_producto_editar"))
         form_edit_product = EditProductoForm(
             request.POST, request.FILES, instance=product
@@ -282,10 +295,10 @@ def user_login(request):
         user = authenticate(request, username=username, password=password)
         if user is not None:
             login(request, user)
-            return redirect("NewSale")  # Redirige a la página de inicio
+            return redirect("NuevaVenta")  # Redirige a la página de inicio
         else:
             messages.error(request, "Credenciales inválidas. Intenta de nuevo.")
-    return render(request, "login.html")
+    return render(request, "autorizacion/login.html")
 
 
 def user_logout(request):
@@ -304,10 +317,10 @@ def user_logout(request):
 #             password = form.cleaned_data.get("password1")
 #             user = authenticate(username=username, password=password)
 #             login(request, user)
-#             return redirect("NewSale")  # Redirige a la página de inicio
+#             return redirect("NuevaVenta")  # Redirige a la página de inicio
 #     else:
 #         form = UserRegisterForm()
-#     return render(request, "register.html", {"form": form})
+#     return render(request, "autorizacion/register.html", {"form": form})
 
 ################################# seccion para dashboard #################################
 
@@ -315,15 +328,33 @@ def user_logout(request):
 def dashboard(request):
     if request.user.is_authenticated:
         # if request.user.role == "Administrador":
+        ################## Sección para resumen de ventas ##################
+        titulos = []
+        valores = []
+        resumen_ventas = ReporteVentas()
+        for i in resumen_ventas.ventas_por_mes():
+            titulos.append(i["semana"])
+            valores.append(i["total_ventas"])
+        # Sección para productos
         total_productos = len(Productos.objects.all())
-        total_ventas = len(Venta.objects.all())
+
+        chart_pie = obtener_plot_pie(labels=titulos, sizes=valores)
+        chart_barras = obtener_plot_barras_color(
+            elements=titulos,
+            counts=valores,
+            titulo="Ventas del mes por semana",
+            y_label="Cantidad de Ventas",
+        )
         context = {
             "current_datetime": datetime.time,
             "products_count": total_productos,
-            "sales_count": total_ventas,
-            "employes_count": 12,
+            "sales_count": resumen_ventas.ventas_hoy(),
+            "sales_count_day": resumen_ventas.suma_ventas_hoy(),
+            "employes_count": 1,
             "user": request.user,
+            "chart_pie": chart_pie,
+            "chart_barras": chart_barras,
         }
-        return render(request, "dashboard.html", context)
+        return render(request, "dashboard/dashboard.html", context)
     # else:
-    #     return redirect("NewSale")
+    #     return redirect("NuevaVenta")
