@@ -142,8 +142,8 @@ humanize %} {% block content %}
         </div>
         <!-- Cuadrícula de Productos -->
         <div
-          class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3"
-          style="overflow: scroll; max-height: 70vh"
+          class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 quick-links"
+          style="overflow: scroll; max-height: 77vh"
         >
           {% for product in productos_lista %}
           <div class="col">
@@ -190,11 +190,13 @@ humanize %} {% block content %}
           </div>
           <!-- productos -->
           <div class="content p-3">
-            <table class="table table-borderless" id="cart-table">
-              <tbody>
-                <!-- Aquí se agregarán los productos del carrito -->
-              </tbody>
-            </table>
+            <div class="quick-links">
+              <table class="table table-borderless" id="cart-table">
+                <tbody>
+                  <!-- Aquí se agregarán los productos del carrito -->
+                </tbody>
+              </table>
+            </div>
           </div>
 
           <!-- Total y Cancelar productos -->
@@ -308,7 +310,7 @@ humanize %} {% block content %}
         }
 
         $.ajax({
-            url: "{% url 'NewSale' %}",
+            url: "{% url 'NuevaVenta' %}",
             type: 'POST',
             data: {
                 csrfmiddlewaretoken: '{{ csrf_token }}',
@@ -334,10 +336,10 @@ humanize %} {% block content %}
               });
                 Swal.fire({
                     icon: 'success',
-                    title: "\nCambio: $" + data.cambio.toFixed(2),
+                    title: "\nCambio: $" + data.cambio,
                     text: data.success,
                 });
-                cart = []; // Vaciar el carrito
+                cart = [];
                 updateCartTable();
                 updateTotal();
             } else if (data.error) {

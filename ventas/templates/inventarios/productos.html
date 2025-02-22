@@ -128,7 +128,7 @@ aria-hidden="true"
             </a>
         </div>
         <div class="card card-body">
-            <div style="max-height: 68vh; overflow-y: auto;">
+            <div class="quick-links" style="max-height: 68vh; overflow-y: auto;">
                 <table class="table">
                     <thead class="table-dark">
                         <tr>
@@ -148,24 +148,23 @@ aria-hidden="true"
                             <td>{{ i.categoria.nombre }}</td>
                             <td>{{ i.stock }}</td>
                             <td>{{ i.precio }}</td>
-                            
                             <td>
                                 <button 
-                                onclick="editarProducto(this)" 
-                                class="btn btn-outline-dark btn-sm" 
-                                data-toggle="modal" 
-                                data-target="#EditarProductoModal" 
-                                data-id="{{ i.id }}"
-                                data-nombre="{{ i.nombre }}"
-                                data-categoria="{{ i.categoria.nombre}}"
-                                data-subcategoria="{{ i.subcategoria.nombre}}"
-                                data-codigo-barras="{{ i.codigo_barras }}" 
-                                data-descripcion="{{i.descripcion}}"
-                                data-stock="{{ i.stock }}" 
-                                data-precio="{{ i.precio }}"
-                            >
-                                <i class="fas fa-edit"></i>
-                            </button>
+                                    onclick="editarProducto(this)" 
+                                    class="btn btn-outline-dark btn-sm" 
+                                    data-toggle="modal" 
+                                    data-target="#EditarProductoModal" 
+                                    data-id="{{ i.id }}"
+                                    data-nombre="{{ i.nombre }}"
+                                    data-categoria="{{ i.categoria.nombre}}"
+                                    data-subcategoria="{{ i.subcategoria.nombre}}"
+                                    data-codigo-barras="{{ i.codigo_barras }}" 
+                                    data-descripcion="{{i.descripcion}}"
+                                    data-stock="{{ i.stock }}" 
+                                    data-precio="{{ i.precio }}"
+                                >
+                                    <i class="fas fa-edit"></i>
+                                </button>
                                 <button 
                                     onclick="eliminarProducto(this)" 
                                     class="btn btn-outline-dark btn-sm" 
