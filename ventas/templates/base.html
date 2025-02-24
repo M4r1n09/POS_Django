@@ -127,6 +127,13 @@
               data-accordion="false"
             >
               <li class="nav-header">OPCIONES</li>
+              
+              <li class="nav-item">
+                <a href="{% url 'NuevaVenta' %}" class="nav-link">
+                  <i class="fas fa-cash-register"></i>
+                  <p>POS</p>
+                </a>
+              </li>
               <li class="nav-item">
                 <a href="{% url 'ventas' %}" class="nav-link">
                   <i class="nav-icon far fa-calendar-alt"></i>
@@ -258,14 +265,14 @@
     <script src="{% static 'lib/adminlite/plugins/daterangepicker/daterangepicker.js' %}"></script>
     <script src="{% static 'lib/adminlite/plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js' %}"></script>
     <script src="{% static 'lib/adminlite/plugins/summernote/summernote-bs4.min.js' %}"></script>
-    <script src="{% static 'lib/adminlite/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js' %}"></script>
+    {% comment %} <script src="{% static 'lib/adminlite/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js' %}"></script> {% endcomment %}
     <script src="{% static 'lib/adminlite/js/adminlte.js' %}"></script>
-    <script src="{% static 'lib/adminlite/js/demo.js' %}"></script>
-    <script src="{% static 'lib/adminlite/js/pages/dashboard.js' %}"></script>
-    <script src="{% static 'index/DataTables/datatables.min.js' %}"></script>
+    {% comment %} <script src="{% static 'lib/adminlite/js/demo.js' %}"></script> {% endcomment %}
+    {% comment %} <script src="{% static 'lib/adminlite/js/pages/dashboard.js' %}"></script> {% endcomment %}
+    {% comment %} <script src="{% static 'index/DataTables/datatables.min.js' %}"></script>
     <script src="{% static 'index/DataTables/Buttons-2.0.1/js/dataTables.buttons.min.js' %}"></script>
     <script src="{% static 'index/DataTables/Buttons-2.0.1/js/buttons.print.min.js' %}"></script>
     <script src="{% static 'index/DataTables/Buttons-2.0.1/js/buttons.html5.min.js' %}"></script>
-    <script src="{% static 'index/DataTables/Buttons-2.0.1/js/pdfmaker.min.js' %}"></script>
+    <script src="{% static 'index/DataTables/Buttons-2.0.1/js/pdfmaker.min.js' %}"></script> {% endcomment %}
   </body>
 </html>

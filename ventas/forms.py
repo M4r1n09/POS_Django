@@ -1,92 +1,48 @@
 from django import forms
-from ventas.models import Productos
+from ventas.models import (
+    ProductoPorPieza,
+    ProductoAGranel,
+    Categoria,
+    Subcategoria,
+    Marca,
+)
 
 # CustomUser
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 
 
-# class UserRegisterForm(UserCreationForm):
-#     role = forms.ChoiceField(choices=CustomUser.ROLE_CHOICES)
-
-#     class Meta:
-#         model = CustomUser
-#         fields = ["username", "password1", "password2", "role"]
-
-
-# class AddClienteForm(forms.ModelForm):
-#     class Meta:
-#         model = cliente
-#         fields = ("nombre", "apellido", "codigo", "telefono", "email")
-#         labels = {
-#             "nombre": "Nombre",
-#             "apellido": "Apellido",
-#             "codigo": "Codigo",
-#             "telefono": "Telefono",
-#             "email": "Email",
-#         }
-
-
-# class EditClienteForm(forms.ModelForm):
-#     class Meta:
-#         model = cliente
-#         fields = ("nombre", "apellido", "codigo", "telefono", "email")
-#         labels = {
-#             "nombre": "Nombre",
-#             "apellido": "Apellido",
-#             "codigo": "Codigo",
-#             "telefono": "Telefono",
-#             "email": "Email",
-#         }
-#         widgets = {
-#             "nombre": forms.TextInput(
-#                 attrs={
-#                     "type": "text",
-#                     "id": "nombre_editar",
-#                     "class": "form-control",
-#                     "placeholder": "Ingrese el nombre del cliente",
-#                 }
-#             ),
-#             "apellido": forms.TextInput(
-#                 attrs={
-#                     "type": "text",
-#                     "id": "apellido_editar",
-#                     "class": "form-control",
-#                     "placeholder": "Ingrese el apellido del cliente",
-#                 }
-#             ),
-#             "codigo": forms.TextInput(
-#                 attrs={
-#                     "type": "text",
-#                     "id": "codigo_editar",
-#                     "class": "form-control",
-#                     "placeholder": "Ingrese el codigo del cliente",
-#                 }
-#             ),
-#             "telefono": forms.TextInput(
-#                 attrs={
-#                     "type": "text",
-#                     "id": "telefono_editar",
-#                     "class": "form-control",
-#                     "placeholder": "Ingrese el telefono del cliente",
-#                 }
-#             ),
-#             "email": forms.EmailInput(
-#                 attrs={
-#                     "type": "email",
-#                     "id": "email_editar",
-#                     "class": "form-control",
-#                     "placeholder": "Ingrese el email del cliente",
-#                 }
-#             ),
-#         }
-
-
 ######################################## Sección para Productos ########################################
-class AddProductoForm(forms.ModelForm):
+class ProductoBaseForm(forms.Form):
+    TIPO_PRODUCTO_CHOICES = [
+        ("pieza", "Por Pieza"),
+        ("granel", "A Granel"),
+    ]
+
+    tipo_producto = forms.ChoiceField(
+        choices=TIPO_PRODUCTO_CHOICES, label="Tipo de Producto"
+    )
+    nombre = forms.CharField(max_length=50, label="Nombre")
+    categoria = forms.ModelChoiceField(
+        queryset=Categoria.objects.all(), label="Categoría"
+    )
+    subcategoria = forms.ModelChoiceField(
+        queryset=Subcategoria.objects.all(), label="Subcategoría"
+    )
+    marca = forms.ModelChoiceField(
+        queryset=Marca.objects.all(), required=False, label="Marca"
+    )
+    codigo_barras = forms.CharField(max_length=50, label="Código de barras")
+    descripcion = forms.CharField(widget=forms.Textarea, label="Descripción")
+    stock = forms.DecimalField(max_digits=20, decimal_places=2, label="Cantidad")
+
+
+class AddProductoPorPiezaForm(ProductoBaseForm):
+    precio = forms.DecimalField(max_digits=20, decimal_places=2, label="Precio")
+
     class Meta:
-        model = Productos
-        fields = (
+        model = ProductoPorPieza
+        fields = [
             "nombre",
             "categoria",
             "subcategoria",
@@ -94,22 +50,35 @@ class AddProductoForm(forms.ModelForm):
             "descripcion",
             "stock",
             "precio",
-        )
-        labels = {
-            "nombre": "Nombre",
-            "categoria": "Categoria",
-            "subcategoria": "Subcategoria",
-            "codigo_barras": "Codigo de barras",
-            "descripcion": "Descripcion",
-            "stock": "Cantidad",
-            "precio": "Precio",
-        }
+        ]
 
 
-class EditProductoForm(forms.ModelForm):
+class AddProductoAGranelForm(ProductoBaseForm):
+    precio_por_gramo = forms.DecimalField(
+        max_digits=20,
+        decimal_places=2,
+        label="Precio por Gramo",
+    )
+
     class Meta:
-        model = Productos
-        fields = (
+        model = ProductoAGranel
+        fields = [
+            "nombre",
+            "categoria",
+            "subcategoria",
+            "codigo_barras",
+            "descripcion",
+            "stock",
+            "precio_por_gramo",
+        ]
+
+
+class EditProductoPorPiezaForm(ProductoBaseForm):
+    precio = forms.DecimalField(max_digits=20, decimal_places=2, label="Precio")
+
+    class Meta:
+        model = ProductoPorPieza
+        fields = [
             "nombre",
             "categoria",
             "subcategoria",
@@ -117,69 +86,48 @@ class EditProductoForm(forms.ModelForm):
             "descripcion",
             "stock",
             "precio",
-        )
-        labels = {
-            "nombre": "Nombre",
-            "categoria": "Categoría",
-            "subcategoria": "Subcategoría",
-            "codigo_barras": "Código de barras",
-            "descripcion": "Descripción",
-            "stock": "Cantidad",
-            "precio": "Precio",
-        }
-        widgets = {
-            "nombre": forms.TextInput(
-                attrs={
-                    "id": "nombre_editar",
-                    "class": "form-control",
-                    "placeholder": "Ingrese el nombre del producto",
-                    # "readonly": "readonly",  # Campo no editable
-                }
-            ),
-            "categoria": forms.Select(
-                attrs={
-                    "id": "categoria_editar",
-                    "class": "form-control",
-                }
-            ),
-            "subcategoria": forms.Select(
-                attrs={
-                    "id": "subcategoria_editar",
-                    "class": "form-control",
-                }
-            ),
-            "codigo_barras": forms.TextInput(
-                attrs={
-                    "id": "codigo_barras_editar",
-                    "class": "form-control",
-                    "placeholder": "Ingrese el código de barras del producto",
-                    # "readonly": "readonly",  # Campo no editablek
-                }
-            ),
-            "descripcion": forms.Textarea(
-                attrs={
-                    "id": "descripcion_editar",
-                    "class": "form-control",
-                    "placeholder": "Ingrese la descripción del producto",
-                    "rows": 3,  # Puedes ajustar el número de filas
-                    # "readonly": "readonly",  # Campo no editable
-                }
-            ),
-            "stock": forms.NumberInput(
-                attrs={
-                    "id": "stock_editar",
-                    "class": "form-control",
-                    "placeholder": "Ingrese la cantidad del producto",
-                    "required": True,
-                }
-            ),
-            "precio": forms.NumberInput(
-                attrs={
-                    "id": "precio_editar",
-                    "class": "form-control",
-                    "placeholder": "Ingrese el precio del producto",
-                    "step": "0.01",
-                    "required": True,
-                }
-            ),
-        }
+        ]
+
+    def __init__(self, *args, **kwargs):
+        producto = kwargs.pop("producto", None)
+        super().__init__(*args, **kwargs)
+        if producto:
+            self.fields["tipo_producto"].initial = "pieza"
+            self.fields["nombre"].initial = producto.nombre
+            self.fields["categoria"].initial = producto.categoria
+            self.fields["subcategoria"].initial = producto.subcategoria
+            self.fields["codigo_barras"].initial = producto.codigo_barras
+            self.fields["descripcion"].initial = producto.descripcion
+            self.fields["stock"].initial = producto.stock
+            self.fields["precio"].initial = producto.precio
+
+
+class EditProductoAGranelForm(ProductoBaseForm):
+    precio_por_gramo = forms.DecimalField(
+        max_digits=20, decimal_places=2, label="Precio por Gramo"
+    )
+
+    class Meta:
+        model = ProductoAGranel
+        fields = [
+            "nombre",
+            "categoria",
+            "subcategoria",
+            "codigo_barras",
+            "descripcion",
+            "stock",
+            "precio_por_gramo",
+        ]
+
+    def __init__(self, *args, **kwargs):
+        producto = kwargs.pop("producto", None)
+        super().__init__(*args, **kwargs)
+        if producto:
+            self.fields["tipo_producto"].initial = "granel"
+            self.fields["nombre"].initial = producto.nombre
+            self.fields["categoria"].initial = producto.categoria
+            self.fields["subcategoria"].initial = producto.subcategoria
+            self.fields["codigo_barras"].initial = producto.codigo_barras
+            self.fields["descripcion"].initial = producto.descripcion
+            self.fields["stock"].initial = producto.stock
+            self.fields["precio_por_gramo"].initial = producto.precio_por_gramo

@@ -11,8 +11,35 @@ urlpatterns = [
     path("ventas/nueva/", views.NuevaVentaView.as_view(), name="NuevaVenta"),
     path("ventas/<str:numero_orden>/", views.DetallesVenta, name="DetallesVenta"),
     path("productos/", views.productos_view, name="productos"),
-    path("productos/add/", views.productos_add_view, name="AddProducto"),
-    path("productos/edit/", views.productos_edit_view, name="EditProducto"),
-    path("productos/delete/", views.producto_delete_view, name="DeleteProducto"),
+    path(
+        "productos/granel/",
+        views.AgregarProductosGranelView,  # POST para agregar
+        name="AgregarProductoGranel",
+    ),
+    path(
+        "productos/granel/<int:id>/",
+        views.EditarProductosGranelView,  # PUT/PATCH para editar
+        name="EditarProductoGranel",
+    ),
+    path(
+        "productos/granel/<int:id>/borrar/",
+        views.BorrarProductoGranelView,  # DELETE para borrar
+        name="BorrarProductoGranel",
+    ),
+    path(
+        "productos/pieza/",
+        views.AgregarProductosPiezaView,  # POST para agregar
+        name="AgregarProductoPieza",
+    ),
+    path(
+        "productos/pieza/<int:id>/",
+        views.EditarProductosPiezaView,  # PUT/PATCH para editar
+        name="EditarProductoPieza",
+    ),
+    path(
+        "productos/pieza/<int:id>/borrar/",
+        views.BorrarProductoPiezaview,  # DELETE para borrar
+        name="BorrarProductoPieza",
+    ),
     path("dashboard/", views.dashboard, name="dashboard"),
 ]

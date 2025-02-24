@@ -1,7 +1,7 @@
 from django.contrib import admin
 from ventas.models import (
-    cliente,
-    Productos,
+    ProductoAGranel,
+    ProductoPorPieza,
     company,
     medio_pago,
     Venta,
@@ -21,13 +21,30 @@ class clienteAdmin(admin.ModelAdmin):
     fieldsets = ()
 
 
-class productosAdmin(admin.ModelAdmin):
-    list_display = ("categoria", "nombre", "precio", "stock")
-    search_fields = ("nombre", "precio")
+class ProductoPorPiezaAdmin(admin.ModelAdmin):
+    list_display = ("nombre", "codigo_barras", "categoria", "precio", "stock")
+    search_fields = ("nombre", "codigo_barras", "precio")
     readonly_fields = ("created_at", "updated_at")
     list_per_page = 50
     ordering = ("categoria",)
-    list_filter = ()
+    list_filter = ("categoria",)
+    filter_horizontal = ()
+    fieldsets = ()
+
+
+class ProductoAGranelAdmin(admin.ModelAdmin):
+    list_display = (
+        "nombre",
+        "codigo_barras",
+        "categoria",
+        "precio_por_kilogramo",
+        "stock",
+    )
+    search_fields = ("nombre", "codigo_barras", "precio_por_kilogramo")
+    readonly_fields = ("created_at", "updated_at")
+    list_per_page = 50
+    ordering = ("categoria",)
+    list_filter = ("categoria",)
     filter_horizontal = ()
     fieldsets = ()
 
@@ -76,9 +93,10 @@ class egresosAdmin(admin.ModelAdmin):
     fieldsets = ()
 
 
+# Registro de los modelos en el admin
+admin.site.register(ProductoPorPieza, ProductoPorPiezaAdmin)
+admin.site.register(ProductoAGranel, ProductoAGranelAdmin)
 admin.site.register(company, companyAdmin)
-admin.site.register(Productos, productosAdmin)
-admin.site.register(cliente, clienteAdmin)
 admin.site.register(Venta, VentaAdmin)
 admin.site.register(medio_pago, medio_pagoAdmin)
 admin.site.register(ProductoVenta, egresosAdmin)
