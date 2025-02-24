@@ -163,7 +163,7 @@ humanize %} {% block content %}
                 <p class="card-text text-muted">{{ product.codigo_barras }}</p>
                 <button
                   class="btn btn-primary add-to-cart"
-                  data-id="{{ product.id }}"
+                  data-id="{{ product.codigo_barras }}"
                   data-nombre="{{ product.nombre }}"
                   data-precio="{{ product.precio|floatformat:2 }}"
                 >
@@ -286,12 +286,12 @@ humanize %} {% block content %}
       }
 
       // Función para agregar un producto al carrito
-      function addToCart(productId, productNombre, productPrecio) {
-        const existingProduct = cart.find((item) => item.id === productId);
+      function addToCart(productCode, productNombre, productPrecio) {
+        const existingProduct = cart.find((item) => item.id === productCode);
         if (existingProduct) {
           existingProduct.cantidad += 1; // Incrementar la cantidad
         } else {
-          cart.push({ id: productId, nombre: productNombre, precio: productPrecio, cantidad: 1 });
+          cart.push({ id: productCode, nombre: productNombre, precio: productPrecio, cantidad: 1 });
         }
 
         updateCartTable();

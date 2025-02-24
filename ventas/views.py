@@ -1,6 +1,11 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import Productos, Venta, ProductoVenta, medio_pago
-from .forms import AddProductoForm, EditProductoForm  # , UserRegisterForm
+from .models import ProductoPorPieza, ProductoAGranel, Venta, ProductoVenta, medio_pago
+from .forms import (
+    AddProductoPorPiezaForm,
+    AddProductoAGranelForm,
+    EditProductoAGranelForm,
+    EditProductoPorPiezaForm,
+)  # , UserRegisterForm
 from django.contrib import messages
 from django.views.generic import ListView
 from django.http import JsonResponse, HttpResponse
@@ -20,6 +25,7 @@ from ventas.utils import (
     obtener_plot_barras_color,
 )
 from datetime import datetime
+from itertools import chain
 
 
 ################################# Funciones para VENTAS ####################################
@@ -64,7 +70,7 @@ def DetallesVenta(request, numero_orden):
 
     return render(
         request,
-        "detalles_venta.html",
+        "ventas/ventas_resumen.html",
         {"venta": venta, "productos_venta": productos_venta},
     )
 
@@ -177,11 +183,19 @@ class NuevaVentaView(ListView):
         """Agrega contexto adicional para la plantilla."""
         context = super().get_context_data(**kwargs)
         # Obtener los productos con stock disponible
-        context["productos_lista"] = Productos.objects.filter(stock__gt=0)
-
-        # Obtener todos los productos
-        productos_ = Productos.objects.filter(stock__gt=0)
-        data = list(productos_.values())
+        productos_por_pieza = ProductoPorPieza.objects.filter(stock__gt=0)
+        productos_a_granel = ProductoAGranel.objects.filter(stock__gt=0)
+        print(f"Tipo: {type(productos_a_granel)}\ndata:{productos_a_granel}")
+        context["productos_lista"] = list(
+            chain(productos_por_pieza, productos_a_granel)
+        )
+        data = list(
+            chain(
+                (producto.to_dict() for producto in productos_por_pieza),
+                (producto.to_dict() for producto in productos_a_granel),
+            )
+        )
+        print(f"Tipo: {type(data)}\ndata:{data}")
         context["productos_json"] = json.dumps(
             data, cls=DecimalEncoder
         )  # Usar el encoder personalizado
@@ -193,50 +207,204 @@ class NuevaVentaView(ListView):
 
 
 def productos_view(request):
-    products = Productos.objects.all()
-    form_products = AddProductoForm()
-    form_producto_edit = EditProductoForm()
+    # Obtener todos los productos por pieza y a granel
+    productos_por_pieza = ProductoPorPieza.objects.all()
+    productos_a_granel = ProductoAGranel.objects.all()
+
+    # Formularios para agregar productos
+    form_producto_por_pieza = AddProductoPorPiezaForm()
+    form_producto_a_granel = AddProductoAGranelForm()
+
+    # Formularios para editar productos (puedes inicializarlos vacíos o con un producto específico)
+    form_producto_edit_por_pieza = EditProductoPorPiezaForm()
+    form_producto_edit_a_granel = EditProductoAGranelForm()
+
     context = {
-        "productos": products,
-        "form_products": form_products,
-        "form_producto_edit": form_producto_edit,
+        "productos_por_pieza": productos_por_pieza,
+        "productos_a_granel": productos_a_granel,
+        "form_producto_por_pieza": form_producto_por_pieza,
+        "form_producto_a_granel": form_producto_a_granel,
+        "form_producto_edit_por_pieza": form_producto_edit_por_pieza,
+        "form_producto_edit_a_granel": form_producto_edit_a_granel,
     }
     return render(request, "inventarios/productos.html", context=context)
 
 
-def productos_add_view(request):
-    if request.POST:
-        form_product = AddProductoForm(request.POST, request.FILES)
-        if form_product.is_valid():
-            try:
-                form_product.save()
-            except:
-                messages.error(request, "Error al agregar el producto")
-                return redirect("productos")
+def AgregarProductosPiezaView(request):
+    if request.method == "POST":
+        print(request)
+        tipo_producto = request.POST.get("tipo_producto")
+
+        if tipo_producto == "pieza":
+            form_product = AddProductoPorPiezaForm(request.POST)
+            if form_product.is_valid():
+                try:
+                    # Guardar el producto por pieza
+                    producto = form_product.save(commit=False)
+                    producto.save()
+                    messages.success(
+                        request, "Producto por pieza agregado exitosamente."
+                    )
+                except Exception as e:
+                    messages.error(request, f"Error al agregar el producto: {str(e)}")
+                    return redirect("productos")
+
+        elif tipo_producto == "granel":
+            form_product = AddProductoAGranelForm(request.POST)
+            if form_product.is_valid():
+                try:
+                    # Guardar el producto a granel
+                    producto = form_product.save(commit=False)
+                    producto.save()
+                    messages.success(
+                        request, "Producto a granel agregado exitosamente."
+                    )
+                except Exception as e:
+                    messages.error(request, f"Error al agregar el producto: {str(e)}")
+                    return redirect("productos")
+
     return redirect("productos")
 
 
-def productos_edit_view(request):
-    print(request)
-    if request.POST:
-        product = Productos.objects.get(pk=request.POST.get("id_producto_editar"))
-        form_edit_product = EditProductoForm(
-            request.POST, request.FILES, instance=product
-        )
+def EditarProductosPiezaView(request):
+    if request.method == "POST":
+        product_id = request.POST.get("id_producto_editar")
+        tipo_producto = request.POST.get("tipo_producto")  # Obtener el tipo de producto
+
+        if tipo_producto == "pieza":
+            product = get_object_or_404(ProductoPorPieza, pk=product_id)
+            form_edit_product = EditProductoPorPiezaForm(request.POST, instance=product)
+        elif tipo_producto == "granel":
+            product = get_object_or_404(ProductoAGranel, pk=product_id)
+            form_edit_product = EditProductoAGranelForm(request.POST, instance=product)
+        else:
+            messages.error(request, "Tipo de producto no válido.")
+            return redirect("productos")
+
         if form_edit_product.is_valid():
             try:
                 form_edit_product.save()
-            except:
-                messages.error(request, "Error al agregar el producto")
+                messages.success(request, "Producto editado exitosamente.")
+            except Exception as e:
+                messages.error(request, f"Error al editar el producto: {str(e)}")
                 return redirect("productos")
+        else:
+            messages.error(
+                request, "Error en el formulario. Por favor, verifica los datos."
+            )
+
     return redirect("productos")
 
 
-def producto_delete_view(request):
-    if request.POST:
-        # print(request.POST)
-        product = Productos.objects.get(pk=request.POST.get("id_producto_eliminar"))
-        product.delete()
+def BorrarProductoPiezaview(request):
+    if request.method == "POST":
+        product_id = request.POST.get("id_producto_eliminar")
+        tipo_producto = request.POST.get("tipo_producto")  # Obtener el tipo de producto
+
+        if tipo_producto == "pieza":
+            product = get_object_or_404(ProductoPorPieza, pk=product_id)
+        elif tipo_producto == "granel":
+            product = get_object_or_404(ProductoAGranel, pk=product_id)
+        else:
+            messages.error(request, "Tipo de producto no válido.")
+            return redirect("productos")
+
+        try:
+            product.delete()
+            messages.success(request, "Producto eliminado exitosamente.")
+        except Exception as e:
+            messages.error(request, f"Error al eliminar el producto: {str(e)}")
+            return redirect("productos")
+
+    return redirect("productos")
+
+
+def AgregarProductosGranelView(request):
+    if request.method == "POST":
+        print(request)
+        tipo_producto = request.POST.get("tipo_producto")
+
+        if tipo_producto == "pieza":
+            form_product = AddProductoPorPiezaForm(request.POST)
+            if form_product.is_valid():
+                try:
+                    # Guardar el producto por pieza
+                    producto = form_product.save(commit=False)
+                    producto.save()
+                    messages.success(
+                        request, "Producto por pieza agregado exitosamente."
+                    )
+                except Exception as e:
+                    messages.error(request, f"Error al agregar el producto: {str(e)}")
+                    return redirect("productos")
+
+        elif tipo_producto == "granel":
+            form_product = AddProductoAGranelForm(request.POST)
+            if form_product.is_valid():
+                try:
+                    # Guardar el producto a granel
+                    producto = form_product.save(commit=False)
+                    producto.save()
+                    messages.success(
+                        request, "Producto a granel agregado exitosamente."
+                    )
+                except Exception as e:
+                    messages.error(request, f"Error al agregar el producto: {str(e)}")
+                    return redirect("productos")
+
+    return redirect("productos")
+
+
+def EditarProductosGranelView(request):
+    if request.method == "POST":
+        product_id = request.POST.get("id_producto_editar")
+        tipo_producto = request.POST.get("tipo_producto")  # Obtener el tipo de producto
+
+        if tipo_producto == "pieza":
+            product = get_object_or_404(ProductoPorPieza, pk=product_id)
+            form_edit_product = EditProductoPorPiezaForm(request.POST, instance=product)
+        elif tipo_producto == "granel":
+            product = get_object_or_404(ProductoAGranel, pk=product_id)
+            form_edit_product = EditProductoAGranelForm(request.POST, instance=product)
+        else:
+            messages.error(request, "Tipo de producto no válido.")
+            return redirect("productos")
+
+        if form_edit_product.is_valid():
+            try:
+                form_edit_product.save()
+                messages.success(request, "Producto editado exitosamente.")
+            except Exception as e:
+                messages.error(request, f"Error al editar el producto: {str(e)}")
+                return redirect("productos")
+        else:
+            messages.error(
+                request, "Error en el formulario. Por favor, verifica los datos."
+            )
+
+    return redirect("productos")
+
+
+def BorrarProductoGranelView(request):
+    if request.method == "POST":
+        product_id = request.POST.get("id_producto_eliminar")
+        tipo_producto = request.POST.get("tipo_producto")  # Obtener el tipo de producto
+
+        if tipo_producto == "pieza":
+            product = get_object_or_404(ProductoPorPieza, pk=product_id)
+        elif tipo_producto == "granel":
+            product = get_object_or_404(ProductoAGranel, pk=product_id)
+        else:
+            messages.error(request, "Tipo de producto no válido.")
+            return redirect("productos")
+
+        try:
+            product.delete()
+            messages.success(request, "Producto eliminado exitosamente.")
+        except Exception as e:
+            messages.error(request, f"Error al eliminar el producto: {str(e)}")
+            return redirect("productos")
+
     return redirect("productos")
 
 
@@ -336,7 +504,10 @@ def dashboard(request):
             titulos.append(i["semana"])
             valores.append(i["total_ventas"])
         # Sección para productos
-        total_productos = len(Productos.objects.all())
+        productos_por_pieza = ProductoPorPieza.objects.all()
+        productos_a_granel = ProductoAGranel.objects.all()
+        data = list(chain(productos_por_pieza, productos_a_granel))
+        total_productos = len(data)
 
         chart_pie = obtener_plot_pie(labels=titulos, sizes=valores)
         chart_barras = obtener_plot_barras_color(

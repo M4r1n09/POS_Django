@@ -4,21 +4,121 @@
 {% load widget_tweaks %}
 
 {% block content %}
+  <!-- Modal Producto por Pieza -->
+  <div
+    class="modal fade"
+    id="AgregarProductoPiezaModal"
+    data-bs-backdrop="static"
+    data-bs-keyboard="false"
+    tabindex="-1"
+    aria-labelledby="staticBackdropLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-info">
+            <h5 class="modal-title ">Agregar Producto por Pieza</h5>
+        </div>
+        <div class="modal-body text-white">
+            <form method="POST" action="{% url 'AgregarProductoPieza' %}" enctype="multipart/form-data">{% csrf_token %}
+                <div id="pieza_fields">
+                    {% for field in form_producto_por_pieza %}
+                    <p>{{ field.label }} <br>
+                        {{ field|add_class:"form-control " }}</p>
+                    {% for error in field.errors %}
+                    <div class="alert alert-danger">{{ error }}</div>
+                    {% endfor %}
+                    {% endfor %}
+                </div>
+                {% for error in form_products.non_field_errors %}
+                <div class="alert alert-danger">{{ error }}</div>
+                {% endfor %}
+        </div>
+        <div class="modal-footer bg-info">
+            <button type="button" class="btn btn-danger" data-dismiss="modal">
+                Cancelar
+            </button>
+            <button type="submit" class="btn btn-success">
+                Agregar
+            </button>
+            </form>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<link rel="stylesheet" href="{% static 'index/css/b4.css' %}">
-<script src="{% static 'index/js/b4.js' %}"></script>
 
-<div id="AgregarProductoModal" class="modal" style="overflow: scroll;">
+<!-- Modal Producto por Granel -->
+ <div
+    class="modal fade"
+    id="AgregarProductoGranelModal"
+    data-bs-backdrop="static"
+    data-bs-keyboard="false"
+    tabindex="-1"
+    aria-labelledby="staticBackdropLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-info">
+            <h5 class="modal-title ">Agregar Producto Granel</h5>
+        </div>
+        <div class="modal-body bg-gray text-white">
+            <form method="POST" action="{% url 'AgregarProductoGranel' %}" enctype="multipart/form-data">{% csrf_token %}
+
+                <div id="pieza_fields">
+                    {% for field in form_producto_por_pieza %}
+                    <p>{{ field.label }} <br>
+                        {{ field|add_class:"form-control " }}</p>
+                    {% for error in field.errors %}
+                    <div class="alert alert-danger">{{ error }}</div>
+                    {% endfor %}
+                    {% endfor %}
+                </div>
+
+                <div id="granel_fields" style="display: none;">
+                    {% for field in form_producto_a_granel %}
+                    <p>{{ field.label }} <br>
+                        {{ field|add_class:"form-control " }}</p>
+                    {% for error in field.errors %}
+                    <div class="alert alert-danger">{{ error }}</div>
+                    {% endfor %}
+                    {% endfor %}
+                </div>
+
+                {% for error in form_products.non_field_errors %}
+                <div class="alert alert-danger">{{ error }}</div>
+                {% endfor %}
+        </div>
+        <div class="modal-footer bg-info">
+            <button type="button" class="btn btn-danger" data-dismiss="modal">
+                Cancelar
+            </button>
+            <button type="submit" class="btn btn-success">
+                Agregar
+            </button>
+            </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+{% comment %} <div class="modal fade" id="EditarProductoModal" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-info">
-                <h5 class="modal-title text-dark">Agregar nuevo</h5>
+                <h1 class="modal-title fs-5" id="staticBackdropLabel">
+                    Editar producto
+                </h1>
             </div>
-            <div class="modal-body bg-dark text-white">
-                <form method="POST" action="{% url 'AddProducto' %}" enctype="multipart/form-data">{% csrf_token %}
-                    {% for field in form_products %}
+            <div class="modal-body" style="overflow: scroll; max-height: 70vh">
+                <form method="POST" action="{% url 'EditProducto' %}" enctype="multipart/form-data">{% csrf_token %}
+                    <input type="hidden" id="id_producto_editar" name="id_producto_editar">
+                    {% for field in form_producto_edit %}
                     <p>{{ field.label }} <br>
-                        {{ field|add_class:"form-control text-dark" }}</p>
+                        {{ field|add_class:"form-control" }}</p>
                     {% for error in field.errors %}
                     <div class="alert alert-danger">{{ error }}</div>
                     {% endfor %}
@@ -27,12 +127,13 @@
                     <div class="alert alert-danger">{{ error }}</div>
                     {% endfor %}
             </div>
-            <div class="modal-footer bg-dark">
-                <button type="button" class="btn btn-danger" data-dismiss="modal">
-                    Cancelar
+
+            <div class="modal-footer bg-info">
+                <button type="button" class="btn btn-danger btn-lg" data-dismiss="modal">
+                    Volver
                 </button>
-                <button type="submit" class="btn btn-success">
-                    Agregar
+                <button type="submit" class="btn btn-success btn-lg">
+                    Editar producto <i class="fas fa-edit"></i>
                 </button>
                 </form>
             </div>
@@ -40,187 +141,174 @@
     </div>
 </div>
 
-<div
-class="modal fade"
-id="EditarProductoModal"
-tabindex="-1"
-aria-labelledby="staticBackdropLabel"
-aria-hidden="true"
->
-<div class="modal-dialog">
-  <div class="modal-content">
-    <div class="modal-header bg-info">
-      <h1 class="modal-title fs-5" id="staticBackdropLabel">
-        Editar producto
-      </h1>
-    </div>
-    <div class="modal-body" style="overflow: scroll; max-height: 70vh">
-        <form method="POST" action="{% url 'EditProducto' %}" enctype="multipart/form-data">{% csrf_token %}
-            <input type="hidden" id="id_producto_editar" name="id_producto_editar">
-            {% for field in form_producto_edit %}
-                <p>{{ field.label }} <br>
-                    {{ field|add_class:"form-control" }}</p>
-                    {% for error in field.errors %}
-                        <div class="alert alert-danger">{{ error }}</div>
-                    {% endfor %}
-            {% endfor %}
-            {% for error in form.non_field_errors %}
-                <div class="alert alert-danger">{{ error }}</div>
-            {% endfor %}
-    </div>
-
-    <div class="modal-footer bg-info">
-        <button type="button" class="btn btn-danger btn-lg" data-dismiss="modal">
-            Volver
-        </button>
-      <button type="submit" class="btn btn-success btn-lg">
-        Editar producto <i class="fas fa-edit"></i>
-      </button>
-    </form>
-    </div>
-  </div>
-</div>
-</div>
-
-<div
-class="modal fade"
-id="EliminarProductoModal"
-data-bs-backdrop="static"
-data-bs-keyboard="false"
-tabindex="-1"
-aria-labelledby="staticBackdropLabel"
-aria-hidden="true"
->
-<div class="modal-dialog">
-  <div class="modal-content">
-    <div class="modal-header bg-info">
-      <h1 class="modal-title fs-5" id="staticBackdropLabel">
-        Eliminar producto
-      </h1>
-    </div>
-    <div class="modal-body">
-        <h3 class="labelmodal" style="align:center">¿Estás seguro?</h3>
+<div class="modal fade" id="EliminarProductoModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+    aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info">
+                <h1 class="modal-title fs-5" id="staticBackdropLabel">
+                    Eliminar producto
+                </h1>
+            </div>
+            <div class="modal-body">
+                <h3 class="labelmodal" style="align:center">¿Estás seguro?</h3>
                 <form method="POST" action="{% url 'DeleteProducto' %}">{% csrf_token %}
                     <input type="hidden" id="id_producto_eliminar" name="id_producto_eliminar">
-    </div>
-    <div class="modal-footer bg-info">
-        <button type="button" class="btn btn-danger btn-lg" data-dismiss="modal">
-            Volver
-        </button>
-      <button type="submit" class="btn btn-success btn-lg">
-        Eliminar producto <i class="fas fa-trash"></i>
-      </button>
-    </form>
-    </div>
-  </div>
-</div>
-</div>
-
-<div class="row">
-    <div class="col-md-12">
-        <h3 class="text-center">Productos <i class="fas fa-boxes"></i></h3>
-        <div class="col-md-4 pb-2">
-            <a href="#AgregarProductoModal" data-toggle="modal" data-dismiss="modal">
-                <button type="button" class="btn btn-success">
-                    Agregar Producto
-                    <i class="fas fa-plus-circle"></i>
+            </div>
+            <div class="modal-footer bg-info">
+                <button type="button" class="btn btn-danger btn-lg" data-dismiss="modal">
+                    Volver
                 </button>
-            </a>
+                <button type="submit" class="btn btn-success btn-lg">
+                    Eliminar producto <i class="fas fa-trash"></i>
+                </button>
+                </form>
+            </div>
         </div>
-        <div class="card card-body">
-            <div class="quick-links" style="max-height: 68vh; overflow-y: auto;">
-                <table class="table">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>Nombre</th>
-                            <th>Codigo de Barras</th>
-                            <th>Categoria</th>
-                            <th>Cantidades</th>
-                            <th>Precio Unitario</th>
-                            <th>Opciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for i in productos %}
-                        <tr>
-                            <td>{{ i.nombre }}</td>
-                            <td>{{ i.codigo_barras }}</td>
-                            <td>{{ i.categoria.nombre }}</td>
-                            <td>{{ i.stock }}</td>
-                            <td>{{ i.precio }}</td>
-                            <td>
-                                <button 
-                                    onclick="editarProducto(this)" 
-                                    class="btn btn-outline-dark btn-sm" 
-                                    data-toggle="modal" 
-                                    data-target="#EditarProductoModal" 
-                                    data-id="{{ i.id }}"
-                                    data-nombre="{{ i.nombre }}"
-                                    data-categoria="{{ i.categoria.nombre}}"
-                                    data-subcategoria="{{ i.subcategoria.nombre}}"
-                                    data-codigo-barras="{{ i.codigo_barras }}" 
-                                    data-descripcion="{{i.descripcion}}"
-                                    data-stock="{{ i.stock }}" 
-                                    data-precio="{{ i.precio }}"
-                                >
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button 
-                                    onclick="eliminarProducto(this)" 
-                                    class="btn btn-outline-dark btn-sm" 
-                                    data-toggle="modal" 
-                                    data-target="#EliminarProductoModal" 
-                                    data-id="{{ i.id }}">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+    </div>
+</div> {% endcomment %}
+
+<br>
+<div class="container text-center">
+    <h3 class="text-center">Productos <i class="fas fa-boxes"></i></h3>
+</div>
+<br>
+<div class="row align-items-start">
+    <div class="container text-center">
+        <div class="row justify-content-around">
+            <div class="col-4">
+                <a href="#AgregarProductoPiezaModal" data-toggle="modal" data-dismiss="modal">
+                    <button type="button" class="btn btn-success">
+                        Agregar Producto por pieza <i class="fas fa-box"></i>
+                        <i class="fas fa-plus-circle"></i>
+                    </button>
+                </a>
+            </div>
+            <div class="col-4">
+                <a href="#AgregarProductoGranelModal" data-toggle="modal" data-dismiss="modal">
+                    <button type="button" class="btn btn-success">
+                        Agregar Producto por granel <i class="fas fa-boxes"></i>
+                        <i class="fas fa-plus-circle"></i>
+                    </button>
+                </a>
             </div>
         </div>
     </div>
 </div>
+<br>
+<div class="card card-body">
+    <div class="quick-links" style="max-height: 68vh; overflow-y: auto;">
+        <table class="table">
+            <thead class="table-dark">
+                <tr>
+                    <th>Nombre</th>
+                    <th>Código de Barras</th>
+                    <th>Categoría</th>
+                    <th>Cantidades</th>
+                    <th>Precio Unitario</th>
+                    <th>Opciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for producto in productos_por_pieza %}
+                <tr>
+                    <td>{{ producto.nombre }}</td>
+                    <td>{{ producto.codigo_barras }}</td>
+                    <td>{{ producto.categoria.nombre }}</td>
+                    <td>{{ producto.stock }}</td>
+                    <td>{{ producto.precio }}</td>
+                    <td>
+                        <button onclick="editarProducto(this)" class="btn btn-outline-dark btn-sm"
+                            data-toggle="modal" data-target="#EditarProductoModal"
+                            data-id="{{ producto.id }}" data-nombre="{{ producto.nombre }}"
+                            data-categoria="{{ producto.categoria.nombre }}"
+                            data-subcategoria="{{ producto.subcategoria.nombre }}"
+                            data-codigo-barras="{{ producto.codigo_barras }}"
+                            data-descripcion="{{ producto.descripcion }}" data-stock="{{ producto.stock }}"
+                            data-precio="{{ producto.precio }}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="eliminarProducto(this)" class="btn btn-outline-dark btn-sm"
+                            data-toggle="modal" data-target="#EliminarProductoModal"
+                            data-id="{{ producto.id }}" data-tipo="pieza">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% for producto in productos_a_granel %}
+                <tr>
+                    <td>{{ producto.nombre }}</td>
+                    <td>{{ producto.codigo_barras }}</td>
+                    <td>{{ producto.categoria.nombre }}</td>
+                    <td>{{ producto.stock }}</td>
+                    <td>{{ producto.precio_por_gramo }}</td>
+                    <td>
+                        <button onclick="editarProducto(this)" class="btn btn-outline-dark btn-sm"
+                            data-toggle="modal" data-target="#EditarProductoModal"
+                            data-id="{{ producto.id }}" data-nombre="{{ producto.nombre }}"
+                            data-categoria="{{ producto.categoria.nombre }}"
+                            data-subcategoria="{{ producto.subcategoria.nombre }}"
+                            data-codigo-barras="{{ producto.codigo_barras }}"
+                            data-descripcion="{{ producto.descripcion }}" data-stock="{{ producto.stock }}"
+                            data-precio="{{ producto.precio_por_gramo }}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="eliminarProducto(this)" class="btn btn-outline-dark btn-sm"
+                            data-toggle="modal" data-target="#EliminarProductoModal"
+                            data-id="{{ producto.id }}" data-tipo="granel">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<br>
 
-{% if messages %}
-{% for message in messages %}
-<script>
-    Swal.fire({
-        icon: 'error',
-        title: 'Error...',
-        text: "{{ message }}",
-    });
-</script>
-{% endfor %}
-{% endif %}
 
-<script>
-    function editarProducto(button) {
-        const id_product = button.getAttribute('data-id');
-        const nombre = button.getAttribute('data-nombre');
-        const categoria = button.getAttribute('data-categoria');
-        const subcategoria = button.getAttribute('data-subcategoria');
-        const codigoBarras = button.getAttribute('data-codigo-barras');
-        const descripcion = button.getAttribute('data-descripcion');
-        const stock = button.getAttribute('data-stock');
-        const precio = button.getAttribute('data-precio');
-    
-        // Asignar valores a los campos de edición
-        document.getElementById("id_producto_editar").value = id_product;
-        document.getElementById("nombre_editar").value = nombre;
-        document.getElementById("categoria_editar").value = categoria;
-        document.getElementById("subcategoria_editar").value = subcategoria;
-        document.getElementById("codigo_barras_editar").value = codigoBarras;
-        document.getElementById("descripcion_editar").value = descripcion;
-        document.getElementById("stock_editar").value = stock;
-        document.getElementById("precio_editar").value = precio;
-    }
+    {% if messages %}
+    {% for message in messages %}
+    <script>
+        Swal.fire({
+            icon: 'error',
+            title: 'Error...',
+            text: "{{ message }}",
+        });
+    </script>
+    {% endfor %}
+    {% endif %}
 
-    function eliminarProducto(button) {
-        const id_product = button.getAttribute('data-id');
-        document.getElementById('id_producto_eliminar').value = id_product;
-    }
-</script>
+    <script>
+        function toggleFields() {
+            var tipoProducto = document.getElementById("tipo_producto").value;
+            var piezaFields = document.getElementById("pieza_fields");
+            var granelFields = document.getElementById("granel_fields");
 
-{% endblock %}
+            if (tipoProducto === "pieza") {
+                piezaFields.style.display = "block";
+                granelFields.style.display = "none";
+                // Habilitar campos de pieza y deshabilitar campos de granel
+                document.querySelectorAll('#granel_fields input').forEach(function (input) {
+                    input.disabled = true; // Deshabilitar campos de granel
+                });
+                document.querySelectorAll('#pieza_fields input').forEach(function (input) {
+                    input.disabled = false; // Habilitar campos de pieza
+                });
+            } else {
+                piezaFields.style.display = "none";
+                granelFields.style.display = "block";
+                // Habilitar campos de granel y deshabilitar campos de pieza
+                document.querySelectorAll('#pieza_fields input').forEach(function (input) {
+                    input.disabled = true; // Deshabilitar campos de pieza
+                });
+                document.querySelectorAll('#granel_fields input').forEach(function (input) {
+                    input.disabled = false; // Habilitar campos de granel
+                });
+            }
+        }
+    </script>
+
+    {% endblock %}

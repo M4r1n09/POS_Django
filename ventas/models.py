@@ -1,6 +1,8 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.forms import model_to_dict
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
 
 
 # class CustomUser(AbstractUser):
@@ -30,56 +32,89 @@ class company(models.Model):
         return self.nombre
 
 
-class cliente(models.Model):
-    nombre = models.CharField(max_length=50)
-    apellido = models.CharField(max_length=50)
-    codigo = models.CharField(max_length=10, unique=True)
-    telefono = models.CharField(max_length=20)
-    email = models.EmailField(max_length=100)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        verbose_name = "Cliente"
-        verbose_name_plural = "Clientes"
-        ordering = ["nombre"]
-
-    def __str__(self):
-        return self.nombre + " " + self.apellido
-
-
-class categoria(models.Model):
+class Categoria(models.Model):
     nombre = models.CharField(max_length=50)
 
     def __str__(self):
         return self.nombre
 
 
-class subcategoria(models.Model):
+class Subcategoria(models.Model):
     nombre = models.CharField(max_length=50)
 
     def __str__(self):
         return self.nombre
 
 
-class Productos(models.Model):
+class Marca(models.Model):
+    nombre = models.CharField(max_length=50)
+
+    def __str__(self):
+        return self.nombre
+
+
+class ProductoPorPieza(models.Model):
     nombre = models.CharField(max_length=50)
     codigo_barras = models.CharField(max_length=50, unique=True)
-    categoria = models.ForeignKey(categoria, on_delete=models.CASCADE)
-    subcategoria = models.ForeignKey(subcategoria, on_delete=models.CASCADE, null=True)
+    categoria = models.ForeignKey(Categoria, on_delete=models.CASCADE)
+    subcategoria = models.ForeignKey(Subcategoria, on_delete=models.CASCADE, null=True)
+    marca = models.ForeignKey(Marca, on_delete=models.CASCADE, null=True)
     descripcion = models.TextField()
-    stock = models.IntegerField()
+    stock = models.IntegerField()  # Stock en piezas
     precio = models.DecimalField(max_digits=20, decimal_places=2, null=False)
-    created_at = models.CharField(max_length=50)
-    updated_at = models.CharField(max_length=50)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = "Producto"
-        verbose_name_plural = "Productos"
+        verbose_name = "Producto por Pieza"
+        verbose_name_plural = "Productos por Pieza"
         ordering = ["nombre"]
 
-    def __str__(self):
-        return self.nombre
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "nombre": self.nombre,
+            "codigo_barras": self.codigo_barras,
+            "categoria": self.categoria.nombre,
+            "subcategoria": self.subcategoria.nombre if self.subcategoria else None,
+            "marca": self.marca.nombre if self.marca else None,
+            "descripcion": self.descripcion,
+            "stock": self.stock,
+            "precio": self.precio,
+        }
+
+
+class ProductoAGranel(models.Model):
+    nombre = models.CharField(max_length=50)
+    codigo_barras = models.CharField(max_length=50, unique=True)
+    categoria = models.ForeignKey(Categoria, on_delete=models.CASCADE)
+    subcategoria = models.ForeignKey(Subcategoria, on_delete=models.CASCADE)
+    marca = models.ForeignKey(Marca, on_delete=models.CASCADE)
+    descripcion = models.TextField()
+    stock = models.DecimalField(max_digits=20, decimal_places=2)  # Stock en gramos
+    precio_por_kilogramo = models.DecimalField(
+        max_digits=20, decimal_places=2, null=False
+    )  # Precio por kilogramo
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Producto a Granel"
+        verbose_name_plural = "Productos a Granel"
+        ordering = ["nombre"]
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "nombre": self.nombre,
+            "codigo_barras": self.codigo_barras,
+            "categoria": self.categoria.nombre,
+            "subcategoria": self.subcategoria.nombre if self.subcategoria else None,
+            "marca": self.marca.nombre if self.marca else None,
+            "descripcion": self.descripcion,
+            "stock": self.stock,
+            "precio_por_kilogramo": self.precio_por_kilogramo,
+        }
 
 
 class medio_pago(models.Model):
@@ -117,7 +152,9 @@ class Venta(models.Model):
 
 class ProductoVenta(models.Model):
     venta = models.ForeignKey(Venta, on_delete=models.CASCADE)
-    producto = models.ForeignKey(Productos, on_delete=models.CASCADE)
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField()
+    producto = GenericForeignKey("content_type", "object_id")
     cantidad = models.DecimalField(max_digits=20, decimal_places=2)
     created = models.DateTimeField(auto_now_add=True)
 
@@ -128,8 +165,15 @@ class ProductoVenta(models.Model):
 
     @property
     def total(self):
-        return round(self.cantidad * self.producto.precio, 2)
+        if isinstance(self.producto, ProductoPorPieza):
+            return round(self.cantidad * self.producto.precio, 2)
+        elif isinstance(self.producto, ProductoAGranel):
+            return round(self.cantidad * self.producto.precio_por_gramo, 2)
+        return 0
 
     def toJSON(self):
         item = model_to_dict(self, exclude=["created"])
+        item["producto"] = str(
+            self.producto
+        )  # O cualquier otro campo que desees mostrar
         return item
