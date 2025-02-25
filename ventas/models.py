@@ -1,17 +1,34 @@
-from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import AbstractUser, Group, Permission
 from django.db import models
 from django.forms import model_to_dict
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 
 
-# class CustomUser(AbstractUser):
-#     ROLE_CHOICES = [
-#         ("admin", "Admin"),
-#         ("user", "User "),
-#         # Agrega más roles según sea necesario
-#     ]
-#     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default="user")
+class CustomUser(AbstractUser):
+    ROLE_CHOICES = [
+        ("empleado", "Empleado"),
+        ("administrador", "Administrador"),
+        # otros roles
+    ]
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES)
+
+    # Proporcionar un related_name para evitar conflictos
+    groups = models.ManyToManyField(
+        Group,
+        related_name="customuser_set",  # Cambia esto a un nombre único
+        blank=True,
+        help_text="The groups this user belongs to. A user will get all permissions granted to each of their groups.",
+        verbose_name="groups",
+    )
+
+    user_permissions = models.ManyToManyField(
+        Permission,
+        related_name="customuser_set",  # Cambia esto a un nombre único
+        blank=True,
+        help_text="Specific permissions for this user.",
+        verbose_name="user permissions",
+    )
 
 
 # Create your models here.

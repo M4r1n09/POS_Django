@@ -18,6 +18,7 @@ humanize %} {% block content %}
             <div class="grid-container">
 
                 <!-- Ventas -->
+                 <a href="{% url 'ventas' %}">
                 <div class="card green">
                     <div class="card-content">
                         <div class="number">{{ sales_count }}</div>
@@ -27,8 +28,10 @@ humanize %} {% block content %}
                         <i class="fas fa-shopping-cart"></i>
                     </div>
                 </div>
+            </a>
 
                 <!-- Productos -->
+                 <a href="{% url 'productos' %}">
                 <div class="card yellow">
                     <div class="card-content">
                         <div class="number">{{ products_count }}</div>
@@ -38,9 +41,11 @@ humanize %} {% block content %}
                         <i class="fas fa-barcode"></i>
                     </div>
                 </div>
+            </a>
 
 
                 <!-- Empleados -->
+                <a href="{% url 'Empleados' %}">
                 <div class="card purple">
                     <div class="card-content">
                         <div class="number">{{ employes_count }}</div>
@@ -50,6 +55,7 @@ humanize %} {% block content %}
                         <i class="fas fa-users"></i>
                     </div>
                 </div>
+                </a>
 
 
                 <!-- POS -->

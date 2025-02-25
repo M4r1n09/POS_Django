@@ -10,6 +10,41 @@ from ventas.models import (
 # CustomUser
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
+from .models import CustomUser
+
+
+######################################## sección para crear formularios de usuario ########################################
+class UserRegisterForm(UserCreationForm):
+    # Campo para seleccionar el rol del usuario
+    ROLE_CHOICES = (
+        CustomUser.ROLE_CHOICES
+    )  # Asumiendo que ya tienes definidos los roles en tu modelo
+
+    role = forms.ChoiceField(choices=ROLE_CHOICES, required=True, label="Rol")
+
+    class Meta:
+        model = (
+            CustomUser  # Asegúrate de que este sea tu modelo de usuario personalizado
+        )
+        fields = [
+            "username",
+            "email",
+            "password1",
+            "password2",
+            "role",
+        ]  # Campos que se mostrarán en el formulario
+
+    def clean_email(self):
+        email = self.cleaned_data.get("email")
+        if CustomUser.objects.filter(email=email).exists():
+            raise forms.ValidationError("Este correo electrónico ya está en uso.")
+        return email
+
+    def clean_username(self):
+        username = self.cleaned_data.get("username")
+        if CustomUser.objects.filter(username=username).exists():
+            raise forms.ValidationError("Este nombre de usuario ya está en uso.")
+        return username
 
 
 ######################################## Sección para Productos ########################################

@@ -6,7 +6,7 @@ urlpatterns = [
     # path("export/<id>/<iva>", views.export_pdf_view, name="ExportPDF"),
     path("login/", views.user_login, name="login"),
     path("logout/", views.user_logout, name="logout"),
-    # path("register/", views.register, name="register"),
+    path("register/", views.register, name="register"),
     path("ventas/", views.ventas_view, name="ventas"),
     path("ventas/nueva/", views.NuevaVentaView.as_view(), name="NuevaVenta"),
     path("ventas/<str:numero_orden>/", views.DetallesVenta, name="DetallesVenta"),
@@ -42,4 +42,5 @@ urlpatterns = [
         name="BorrarProductoPieza",
     ),
     path("dashboard/", views.dashboard, name="dashboard"),
+    path("dashboard/empleados", views.empleados, name="Empleados"),
 ]

@@ -1,11 +1,19 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import ProductoPorPieza, ProductoAGranel, Venta, ProductoVenta, medio_pago
+from .models import (
+    ProductoPorPieza,
+    ProductoAGranel,
+    Venta,
+    ProductoVenta,
+    medio_pago,
+    CustomUser,
+)
 from .forms import (
     AddProductoPorPiezaForm,
     AddProductoAGranelForm,
     EditProductoAGranelForm,
     EditProductoPorPiezaForm,
-)  # , UserRegisterForm
+    UserRegisterForm,
+)
 from django.contrib import messages
 from django.views.generic import ListView
 from django.http import JsonResponse, HttpResponse
@@ -185,7 +193,6 @@ class NuevaVentaView(ListView):
         # Obtener los productos con stock disponible
         productos_por_pieza = ProductoPorPieza.objects.filter(stock__gt=0)
         productos_a_granel = ProductoAGranel.objects.filter(stock__gt=0)
-        print(f"Tipo: {type(productos_a_granel)}\ndata:{productos_a_granel}")
         context["productos_lista"] = list(
             chain(productos_por_pieza, productos_a_granel)
         )
@@ -195,10 +202,7 @@ class NuevaVentaView(ListView):
                 (producto.to_dict() for producto in productos_a_granel),
             )
         )
-        print(f"Tipo: {type(data)}\ndata:{data}")
-        context["productos_json"] = json.dumps(
-            data, cls=DecimalEncoder
-        )  # Usar el encoder personalizado
+        context["productos_json"] = json.dumps(data, cls=DecimalEncoder)
         context["moneda"] = "$"
         return context
 
@@ -474,21 +478,26 @@ def user_logout(request):
     return redirect("login")
 
 
-# def register(request):
-#     if request.method == "POST":
-#         form = UserRegisterForm(request.POST)
-#         if form.is_valid():
-#             user = form.save()
-#             user.role = form.cleaned_data.get("role")  # Asigna el rol
-#             user.save()  # Guarda el usuario con el rol
-#             username = form.cleaned_data.get("username")
-#             password = form.cleaned_data.get("password1")
-#             user = authenticate(username=username, password=password)
-#             login(request, user)
-#             return redirect("NuevaVenta")  # Redirige a la página de inicio
-#     else:
-#         form = UserRegisterForm()
-#     return render(request, "autorizacion/register.html", {"form": form})
+def register(request):
+    if request.method == "POST":
+        form = UserRegisterForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            user.role = form.cleaned_data.get("role")  # Asigna el rol
+            user.save()  # Guarda el usuario con el rol
+
+            # Autenticación y login del usuario
+            username = form.cleaned_data.get("username")
+            password = form.cleaned_data.get("password1")
+            user = authenticate(username=username, password=password)
+            if user is not None:
+                login(request, user)  # Inicia sesión al usuario
+                return redirect("NuevaVenta")  # Redirige a la página de inicio
+    else:
+        form = UserRegisterForm()
+
+    return render(request, "autorizacion/register.html", {"form": form})
+
 
 ################################# seccion para dashboard #################################
 
@@ -508,7 +517,7 @@ def dashboard(request):
         productos_a_granel = ProductoAGranel.objects.all()
         data = list(chain(productos_por_pieza, productos_a_granel))
         total_productos = len(data)
-
+        empleados_count = CustomUser.objects.filter(role="empleado").count()
         chart_pie = obtener_plot_pie(labels=titulos, sizes=valores)
         chart_barras = obtener_plot_barras_color(
             elements=titulos,
@@ -521,7 +530,7 @@ def dashboard(request):
             "products_count": total_productos,
             "sales_count": resumen_ventas.ventas_hoy(),
             "sales_count_day": resumen_ventas.suma_ventas_hoy(),
-            "employes_count": 1,
+            "employes_count": empleados_count,
             "user": request.user,
             "chart_pie": chart_pie,
             "chart_barras": chart_barras,
@@ -529,3 +538,40 @@ def dashboard(request):
         return render(request, "dashboard/dashboard.html", context)
     # else:
     #     return redirect("NuevaVenta")
+
+
+def empleados(request):
+    if request.user.is_authenticated:
+        # Obtener todos los usuarios con rol 'empleado'
+        empleados_list = CustomUser.objects.filter(role="empleado")
+
+        if request.method == "POST":
+            form = UserRegisterForm(request.POST)
+            if form.is_valid():
+                user = form.save()
+                user.role = form.cleaned_data.get("role")  # Asigna el rol
+                user.save()  # Guarda el usuario con el rol
+
+                # Autenticación y login del usuario
+                username = form.cleaned_data.get("username")
+                password = form.cleaned_data.get("password1")
+                user = authenticate(username=username, password=password)
+                if user is not None:
+                    login(request, user)  # Inicia sesión al usuario
+                    return redirect("NuevaVenta")  # Redirige a la página de inicio
+
+        else:
+            form = UserRegisterForm()  # Si no es POST, inicializa el formulario
+
+        # Pasar la lista de empleados y el formulario a la plantilla
+        return render(
+            request,
+            "dashboard/empleados.html",
+            {
+                "empleados": empleados_list,
+                "form": form,  # Pasa el formulario a la plantilla
+            },
+        )
+    else:
+        # Manejar el caso en que el usuario no está autenticado
+        return render(request, "dashboard/login.html")  # O redirigir a otra vista
