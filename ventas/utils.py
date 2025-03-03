@@ -150,12 +150,18 @@ class ReporteVentas:
 
         return resultado
 
-    def ventas_hoy(self):
+    def ventas_hoy_count(self):
         ventas_hoy = Venta.objects.filter(
             fecha_pedido__range=(self.inicio_del_dia, self.fin_del_dia)
         )
         total_ventas_dia = ventas_hoy.count()
         return total_ventas_dia
+
+    def ventas_hoy(self):
+        ventas_dia = Venta.objects.filter(
+            fecha_pedido__date=self.ahora.date()
+        ).order_by("-fecha_pedido")
+        return ventas_dia
 
     def suma_ventas_hoy(self):
         ventas_hoy = Venta.objects.filter(

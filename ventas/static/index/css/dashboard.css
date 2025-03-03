@@ -42,8 +42,9 @@ body {
     color: white;
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    /* align-items: center; */
     cursor: pointer;
+    text-align: center;
     transition: transform 0.3s ease;
 }
 

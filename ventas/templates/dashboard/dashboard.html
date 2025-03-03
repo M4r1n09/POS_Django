@@ -1,133 +1,121 @@
 {% extends "base.html" %} {% load static %} {% load widget_tweaks %} {% load
 humanize %} {% block content %}
-<!DOCTYPE html>
-<html lang="es">
+<!-- Contenido principal -->
+<br />
+<main>
+  <!-- Enlaces rápidos -->
+  <section
+    class="quick-links text-center"
+    style="alige: center; overflow-y: auto; max-height: 80vh"
+  >
+    <h2>Dashboard</h2>
+    <div class="grid-container">
+      <!-- Ventas -->
+      <a href="{% url 'ventas' %}">
+        <div class="card green">
+          <div class="card-content">
+            <div class="number">{{ sales_count }}</div>
+            <div class="label">Ventas</div>
+          </div>
+          <div class="icon">
+            <i class="fas fa-shopping-cart"></i>
+          </div>
+        </div>
+      </a>
 
-<head>
-    <link rel="stylesheet" href="{% static 'index/css/dashboard.css' %}" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
-</head>
+      <!-- Productos -->
+      <a href="{% url 'productos' %}">
+        <div class="card yellow">
+          <div class="card-content">
+            <div class="number">{{ products_count }}</div>
+            <div class="label">Productos</div>
+          </div>
+          <div class="icon">
+            <i class="fas fa-barcode"></i>
+          </div>
+        </div>
+      </a>
 
-<body>
-    <!-- Contenido principal -->
-    <br>
-    <main>
-        <!-- Enlaces rápidos -->
-        <section class="quick-links text-center" style="alige:center; overflow-y:auto; max-height:80vh;" >
-            <h2>Dashboard</h2>
-            <div class="grid-container">
+      <!-- Empleados -->
+      <a href="{% url 'Empleados' %}">
+        <div class="card purple">
+          <div class="card-content">
+            <div class="number">{{ employes_count }}</div>
+            <div class="label">Empleados</div>
+          </div>
+          <div class="icon">
+            <i class="fas fa-users"></i>
+          </div>
+        </div>
+      </a>
 
-                <!-- Ventas -->
-                 <a href="{% url 'ventas' %}">
-                <div class="card green">
-                    <div class="card-content">
-                        <div class="number">{{ sales_count }}</div>
-                        <div class="label">Ventas</div>
-                    </div>
-                    <div class="icon">
-                        <i class="fas fa-shopping-cart"></i>
-                    </div>
-                </div>
-            </a>
+      <!-- POS -->
+      <a href="{% url 'NuevaVenta' %}">
+        <div class="card navy">
+          <div class="card-content">
+            <div class="label">POS</div>
+          </div>
+          <div class="icon">
+            <i class="fas fa-cash-register"></i>
+          </div>
+        </div>
+      </a>
 
-                <!-- Productos -->
-                 <a href="{% url 'productos' %}">
-                <div class="card yellow">
-                    <div class="card-content">
-                        <div class="number">{{ products_count }}</div>
-                        <div class="label">Productos</div>
-                    </div>
-                    <div class="icon">
-                        <i class="fas fa-barcode"></i>
-                    </div>
-                </div>
-            </a>
+      <!-- Proveedores -->
+      <a href="{% url 'Proveedores' %}">
+        <div class="card gray">
+          <div class="card-content">
+            <div class="label">Proveedores</div>
+          </div>
+          <div class="icon">
+            <i class="fas fa-parachute-box"></i>
+          </div>
+        </div>
+      </a>
 
+      <!-- Informes -->
+      <a href="{% url 'Informes' %}">
+        <div class="card info">
+          <div class="card-content">
+            <div class="label">Informes</div>
+          </div>
+          <div class="icon">
+            <i class="fas fa-chart-bar"></i>
+          </div>
+        </div>
+      </a>
 
-                <!-- Empleados -->
-                <a href="{% url 'Empleados' %}">
-                <div class="card purple">
-                    <div class="card-content">
-                        <div class="number">{{ employes_count }}</div>
-                        <div class="label">Empleados</div>
-                    </div>
-                    <div class="icon">
-                        <i class="fas fa-users"></i>
-                    </div>
-                </div>
-                </a>
+      <!-- Backup -->
+      <div class="card orange">
+        <div class="card-content">
+          <div class="label">Backup</div>
+        </div>
+        <div class="icon">
+          <i class="fas fa-database"></i>
+        </div>
+      </div>
 
+      <!-- Backup -->
+      <div class="card gold">
+        <div class="card-content">
+          <div class="label">Backup</div>
+        </div>
+        <div class="icon">
+          <i class="fas fa-database"></i>
+        </div>
+      </div>
 
-                <!-- POS -->
-                <a href="{% url 'NuevaVenta' %}">
-                    <div class="card navy">
-                        <div class="card-content">
-                            <div class="label">POS</div>
-                        </div>
-                        <div class="icon">
-                            <i class="fas fa-cash-register"></i>
-                        </div>
-                    </div>
-                </a>
-
-
-                <!-- Configuración -->
-                <div class="card gray">
-                    <div class="card-content">
-                        <div class="label">Configuración</div>
-                    </div>
-                    <div class="icon">
-                        <i class="fas fa-cogs"></i>
-                    </div>
-                </div>
-
-                <!-- Informes -->
-                <div class="card info">
-                    <div class="card-content">
-                        <div class="label">Informes</div>
-                    </div>
-                    <div class="icon">
-                        <i class="fas fa-chart-bar"></i>
-                    </div>
-                </div>
-
-                <!-- Backup -->
-                <div class="card orange">
-                    <div class="card-content">
-                        <div class="label">Backup</div>
-                    </div>
-                    <div class="icon">
-                        <i class="fas fa-database"></i>
-                    </div>
-                </div>
-
-                <!-- Backup -->
-                <div class="card gold">
-                    <div class="card-content">
-                        <div class="label">Backup</div>
-                    </div>
-                    <div class="icon">
-                        <i class="fas fa-database"></i>
-                    </div>
-                </div>
-
-                <!-- Backup -->
-                <div class="card red">
-                    <div class="card-content">
-                        <div class="label">Backup</div>
-                    </div>
-                    <div class="icon">
-                        <i class="fas fa-database"></i>
-                    </div>
-                </div>
-
-                
-            </div>
-        </section>
-    </main>
-    <br>
+      <!-- Backup -->
+      <div class="card red">
+        <div class="card-content">
+          <div class="label">Backup</div>
+        </div>
+        <div class="icon">
+          <i class="fas fa-database"></i>
+        </div>
+      </div>
     </div>
-</body>
-
-</html>
+  </section>
+</main>
+<br />
 {% endblock %}

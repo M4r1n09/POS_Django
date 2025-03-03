@@ -4,9 +4,16 @@
 {% load humanize %} 
 {% block content %}
 
+<section class="quick-links text-center" style="alige:center; overflow-y:auto; max-height:80vh;">
+  <h2 class="text-center">Ventas <i class="fas fa-boxes"></i></h2>
+</section>
+<!-- Contenido principal -->
+<a class="btn btn-outline-dark" href="{% url "dashboard" %}" role="button"><i class="fas fa-chevron-left"></i> Volver</a>
+<br>
+<br>
 <div class="row">
   <div class="col-md-12">
-    <h3 class="text-center">Venta <i class="fas fa-boxes"></i></h3>
+    
     <div class="col-md-3 pb-2">
       <a href={% url "NuevaVenta" %}>
         <button type="button" class="btn btn-success">

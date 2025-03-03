@@ -32,7 +32,7 @@ class UserRegisterForm(UserCreationForm):
             "password1",
             "password2",
             "role",
-        ]  # Campos que se mostrarán en el formulario
+        ]
 
     def clean_email(self):
         email = self.cleaned_data.get("email")

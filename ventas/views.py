@@ -34,6 +34,7 @@ from ventas.utils import (
 )
 from datetime import datetime
 from itertools import chain
+from django.utils import timezone
 
 
 ################################# Funciones para VENTAS ####################################
@@ -61,11 +62,28 @@ def open_cash_register(request):
 
 # Create your views here.
 def ventas_view(request):
-    ventas = Venta.objects.all().order_by(
+    # Obtener la fecha y hora actual
+    ahora = timezone.now()
+    # Filtrar las ventas del día
+    ventas_dia = Venta.objects.filter(fecha_pedido__date=ahora.date()).order_by(
         "-fecha_pedido"
-    )  # Cambia "fecha_pedido" a "-fecha_pedido"
-    num_ventas = len(ventas)
-    context = {"num_ventas": num_ventas, "ventas": ventas}
+    )
+    num_ventas_dia = ventas_dia.count()  # Contar las ventas del día
+
+    # Filtrar las ventas del mes actual
+    ventas_mes = Venta.objects.filter(
+        fecha_pedido__year=ahora.year, fecha_pedido__month=ahora.month
+    ).order_by("-fecha_pedido")
+    num_ventas_mes = ventas_mes.count()  # Contar las ventas del mes
+
+    # Contexto para la plantilla
+    context = {
+        "num_ventas_dia": num_ventas_dia,
+        "ventas_dia": ventas_dia,
+        "num_ventas_mes": num_ventas_mes,
+        "ventas_mes": ventas_mes,
+    }
+
     return render(request, "ventas/ventas.html", context=context)
 
 
@@ -464,10 +482,13 @@ def user_login(request):
     if request.method == "POST":
         username = request.POST["username"]
         password = request.POST["password"]
+        print(username)
+        print(password)
         user = authenticate(request, username=username, password=password)
+        print(user)
         if user is not None:
             login(request, user)
-            return redirect("NuevaVenta")  # Redirige a la página de inicio
+            return redirect("dashboard")  # Redirige a la página de inicio
         else:
             messages.error(request, "Credenciales inválidas. Intenta de nuevo.")
     return render(request, "autorizacion/login.html")
@@ -504,7 +525,12 @@ def register(request):
 
 def dashboard(request):
     if request.user.is_authenticated:
-        # if request.user.role == "Administrador":
+        # Verificar si el usuario tiene el rol de "Administrador", "Manager", es staff o es superusuario
+        if request.user.role not in ["administrador", "Manager"] and not (
+            request.user.is_staff or request.user.is_superuser
+        ):
+            return redirect("NuevaVenta")
+
         ################## Sección para resumen de ventas ##################
         titulos = []
         valores = []
@@ -512,6 +538,7 @@ def dashboard(request):
         for i in resumen_ventas.ventas_por_mes():
             titulos.append(i["semana"])
             valores.append(i["total_ventas"])
+
         # Sección para productos
         productos_por_pieza = ProductoPorPieza.objects.all()
         productos_a_granel = ProductoAGranel.objects.all()
@@ -528,7 +555,7 @@ def dashboard(request):
         context = {
             "current_datetime": datetime.time,
             "products_count": total_productos,
-            "sales_count": resumen_ventas.ventas_hoy(),
+            "sales_count": resumen_ventas.ventas_hoy_count(),
             "sales_count_day": resumen_ventas.suma_ventas_hoy(),
             "employes_count": empleados_count,
             "user": request.user,
@@ -536,8 +563,9 @@ def dashboard(request):
             "chart_barras": chart_barras,
         }
         return render(request, "dashboard/dashboard.html", context)
-    # else:
-    #     return redirect("NuevaVenta")
+    else:
+        # Redirigir a la página de inicio de sesión
+        return redirect("login")
 
 
 def empleados(request):
@@ -547,18 +575,25 @@ def empleados(request):
 
         if request.method == "POST":
             form = UserRegisterForm(request.POST)
+            print(
+                "Formulario válido:", form.is_valid()
+            )  # Imprime si el formulario es válido
             if form.is_valid():
+                print("Formulario:", form)  # Imprime el formulario si es válido
                 user = form.save()
                 user.role = form.cleaned_data.get("role")  # Asigna el rol
                 user.save()  # Guarda el usuario con el rol
-
                 # Autenticación y login del usuario
                 username = form.cleaned_data.get("username")
                 password = form.cleaned_data.get("password1")
+
                 user = authenticate(username=username, password=password)
                 if user is not None:
-                    login(request, user)  # Inicia sesión al usuario
-                    return redirect("NuevaVenta")  # Redirige a la página de inicio
+                    # login(request, user)  # Inicia sesión al usuario
+                    return redirect("Empleados")  # Redirige a la página de inicio
+            else:
+                # Si el formulario no es válido, imprime los errores
+                print("Errores del formulario:", form.errors)
 
         else:
             form = UserRegisterForm()  # Si no es POST, inicializa el formulario
@@ -574,4 +609,16 @@ def empleados(request):
         )
     else:
         # Manejar el caso en que el usuario no está autenticado
-        return render(request, "dashboard/login.html")  # O redirigir a otra vista
+        return redirect(request, "dashboard/login.html")  # O redirigir a otra vista
+
+
+def informes(request):
+    if request.user.is_authenticated:
+        return render(request, "dashboard/reportes.html")
+    return redirect("login")
+
+
+def proveedores(request):
+    if request.user.is_authenticated:
+        return render(request, "dashboard/proveedores.html")
+    return redirect("login")
