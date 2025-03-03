@@ -4,6 +4,11 @@
 {% load widget_tweaks %}
 
 {% block content %}
+<section class="quick-links text-center" style="alige:center; overflow-y:auto; max-height:80vh;">
+    <h2 class="text-center">Productos <i class="fas fa-boxes"></i></h2>
+  </section>
+    <a class="btn btn-outline-dark" href="{% url "dashboard" %}" role="button"><i class="fas fa-chevron-left"></i> Volver</a>
+    <br>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <!-- Modal Producto por Pieza -->
   <div
@@ -170,9 +175,7 @@
 </div> {% endcomment %}
 
 <br>
-<div class="container text-center">
-    <h3 class="text-center">Productos <i class="fas fa-boxes"></i></h3>
-</div>
+
 <br>
 <div class="row align-items-start">
     <div class="container text-center">
