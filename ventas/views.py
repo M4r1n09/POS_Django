@@ -35,6 +35,7 @@ from ventas.utils import (
 from datetime import datetime
 from itertools import chain
 from django.utils import timezone
+from .decorators import user_is_not_employee
 
 
 ################################# Funciones para VENTAS ####################################
@@ -60,7 +61,7 @@ def open_cash_register(request):
     # return JsonResponse({"opened": False, "error": "Método no permitido."})
 
 
-# Create your views here.
+@user_is_not_employee
 def ventas_view(request):
     # Obtener la fecha y hora actual
     ahora = timezone.now()
@@ -87,6 +88,7 @@ def ventas_view(request):
     return render(request, "ventas/ventas.html", context=context)
 
 
+@user_is_not_employee
 def DetallesVenta(request, numero_orden):
     # Busca la venta usando el número de orden
     venta = get_object_or_404(Venta, id=numero_orden)
@@ -228,6 +230,7 @@ class NuevaVentaView(ListView):
 #################################  Sección para productos #################################
 
 
+@user_is_not_employee
 def productos_view(request):
     # Obtener todos los productos por pieza y a granel
     productos_por_pieza = ProductoPorPieza.objects.all()
@@ -252,6 +255,7 @@ def productos_view(request):
     return render(request, "inventarios/productos.html", context=context)
 
 
+@user_is_not_employee
 def AgregarProductosPiezaView(request):
     if request.method == "POST":
         print(request)
@@ -288,6 +292,7 @@ def AgregarProductosPiezaView(request):
     return redirect("productos")
 
 
+@user_is_not_employee
 def EditarProductosPiezaView(request):
     if request.method == "POST":
         product_id = request.POST.get("id_producto_editar")
@@ -318,6 +323,7 @@ def EditarProductosPiezaView(request):
     return redirect("productos")
 
 
+@user_is_not_employee
 def BorrarProductoPiezaview(request):
     if request.method == "POST":
         product_id = request.POST.get("id_producto_eliminar")
@@ -341,6 +347,7 @@ def BorrarProductoPiezaview(request):
     return redirect("productos")
 
 
+@user_is_not_employee
 def AgregarProductosGranelView(request):
     if request.method == "POST":
         print(request)
@@ -377,6 +384,7 @@ def AgregarProductosGranelView(request):
     return redirect("productos")
 
 
+@user_is_not_employee
 def EditarProductosGranelView(request):
     if request.method == "POST":
         product_id = request.POST.get("id_producto_editar")
@@ -407,6 +415,7 @@ def EditarProductosGranelView(request):
     return redirect("productos")
 
 
+@user_is_not_employee
 def BorrarProductoGranelView(request):
     if request.method == "POST":
         product_id = request.POST.get("id_producto_eliminar")
@@ -526,7 +535,7 @@ def register(request):
 def dashboard(request):
     if request.user.is_authenticated:
         # Verificar si el usuario tiene el rol de "Administrador", "Manager", es staff o es superusuario
-        if request.user.role not in ["administrador", "Manager"] and not (
+        if request.user.role not in ["Administrador", "Manager"] and not (
             request.user.is_staff or request.user.is_superuser
         ):
             return redirect("NuevaVenta")
@@ -544,7 +553,7 @@ def dashboard(request):
         productos_a_granel = ProductoAGranel.objects.all()
         data = list(chain(productos_por_pieza, productos_a_granel))
         total_productos = len(data)
-        empleados_count = CustomUser.objects.filter(role="empleado").count()
+        empleados_count = CustomUser.objects.filter(role="Empleado").count()
         chart_pie = obtener_plot_pie(labels=titulos, sizes=valores)
         chart_barras = obtener_plot_barras_color(
             elements=titulos,
@@ -568,10 +577,11 @@ def dashboard(request):
         return redirect("login")
 
 
+@user_is_not_employee
 def empleados(request):
     if request.user.is_authenticated:
         # Obtener todos los usuarios con rol 'empleado'
-        empleados_list = CustomUser.objects.filter(role="empleado")
+        empleados_list = CustomUser.objects.filter(role="Empleado")
 
         if request.method == "POST":
             form = UserRegisterForm(request.POST)
@@ -612,12 +622,14 @@ def empleados(request):
         return redirect(request, "dashboard/login.html")  # O redirigir a otra vista
 
 
+@user_is_not_employee
 def informes(request):
     if request.user.is_authenticated:
         return render(request, "dashboard/reportes.html")
     return redirect("login")
 
 
+@user_is_not_employee
 def proveedores(request):
     if request.user.is_authenticated:
         return render(request, "dashboard/proveedores.html")
