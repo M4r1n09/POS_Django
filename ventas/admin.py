@@ -6,6 +6,7 @@ from ventas.models import (
     medio_pago,
     Venta,
     ProductoVenta,
+    CustomUser,
 )
 
 
@@ -93,6 +94,14 @@ class egresosAdmin(admin.ModelAdmin):
     fieldsets = ()
 
 
+class CustomUserAdmin(admin.ModelAdmin):
+    list_display = ("username", "email", "is_staff", "is_active", "role")
+    search_fields = ("username", "email")
+    list_per_page = 50
+    ordering = ("username",)
+    list_filter = ()
+
+
 # Registro de los modelos en el admin
 admin.site.register(ProductoPorPieza, ProductoPorPiezaAdmin)
 admin.site.register(ProductoAGranel, ProductoAGranelAdmin)
@@ -100,3 +109,4 @@ admin.site.register(company, companyAdmin)
 admin.site.register(Venta, VentaAdmin)
 admin.site.register(medio_pago, medio_pagoAdmin)
 admin.site.register(ProductoVenta, egresosAdmin)
+admin.site.register(CustomUser, CustomUserAdmin)

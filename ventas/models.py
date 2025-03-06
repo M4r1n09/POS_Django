@@ -7,8 +7,8 @@ from django.contrib.contenttypes.models import ContentType
 
 class CustomUser(AbstractUser):
     ROLE_CHOICES = [
-        ("empleado", "Empleado"),
-        ("administrador", "Administrador"),
+        ("Empleado", "Empleado"),
+        ("Administrador", "Administrador"),
         # otros roles
     ]
     role = models.CharField(max_length=20, choices=ROLE_CHOICES)
