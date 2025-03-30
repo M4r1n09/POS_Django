@@ -72,7 +72,7 @@ class Marca(models.Model):
 
 class ProductoPorPieza(models.Model):
     nombre = models.CharField(max_length=50)
-    codigo_barras = models.CharField(max_length=50, unique=True)
+    codigo_barras = models.CharField(max_length=50, unique=True, db_index=True)
     categoria = models.ForeignKey(Categoria, on_delete=models.CASCADE)
     subcategoria = models.ForeignKey(Subcategoria, on_delete=models.CASCADE, null=True)
     marca = models.ForeignKey(Marca, on_delete=models.CASCADE, null=True)
@@ -103,7 +103,7 @@ class ProductoPorPieza(models.Model):
 
 class ProductoAGranel(models.Model):
     nombre = models.CharField(max_length=50)
-    codigo_barras = models.CharField(max_length=50, unique=True)
+    codigo_barras = models.CharField(max_length=50, unique=True, null=True, blank=True)
     categoria = models.ForeignKey(Categoria, on_delete=models.CASCADE)
     subcategoria = models.ForeignKey(Subcategoria, on_delete=models.CASCADE)
     marca = models.ForeignKey(Marca, on_delete=models.CASCADE)
