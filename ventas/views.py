@@ -1,4 +1,5 @@
 from django.shortcuts import render, get_object_or_404, redirect
+from django.views.decorators.csrf import csrf_exempt
 from .models import (
     ProductoPorPieza,
     ProductoAGranel,
@@ -6,12 +7,12 @@ from .models import (
     ProductoVenta,
     medio_pago,
     CustomUser,
+    Categoria,
+    Subcategoria,
 )
 from .forms import (
-    AddProductoPorPiezaForm,
-    AddProductoAGranelForm,
-    EditProductoAGranelForm,
-    EditProductoPorPiezaForm,
+    ProductoPorPiezaForm,
+    ProductoAGranelForm,
     UserRegisterForm,
 )
 from django.contrib import messages
@@ -236,205 +237,122 @@ def productos_view(request):
     productos_por_pieza = ProductoPorPieza.objects.all()
     productos_a_granel = ProductoAGranel.objects.all()
 
-    # Formularios para agregar productos
-    form_producto_por_pieza = AddProductoPorPiezaForm()
-    form_producto_a_granel = AddProductoAGranelForm()
+    # Obtener todas las categorías y subcategorías
+    categorias = Categoria.objects.all()
+    subcategorias = Subcategoria.objects.all()
 
-    # Formularios para editar productos (puedes inicializarlos vacíos o con un producto específico)
-    form_producto_edit_por_pieza = EditProductoPorPiezaForm()
-    form_producto_edit_a_granel = EditProductoAGranelForm()
+    # Formularios para agregar productos
+    form_producto_por_pieza = ProductoPorPiezaForm()
+    form_producto_a_granel = ProductoAGranelForm()
 
     context = {
         "productos_por_pieza": productos_por_pieza,
         "productos_a_granel": productos_a_granel,
         "form_producto_por_pieza": form_producto_por_pieza,
         "form_producto_a_granel": form_producto_a_granel,
-        "form_producto_edit_por_pieza": form_producto_edit_por_pieza,
-        "form_producto_edit_a_granel": form_producto_edit_a_granel,
+        "categorias": categorias,
+        "subcategorias": subcategorias,
     }
     return render(request, "inventarios/productos.html", context=context)
 
 
 @user_is_not_employee
-def AgregarProductosPiezaView(request):
+def AgregarProductoPiezaView(request):
     if request.method == "POST":
-        print(request)
-        tipo_producto = request.POST.get("tipo_producto")
-
-        if tipo_producto == "pieza":
-            form_product = AddProductoPorPiezaForm(request.POST)
-            if form_product.is_valid():
-                try:
-                    # Guardar el producto por pieza
-                    producto = form_product.save(commit=False)
-                    producto.save()
-                    messages.success(
-                        request, "Producto por pieza agregado exitosamente."
-                    )
-                except Exception as e:
-                    messages.error(request, f"Error al agregar el producto: {str(e)}")
-                    return redirect("productos")
-
-        elif tipo_producto == "granel":
-            form_product = AddProductoAGranelForm(request.POST)
-            if form_product.is_valid():
-                try:
-                    # Guardar el producto a granel
-                    producto = form_product.save(commit=False)
-                    producto.save()
-                    messages.success(
-                        request, "Producto a granel agregado exitosamente."
-                    )
-                except Exception as e:
-                    messages.error(request, f"Error al agregar el producto: {str(e)}")
-                    return redirect("productos")
-
-    return redirect("productos")
-
-
-@user_is_not_employee
-def EditarProductosPiezaView(request):
-    if request.method == "POST":
-        product_id = request.POST.get("id_producto_editar")
-        tipo_producto = request.POST.get("tipo_producto")  # Obtener el tipo de producto
-
-        if tipo_producto == "pieza":
-            product = get_object_or_404(ProductoPorPieza, pk=product_id)
-            form_edit_product = EditProductoPorPiezaForm(request.POST, instance=product)
-        elif tipo_producto == "granel":
-            product = get_object_or_404(ProductoAGranel, pk=product_id)
-            form_edit_product = EditProductoAGranelForm(request.POST, instance=product)
-        else:
-            messages.error(request, "Tipo de producto no válido.")
+        form = ProductoPorPiezaForm(request.POST)
+        if form.is_valid():
+            form.save()
             return redirect("productos")
-
-        if form_edit_product.is_valid():
-            try:
-                form_edit_product.save()
-                messages.success(request, "Producto editado exitosamente.")
-            except Exception as e:
-                messages.error(request, f"Error al editar el producto: {str(e)}")
-                return redirect("productos")
-        else:
-            messages.error(
-                request, "Error en el formulario. Por favor, verifica los datos."
-            )
+    else:
+        form = ProductoPorPiezaForm()
 
     return redirect("productos")
 
 
+# @user_is_not_employee
+# def EditarProductosPiezaView(request):
+#     if request.method == "POST":
+#         product_id = request.POST.get("id_producto_editar")
+#         tipo_producto = request.POST.get("tipo_producto")  # Obtener el tipo de producto
+
+#         if tipo_producto == "pieza":
+#             product = get_object_or_404(ProductoPorPieza, pk=product_id)
+#             form_edit_product = EditProductoPorPiezaForm(request.POST, instance=product)
+#         elif tipo_producto == "granel":
+#             product = get_object_or_404(ProductoAGranel, pk=product_id)
+#             form_edit_product = EditProductoAGranelForm(request.POST, instance=product)
+#         else:
+#             messages.error(request, "Tipo de producto no válido.")
+#             return redirect("productos")
+
+#         if form_edit_product.is_valid():
+#             try:
+#                 form_edit_product.save()
+#                 messages.success(request, "Producto editado exitosamente.")
+#             except Exception as e:
+#                 messages.error(request, f"Error al editar el producto: {str(e)}")
+#                 return redirect("productos")
+#         else:
+#             messages.error(
+#                 request, "Error en el formulario. Por favor, verifica los datos."
+#             )
+
+#     return redirect("productos")
+
+
 @user_is_not_employee
-def BorrarProductoPiezaview(request):
+@csrf_exempt  # Solo si estás usando el método POST sin CSRF
+def BorrarProductoview(request):
     if request.method == "POST":
-        product_id = request.POST.get("id_producto_eliminar")
-        tipo_producto = request.POST.get("tipo_producto")  # Obtener el tipo de producto
+        data = json.loads(request.body)  # Cargar los datos JSON
+        product_id = data.get("id_producto_eliminar")
+        tipo_producto = data.get("tipo_producto")
 
         if tipo_producto == "pieza":
             product = get_object_or_404(ProductoPorPieza, pk=product_id)
         elif tipo_producto == "granel":
             product = get_object_or_404(ProductoAGranel, pk=product_id)
         else:
-            messages.error(request, "Tipo de producto no válido.")
-            return redirect("productos")
+            return JsonResponse({"error": "Tipo de producto no válido."}, status=400)
 
         try:
             product.delete()
-            messages.success(request, "Producto eliminado exitosamente.")
+            return JsonResponse(
+                {"message": "Producto eliminado exitosamente."}, status=204
+            )
         except Exception as e:
-            messages.error(request, f"Error al eliminar el producto: {str(e)}")
-            return redirect("productos")
-
-    return redirect("productos")
-
-
-@user_is_not_employee
-def AgregarProductosGranelView(request):
-    if request.method == "POST":
-        print(request)
-        tipo_producto = request.POST.get("tipo_producto")
-
-        if tipo_producto == "pieza":
-            form_product = AddProductoPorPiezaForm(request.POST)
-            if form_product.is_valid():
-                try:
-                    # Guardar el producto por pieza
-                    producto = form_product.save(commit=False)
-                    producto.save()
-                    messages.success(
-                        request, "Producto por pieza agregado exitosamente."
-                    )
-                except Exception as e:
-                    messages.error(request, f"Error al agregar el producto: {str(e)}")
-                    return redirect("productos")
-
-        elif tipo_producto == "granel":
-            form_product = AddProductoAGranelForm(request.POST)
-            if form_product.is_valid():
-                try:
-                    # Guardar el producto a granel
-                    producto = form_product.save(commit=False)
-                    producto.save()
-                    messages.success(
-                        request, "Producto a granel agregado exitosamente."
-                    )
-                except Exception as e:
-                    messages.error(request, f"Error al agregar el producto: {str(e)}")
-                    return redirect("productos")
-
-    return redirect("productos")
-
-
-@user_is_not_employee
-def EditarProductosGranelView(request):
-    if request.method == "POST":
-        product_id = request.POST.get("id_producto_editar")
-        tipo_producto = request.POST.get("tipo_producto")  # Obtener el tipo de producto
-
-        if tipo_producto == "pieza":
-            product = get_object_or_404(ProductoPorPieza, pk=product_id)
-            form_edit_product = EditProductoPorPiezaForm(request.POST, instance=product)
-        elif tipo_producto == "granel":
-            product = get_object_or_404(ProductoAGranel, pk=product_id)
-            form_edit_product = EditProductoAGranelForm(request.POST, instance=product)
-        else:
-            messages.error(request, "Tipo de producto no válido.")
-            return redirect("productos")
-
-        if form_edit_product.is_valid():
-            try:
-                form_edit_product.save()
-                messages.success(request, "Producto editado exitosamente.")
-            except Exception as e:
-                messages.error(request, f"Error al editar el producto: {str(e)}")
-                return redirect("productos")
-        else:
-            messages.error(
-                request, "Error en el formulario. Por favor, verifica los datos."
+            return JsonResponse(
+                {"error": f"Error al eliminar el producto: {str(e)}"}, status=500
             )
 
+    return JsonResponse({"error": "Método no permitido."}, status=405)
+
+
+@user_is_not_employee
+def AgregarProductoGranel(request):
+    if request.method == "POST":
+        form = ProductoAGranelForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("productos")
+    else:
+        form = ProductoAGranelForm()
+
     return redirect("productos")
 
 
 @user_is_not_employee
-def BorrarProductoGranelView(request):
+def EditarProductoGranel(request, producto_id):
+    producto = get_object_or_404(ProductoAGranel, id=producto_id)
+
     if request.method == "POST":
-        product_id = request.POST.get("id_producto_eliminar")
-        tipo_producto = request.POST.get("tipo_producto")  # Obtener el tipo de producto
-
-        if tipo_producto == "pieza":
-            product = get_object_or_404(ProductoPorPieza, pk=product_id)
-        elif tipo_producto == "granel":
-            product = get_object_or_404(ProductoAGranel, pk=product_id)
-        else:
-            messages.error(request, "Tipo de producto no válido.")
+        form = ProductoAGranelForm(request.POST, instance=producto)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Producto a granel editado con éxito.")
             return redirect("productos")
-
-        try:
-            product.delete()
-            messages.success(request, "Producto eliminado exitosamente.")
-        except Exception as e:
-            messages.error(request, f"Error al eliminar el producto: {str(e)}")
-            return redirect("productos")
+    else:
+        form = ProductoAGranelForm(instance=producto)
 
     return redirect("productos")
 
