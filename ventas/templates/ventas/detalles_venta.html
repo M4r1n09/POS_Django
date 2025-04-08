@@ -3,7 +3,7 @@
 
 {% block content %}
 <br>
-<div class="card w-full max-w-4xl mx-auto">
+<div class="card w-full max-w-4xl mx-auto text-dark">
 
     <div class="card-header">
         <h2 class="card-title text-2xl">Detalles de Venta</h2>
@@ -12,17 +12,17 @@
         <div class="grid grid-cols-2 gap-4 mb-6">
             <div class="row">
                 <div class="col-sm-6 col-md-5 col-lg-6">
-                    <div class="flex items-center">
+                    <div class="flex">
                         <i class="fas fa-shopping-basket"></i>
                         <span class="font-semibold">Número de Orden:</span>
                         <span class="ml-2">{{ venta.id }}</span>
                     </div>
-                    <div class="flex items-center">
+                    <div class="flex">
                         <i class="fas fa-calendar-check"></i>
                         <span class="font-semibold">Fecha:</span>
                         <span class="ml-2">{{ venta.fecha_pedido }}</span>
                     </div>
-                    <div class="flex items-center">
+                    <div class="flex">
                         <i class="fas fa-file-invoice-dollar"></i>
                         <span class="font-semibold">Subtotal:</span>
                         <span class="ml-2">${{ venta.total }}</span>
@@ -76,7 +76,7 @@
             </table>
         </div>  
         
-        <div class="mt-6 flex justify-between items-center">
+        <div class="mt-6 flex justify-between">
             <div class="text-xl font-bold">
                 Total: ${{ venta.total }}
             </div>

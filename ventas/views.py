@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.decorators.csrf import csrf_exempt
+from django.contrib.contenttypes.models import ContentType
 from .models import (
     ProductoPorPieza,
     ProductoAGranel,
@@ -10,6 +11,7 @@ from .models import (
     Categoria,
     Subcategoria,
 )
+from django.db.models import Prefetch
 from .forms import (
     ProductoPorPiezaForm,
     ProductoAGranelForm,
@@ -92,14 +94,18 @@ def ventas_view(request):
 @user_is_not_employee
 def DetallesVenta(request, numero_orden):
     # Busca la venta usando el número de orden
+    print(request, numero_orden)
     venta = get_object_or_404(Venta, id=numero_orden)
-
+    print(f"venta: {venta}")
     # Obtén los productos asociados a esta venta
     productos_venta = ProductoVenta.objects.filter(venta=venta)
-
+    # productos_venta = get_object_or_404(
+    #     ProductoVenta, venta=venta
+    # )  # ProductoVenta.objects.filter(venta=venta)
+    print(f"productos venta: {productos_venta}")
     return render(
         request,
-        "ventas/ventas_resumen.html",
+        "ventas/detalles_venta.html",
         {"venta": venta, "productos_venta": productos_venta},
     )
 
@@ -108,6 +114,8 @@ class DecimalEncoder(json.JSONEncoder):
     def default(self, obj):
         if isinstance(obj, Decimal):
             return float(obj)  # Convertir Decimal a float
+        elif isinstance(obj, datetime):
+            return obj.isoformat()  # Convertir datetime a string en formato ISO
         return super(DecimalEncoder, self).default(obj)
 
 
@@ -167,7 +175,26 @@ class NuevaVentaView(ListView):
 
         if cambio < 0:
             return {"error": "El pago es menor al total de la venta"}
+        for producto in datos.get("products", []):
+            product_id = producto["id"]
+            cantidad = producto["cantidad"]
+            # Determinar el modelo de producto según el tipo
+            if producto["tipo"] == "Pieza":
+                producto_filtrado = get_object_or_404(ProductoPorPieza, pk=product_id)
+            elif producto["tipo"] == "Granel":
+                producto_filtrado = get_object_or_404(ProductoAGranel, pk=product_id)
+            else:
+                continue  # Si el tipo no es reconocido, continuar con el siguiente producto
 
+            # Verificar el stock
+            print(f"producto_filtrado: {producto_filtrado}")
+            print(float(producto_filtrado.stock))
+            print(float(cantidad))
+            print(float(producto_filtrado.stock) < float(cantidad))
+            if float(producto_filtrado.stock) < float(cantidad):
+                return {
+                    "error": f"No hay suficiente stock de {producto_filtrado.nombre} para la venta."
+                }
         medio_pago_instance = medio_pago.objects.create(
             pago_efectivo=total_efectivo,
             pago_tarjeta=total_tarjeta,
@@ -182,49 +209,97 @@ class NuevaVentaView(ListView):
             tipo_pago=medio_pago_instance,
             subtotal=venta_total,
         )
-
         self.process_products(datos.get("products", []), venta_instance)
+        return {
+            "success": "Venta guardada exitosamente.",
+            "cambio": round(cambio, 2),
+        }
 
-        return {"success": "Venta guardada exitosamente.", "cambio": cambio}
+    def verificar_stock(self, productos):
+
+        return True
 
     def process_products(self, products_data, venta_instance):
         """Procesa los productos de la venta."""
         for producto_data in products_data:
-            producto_id = producto_data["id"]
-            producto_actual = get_object_or_404(Productos, id=producto_id)
+            product_id = producto_data["id"]
+            print(f"product_id: {product_id}")
+            print(f"tipo de producto: {producto_data['tipo']}")
+            if producto_data["tipo"] == "Pieza":
+                producto_actual = get_object_or_404(ProductoPorPieza, pk=product_id)
+                cantidad = Decimal(
+                    producto_data["cantidad"]
+                )  # Usar Decimal para mayor precisión
+                if producto_actual.stock >= cantidad:
+                    producto_actual.stock -= cantidad
+                    producto_actual.save()
 
-            cantidad = int(producto_data["cantidad"])
-            if producto_actual.stock >= cantidad:
-                producto_actual.stock -= cantidad
-                producto_actual.save()
+                    # Crear una instancia de ProductoVenta
+                    ProductoVenta.objects.create(
+                        venta=venta_instance,
+                        content_type=ContentType.objects.get_for_model(
+                            ProductoPorPieza
+                        ),
+                        object_id=producto_actual.id,
+                        producto=producto_actual,
+                        cantidad=cantidad,
+                    )
 
-                ProductoVenta.objects.create(
-                    venta=venta_instance,
-                    producto=producto_actual,
-                    cantidad=cantidad,
-                )
-            else:
-                print(
-                    f"No hay suficiente stock para el producto {producto_actual.nombre}."
-                )
+            elif producto_data["tipo"] == "Granel":
+                producto_actual = get_object_or_404(ProductoAGranel, pk=product_id)
+                print(producto_actual)
+                cantidad = Decimal(
+                    producto_data["cantidad"]
+                )  # Usar Decimal para mayor precisión
+                print(f"Cantidad: {cantidad}")
+                if producto_actual.stock >= cantidad:
+                    producto_actual.stock -= cantidad
+                    producto_actual.save()
+
+                    # Crear una instancia de ProductoVenta
+                    ProductoVenta.objects.create(
+                        venta=venta_instance,
+                        content_type=ContentType.objects.get_for_model(ProductoAGranel),
+                        object_id=producto_actual.id,
+                        producto=producto_actual,
+                        cantidad=cantidad,
+                    )
+                print(f"Stock: {producto_actual.stock}")
 
     def get_context_data(self, **kwargs):
         """Agrega contexto adicional para la plantilla."""
         context = super().get_context_data(**kwargs)
+
         # Obtener los productos con stock disponible
-        productos_por_pieza = ProductoPorPieza.objects.filter(stock__gt=0)
-        productos_a_granel = ProductoAGranel.objects.filter(stock__gt=0)
-        context["productos_lista"] = list(
-            chain(productos_por_pieza, productos_a_granel)
-        )
-        data = list(
-            chain(
-                (producto.to_dict() for producto in productos_por_pieza),
-                (producto.to_dict() for producto in productos_a_granel),
+        productos_por_pieza = list(
+            ProductoPorPieza.objects.filter(stock__gt=0).select_related(
+                "categoria", "subcategoria", "marca"
             )
         )
-        context["productos_json"] = json.dumps(data, cls=DecimalEncoder)
+        productos_a_granel = list(
+            ProductoAGranel.objects.filter(stock__gt=0).select_related(
+                "categoria", "subcategoria", "marca"
+            )
+        )
+
+        # Convertir los QuerySets a listas de diccionarios
+        context["total_productos"] = list(
+            chain(productos_por_pieza, productos_a_granel)
+        )
+
+        # Convertir a JSON
+        context["productos_granel"] = [
+            producto.to_dict() for producto in productos_a_granel
+        ]
+        context["productos_pieza"] = [
+            producto.to_dict() for producto in productos_por_pieza
+        ]
+
         context["moneda"] = "$"
+
+        # print(
+        #     f"Granel: {context['productos_granel']}\nProductos: {context['productos_pieza']}"
+        # )
         return context
 
 
@@ -300,32 +375,42 @@ def AgregarProductoPiezaView(request):
 #     return redirect("productos")
 
 
-@user_is_not_employee
-@csrf_exempt  # Solo si estás usando el método POST sin CSRF
-def BorrarProductoview(request):
-    if request.method == "POST":
-        data = json.loads(request.body)  # Cargar los datos JSON
-        product_id = data.get("id_producto_eliminar")
-        tipo_producto = data.get("tipo_producto")
-
-        if tipo_producto == "pieza":
-            product = get_object_or_404(ProductoPorPieza, pk=product_id)
-        elif tipo_producto == "granel":
-            product = get_object_or_404(ProductoAGranel, pk=product_id)
-        else:
-            return JsonResponse({"error": "Tipo de producto no válido."}, status=400)
-
+def SearchProductoCodigoBarras(request, codigo_barras):
+    """Busca un producto por su código de barras."""
+    response = {"encontrado": False}
+    if request.method == "GET":
+        # Buscar en productos_pieza
         try:
-            product.delete()
-            return JsonResponse(
-                {"message": "Producto eliminado exitosamente."}, status=204
-            )
-        except Exception as e:
-            return JsonResponse(
-                {"error": f"Error al eliminar el producto: {str(e)}"}, status=500
-            )
+            codigo_barras = str(codigo_barras).strip()
+            producto = ProductoPorPieza.objects.get(codigo_barras=codigo_barras)
+            response["encontrado"] = True
+            response["producto"] = {
+                "id": producto.id,
+                "codigo_barras": producto.codigo_barras,
+                "nombre": producto.nombre,
+                "precio": str(producto.precio),
+                "stock": producto.stock,
+                "tipo": "pieza",
+            }
+        except ProductoPorPieza.DoesNotExist:
+            # Si no se encuentra, buscar en productos_granel
+            try:
+                producto_granel = ProductoAGranel.objects.get(
+                    codigo_barras=codigo_barras
+                )
+                response["encontrado"] = True
+                response["producto"] = {
+                    "id": producto_granel.id,
+                    "codigo_barras": producto_granel.codigo_barras,
+                    "nombre": producto_granel.nombre,
+                    "precio_por_kilogramo": str(producto_granel.precio_por_kilogramo),
+                    "stock": producto_granel.stock,
+                    "tipo": "granel",
+                }
+            except ProductoAGranel.DoesNotExist:
+                response["mensaje"] = "Producto no encontrado en el sistema."
 
-    return JsonResponse({"error": "Método no permitido."}, status=405)
+    return JsonResponse(response)
 
 
 @user_is_not_employee
@@ -355,6 +440,34 @@ def EditarProductoGranel(request, producto_id):
         form = ProductoAGranelForm(instance=producto)
 
     return redirect("productos")
+
+
+@user_is_not_employee
+@csrf_exempt  # Solo si estás usando el método POST sin CSRF
+def BorrarProductoview(request):
+    if request.method == "POST":
+        data = json.loads(request.body)  # Cargar los datos JSON
+        product_id = data.get("id_producto_eliminar")
+        tipo_producto = data.get("tipo_producto")
+
+        if tipo_producto == "pieza":
+            product = get_object_or_404(ProductoPorPieza, pk=product_id)
+        elif tipo_producto == "granel":
+            product = get_object_or_404(ProductoAGranel, pk=product_id)
+        else:
+            return JsonResponse({"error": "Tipo de producto no válido."}, status=400)
+
+        try:
+            product.delete()
+            return JsonResponse(
+                {"message": "Producto eliminado exitosamente."}, status=204
+            )
+        except Exception as e:
+            return JsonResponse(
+                {"error": f"Error al eliminar el producto: {str(e)}"}, status=500
+            )
+
+    return JsonResponse({"error": "Método no permitido."}, status=405)
 
 
 ################################# sección para ticket #########################################

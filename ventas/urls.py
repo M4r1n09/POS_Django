@@ -7,7 +7,6 @@ urlpatterns = [
     path("login/", views.user_login, name="login"),
     path("logout/", views.user_logout, name="logout"),
     path("register/", views.register, name="register"),
-    path("dashboard/ventas/", views.ventas_view, name="ventas"),
     path("ventas/nueva/", views.NuevaVentaView.as_view(), name="NuevaVenta"),
     path("ventas/<str:numero_orden>/", views.DetallesVenta, name="DetallesVenta"),
     path("dashboard/productos/", views.productos_view, name="productos"),
@@ -32,11 +31,17 @@ urlpatterns = [
     #     name="EditarProductoPieza",
     # ),
     path(
+        "productos/pieza/<str:codigo_barras>/",
+        views.SearchProductoCodigoBarras,  # GET para buscar
+        name="SearchProductoCodigoBarras",
+    ),
+    path(
         "borrar_producto/",
         views.BorrarProductoview,  # DELETE para borrar
         name="BorrarProductoview",
     ),
     path("dashboard/", views.dashboard, name="dashboard"),
+    path("dashboard/ventas/", views.ventas_view, name="ventas"),
     path("dashboard/empleados", views.empleados, name="Empleados"),
     path("dashboard/informes", views.informes, name="Informes"),
     path("dashboard/proveedores", views.proveedores, name="Proveedores"),
