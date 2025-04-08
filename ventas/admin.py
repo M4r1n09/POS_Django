@@ -50,6 +50,20 @@ class ProductoAGranelAdmin(admin.ModelAdmin):
     fieldsets = ()
 
 
+class ProductoVentaAdmin(admin.ModelAdmin):
+    list_display = ("venta", "producto", "cantidad", "total", "created")
+    search_fields = (
+        "producto__nombre",
+        "venta__id",
+    )  # Asegúrate de que 'venta' tenga un campo 'id' o similar
+    readonly_fields = ("created",)
+    list_per_page = 50
+    ordering = ("created",)
+    list_filter = ()
+    filter_horizontal = ()
+    fieldsets = ()
+
+
 class companyAdmin(admin.ModelAdmin):
     list_display = ("nombre", "direccion", "telefono")
     search_fields = ("nombre", "direccion")
@@ -83,17 +97,6 @@ class VentaAdmin(admin.ModelAdmin):
     fieldsets = ()
 
 
-class egresosAdmin(admin.ModelAdmin):
-    list_display = ("id", "producto", "cantidad")
-    search_fields = ("producto", "venta")
-    readonly_fields = ("created",)
-    list_per_page = 50
-    ordering = ("producto",)
-    list_filter = ()
-    filter_horizontal = ()
-    fieldsets = ()
-
-
 class CustomUserAdmin(admin.ModelAdmin):
     list_display = ("username", "email", "is_staff", "is_active", "role")
     search_fields = ("username", "email")
@@ -108,5 +111,5 @@ admin.site.register(ProductoAGranel, ProductoAGranelAdmin)
 admin.site.register(company, companyAdmin)
 admin.site.register(Venta, VentaAdmin)
 admin.site.register(medio_pago, medio_pagoAdmin)
-admin.site.register(ProductoVenta, egresosAdmin)
+admin.site.register(ProductoVenta, ProductoVentaAdmin)
 admin.site.register(CustomUser, CustomUserAdmin)

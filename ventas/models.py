@@ -3,6 +3,7 @@ from django.db import models
 from django.forms import model_to_dict
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
+from django.contrib.contenttypes.fields import GenericRelation
 
 
 class CustomUser(AbstractUser):
@@ -72,7 +73,7 @@ class Marca(models.Model):
 
 class ProductoPorPieza(models.Model):
     nombre = models.CharField(max_length=50)
-    codigo_barras = models.CharField(max_length=50, unique=True, db_index=True)
+    codigo_barras = models.CharField(max_length=50, unique=True)
     categoria = models.ForeignKey(Categoria, on_delete=models.CASCADE)
     subcategoria = models.ForeignKey(Subcategoria, on_delete=models.CASCADE, null=True)
     marca = models.ForeignKey(Marca, on_delete=models.CASCADE, null=True)
@@ -81,6 +82,7 @@ class ProductoPorPieza(models.Model):
     precio = models.DecimalField(max_digits=20, decimal_places=2, null=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    producto_venta = GenericRelation("ProductoVenta")
 
     class Meta:
         verbose_name = "Producto por Pieza"
@@ -114,6 +116,7 @@ class ProductoAGranel(models.Model):
     )  # Precio por kilogramo
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    producto_venta = GenericRelation("ProductoVenta")
 
     class Meta:
         verbose_name = "Producto a Granel"
@@ -185,7 +188,7 @@ class ProductoVenta(models.Model):
         if isinstance(self.producto, ProductoPorPieza):
             return round(self.cantidad * self.producto.precio, 2)
         elif isinstance(self.producto, ProductoAGranel):
-            return round(self.cantidad * self.producto.precio_por_gramo, 2)
+            return round(self.cantidad * self.producto.precio_por_kilogramo, 2)
         return 0
 
     def toJSON(self):
