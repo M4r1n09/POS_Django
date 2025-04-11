@@ -378,6 +378,7 @@ def AgregarProductoPiezaView(request):
 def SearchProductoCodigoBarras(request, codigo_barras):
     """Busca un producto por su código de barras."""
     response = {"encontrado": False}
+    print("codigo de barras")
     if request.method == "GET":
         # Buscar en productos_pieza
         try:
@@ -408,6 +409,61 @@ def SearchProductoCodigoBarras(request, codigo_barras):
                     "tipo": "granel",
                 }
             except ProductoAGranel.DoesNotExist:
+                response["mensaje"] = "Producto no encontrado en el sistema."
+
+    return JsonResponse(response)
+
+
+def SearchProductoNombre(request, nombre_producto):
+    """Busca un producto por su nombre."""
+    response = {"encontrado": False}
+    print(f"Tipo: {type(nombre_producto)}\nNombre: {nombre_producto}")
+
+    if request.method == "GET":
+        # Buscar en productos_granel
+        producto_granel = ProductoAGranel.objects.filter(
+            nombre__icontains=nombre_producto
+        )
+
+        if producto_granel.exists():
+            if producto_granel.count() > 1:
+                response["mensaje"] = "Se encontraron varios productos con ese nombre."
+            else:
+                producto_granel = producto_granel.first()  # Obtener el primer producto
+                response["encontrado"] = True
+                response["producto"] = {
+                    "id": producto_granel.id,
+                    "codigo_barras": producto_granel.codigo_barras,
+                    "nombre": producto_granel.nombre,
+                    "precio_por_kilogramo": str(producto_granel.precio_por_kilogramo),
+                    "stock": producto_granel.stock,
+                    "tipo": "granel",
+                }
+        else:
+            # Si no se encuentra, buscar en productos_pieza
+            producto_pieza = ProductoPorPieza.objects.filter(
+                nombre__icontains=nombre_producto
+            )
+
+            if producto_pieza.exists():
+                if producto_pieza.count() > 1:
+                    response["mensaje"] = (
+                        "Se encontraron varios productos con ese nombre."
+                    )
+                else:
+                    producto_pieza = (
+                        producto_pieza.first()
+                    )  # Obtener el primer producto
+                    response["encontrado"] = True
+                    response["producto"] = {
+                        "id": producto_pieza.id,
+                        "codigo_barras": producto_pieza.codigo_barras,
+                        "nombre": producto_pieza.nombre,
+                        "precio": str(producto_pieza.precio),
+                        "stock": producto_pieza.stock,
+                        "tipo": "pieza",
+                    }
+            else:
                 response["mensaje"] = "Producto no encontrado en el sistema."
 
     return JsonResponse(response)

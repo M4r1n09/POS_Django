@@ -663,6 +663,7 @@
           const isNumber = !isNaN(searchTerm);
           if (isNumber) {
             // Realizar la búsqueda del producto por código de barras
+            alert("entro al if");
             fetch(
               "{% url 'SearchProductoCodigoBarras' 0 %}".replace(
                 "0",
@@ -787,11 +788,127 @@
                 }
               });
           } else {
-            Swal.fire({
-              icon: "error",
-              title: "",
-              text: "El código de barras debe ser un número.",
-            });
+            // Realizar la búsqueda del producto por nombre
+            fetch(
+              "{% url 'SearchProductoNombre' 'X' %}".replace("X", searchTerm),
+              {
+                method: "GET",
+                headers: {
+                  "Content-Type": "application/x-www-form-urlencoded",
+                  "X-CSRFToken": getCookie("csrftoken"),
+                },
+              }
+            )
+              .then((response) => response.json())
+              .then((data) => {
+                console.log(data);
+                if (data.encontrado) {
+                  // Si el producto es encontrado, agregarlo al carrito
+                  if (data.producto.tipo === "pieza") {
+                    addToCartUnit(
+                      data.producto.id,
+                      data.producto.codigo_barras,
+                      data.producto.nombre,
+                      data.producto.precio
+                    );
+                  } else if (data.producto.tipo === "granel") {
+                    // Mostrar modal para ingresar cantidad en gramos y precio
+                    const Calcular = new bootstrap.Modal(
+                      document.getElementById("Calcular")
+                    );
+                    Calcular.show();
+
+                    // Configurar el evento para el botón de calcular
+                    document.getElementById("calculateButton").onclick =
+                      function () {
+                        const gramosInput =
+                          document.getElementById("gramosInput").value;
+                        const precioInput =
+                          document.getElementById("precioInput").value;
+
+                        // Verificar si se ingresó precio y gramos
+                        if (gramosInput && precioInput) {
+                          Swal.fire({
+                            icon: "error",
+                            title: "Error",
+                            text: "Por favor, ingrese solo uno de los dos campos (gramos o precio).",
+                          });
+                          return;
+                        }
+
+                        let gramos, precio;
+
+                        if (gramosInput) {
+                          if (
+                            parseFloat(data.producto.stock) <
+                            parseFloat(gramosInput)
+                          ) {
+                            Swal.fire({
+                              icon: "error",
+                              title: "",
+                              text: `No hay suficiente stock para ${data.producto.nombre}.`,
+                            });
+                            return;
+                          } else {
+                            // Si se ingresan gramos, calcular el precio
+                            gramos = parseFloat(gramosInput);
+                            precio =
+                              (gramos / 1000) *
+                              data.producto.precio_por_kilogramo; // Convertir gramos a kilogramos
+                            Swal.fire({
+                              icon: "info",
+                              title: "Cálculo",
+                              text: `El precio total es: $${precio.toFixed(2)}`,
+                            });
+                          }
+                        } else if (precioInput) {
+                          // Si se ingresa precio, calcular los gramos
+                          precio = parseFloat(precioInput);
+                          gramos =
+                            (precio /
+                              parseFloat(data.producto.precio_por_kilogramo)) *
+                            1000; // Convertir precio a gramos
+                          Swal.fire({
+                            icon: "info",
+                            title: "Cálculo",
+                            text: `Debes despachar: ${gramos.toFixed(2)} g`,
+                          });
+                        } else {
+                          Swal.fire({
+                            icon: "error",
+                            title: "Error",
+                            text: "Por favor, ingrese un valor en gramos o precio.",
+                          });
+                          return;
+                        }
+
+                        // Agregar al carrito
+                        addToCartBulk(
+                          data.producto.id,
+                          data.producto.codigo_barras,
+                          data.producto.nombre,
+                          precioInput
+                            ? precio
+                            : data.producto.precio_por_kilogramo,
+                          gramos,
+                          data.producto.precio_por_kilogramo
+                        );
+
+                        // Limpiar los campos y cerrar el modal
+                        document.getElementById("gramosInput").value = "";
+                        document.getElementById("precioInput").value = "";
+                        Calcular.hide();
+                      };
+                  }
+                  document.getElementById("search").value = ""; // Limpiar el campo de búsqueda
+                } else {
+                  Swal.fire({
+                    icon: "error",
+                    title: "",
+                    text: data.mensaje,
+                  });
+                }
+              });
           }
         }
       }
