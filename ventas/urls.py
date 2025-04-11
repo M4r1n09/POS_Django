@@ -31,9 +31,14 @@ urlpatterns = [
     #     name="EditarProductoPieza",
     # ),
     path(
-        "productos/pieza/<str:codigo_barras>/",
-        views.SearchProductoCodigoBarras,  # GET para buscar
+        "productos/codigo-barras/<str:codigo_barras>/",
+        views.SearchProductoCodigoBarras,
         name="SearchProductoCodigoBarras",
+    ),
+    path(
+        "productos/nombre/<str:nombre_producto>/",
+        views.SearchProductoNombre,
+        name="SearchProductoNombre",
     ),
     path(
         "borrar_producto/",
