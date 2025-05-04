@@ -197,3 +197,35 @@ class ProductoVenta(models.Model):
             self.producto
         )  # O cualquier otro campo que desees mostrar
         return item
+
+
+class Caja(models.Model):
+    fecha_apertura = models.DateTimeField(auto_now_add=True)
+    monto_apertura = models.DecimalField(
+        max_digits=20, decimal_places=2, default=0, null=False
+    )
+    monto_cierre = models.DecimalField(
+        max_digits=20, decimal_places=2, default=0, blank=True, null=True
+    )
+    fecha_cierre = models.DateTimeField(blank=True, null=True)
+    diferencia = models.DecimalField(
+        max_digits=20, decimal_places=2, default=0, null=False
+    )
+    usuario = models.ForeignKey(
+        CustomUser, on_delete=models.CASCADE, blank=True, null=True
+    )
+
+
+class Movimientos(models.Model):
+    total_pago = models.DecimalField(
+        max_digits=20, decimal_places=2, default=0, null=False
+    )
+    total_efectivo = models.DecimalField(
+        max_digits=20, decimal_places=2, default=0, null=False
+    )
+    cambio = models.DecimalField(max_digits=20, decimal_places=2, default=0, null=False)
+    fecha_pago = models.DateTimeField(auto_now_add=True)
+    usuario = models.ForeignKey(
+        CustomUser, on_delete=models.CASCADE, blank=True, null=True
+    )
+    caja_corte = models.BooleanField(blank=True, null=True, default=False)

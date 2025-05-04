@@ -40,7 +40,23 @@
             </div>
           {% endif %}
           
-          {{ form.as_p }} <!-- Muestra todos los campos del formulario -->
+          {% for field in form %}
+        <div class="mb-3">
+            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+            {{ field|add_class:"form-control" }}
+            <!-- Asegúrate de que el campo tenga la clase form-control -->
+            {% if field.help_text %}
+                <div id="{{ field.id_for_label }}Help" class="form-text">
+                    {{ field.help_text }}
+                </div>
+            {% endif %}
+            {% if field.errors %}
+                <div class="text-danger">
+                    {{ field.errors }}
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}<!-- Muestra todos los campos del formulario -->
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
             <button type="submit" class="btn btn-primary">Registrar</button>
