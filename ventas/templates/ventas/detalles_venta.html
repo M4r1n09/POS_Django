@@ -64,13 +64,21 @@
                 </thead>
                 <tbody>
                     {% for producto in productos_venta %}
-                    
+                    {% if producto.producto.precio_por_kilogramo %}
                     <tr>
                         <td>{{ producto.producto.nombre }}</td>
-                        <td class="text-right">{{ producto.cantidad }}</td>
-                        <td class="text-right">${{ producto.producto.precio }}</td>
+                        <td class="text-right">{{ producto.cantidad }} kilos</td>
+                        <td class="text-right">${{ producto.producto.precio_por_kilogramo }} kilo</td>
                         <td class="text-right">${{ producto.total}}</td>
                     </tr>
+                    {% else %}
+                    <tr>
+                        <td>{{ producto.producto.nombre }}</td>
+                        <td class="text-right">{{ producto.cantidad }} piezas</td>
+                        <td class="text-right">${{ producto.producto.precio }} pieza</td>
+                        <td class="text-right">${{ producto.total}}</td>
+                    </tr>
+                    {% endif %}
                     {% endfor %}
                 </tbody>
             </table>

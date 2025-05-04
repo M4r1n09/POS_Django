@@ -1,0 +1,244 @@
+{% extends "base.html" %} {% load static %} {% block content %}
+<div class="flex justify-center items-center min-h-screen bg-gray-50 p-4">
+  <div class="bg-white rounded-lg shadow-lg overflow-hidden max-w-md w-full">
+    <!-- Encabezado con icono 
+    <div class="bg-emerald-500 p-6 text-white">
+      <div class="flex items-center justify-center">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-12 w-12 mr-3"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+        </svg>
+        <h1 class="text-2xl font-bold">Apertura de Caja</h1>
+      </div>
+    </div>
+    -->
+
+    <!-- Contenido del formulario -->
+    <div class="p-6">
+      <div class="mb-6 text-center">
+        <h2 class="text-lg font-medium text-gray-700">
+          Bienvenido, {% if user.is_authenticated %} {{ user.username }} <br />
+          {%else%}
+          <a href="{% url 'login' %}" class="text-emerald-500 hover:underline"
+            >Iniciar sesión</a
+          >
+          {% endif %}
+        </h2>
+        <p class="text-gray-600 mt-2">
+          Ingresa el monto inicial para comenzar operaciones
+        </p>
+      </div>
+
+      <!-- Tarjeta informativa -->
+      <div
+        class="bg-emerald-50 border-l-4 border-emerald-500 p-4 mb-6 rounded-md text-center"
+      >
+        <div class="flex">
+          <div class="ml-3">
+            <p class="text-sm text-emerald-700">
+              La apertura de caja registra el monto inicial con el que
+              comenzarás a operar hoy.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <form id="aperturaForm" class="space-y-6 text-center">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="aperturar" />
+
+        <div class="space-y-2">
+          <label
+            for="monto_apertura_input"
+            class="block text-sm font-medium text-gray-700"
+            >Monto de Apertura:</label
+          >
+          <div class="relative rounded-md shadow-sm">
+            <div
+              class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
+            ></div>
+            $
+            <input
+              type="number"
+              id="monto_apertura_input"
+              name="monto"
+              min="0"
+              step="0.01"
+              class="focus:ring-emerald-500 focus:border-emerald-500 block w-full pl-7 pr-12 sm:text-sm border-gray-300 rounded-md"
+              placeholder="0.00"
+              required
+            />
+            MXN
+            <div
+              class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none"
+            ></div>
+          </div>
+          <p class="text-sm text-gray-500">
+            Ingresa el efectivo disponible para iniciar operaciones
+          </p>
+        </div>
+
+        <div class="pt-4">
+          <button
+            type="submit"
+            class="w-full inline-flex justify-center items-center px-4 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-colors duration-200"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5 mr-2"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            Abrir Caja
+          </button>
+        </div>
+      </form>
+
+      <!-- Fecha y hora actual -->
+      <div class="mt-6 text-center text-sm text-gray-500">
+        <p>Fecha: <span id="currentDate"></span></p>
+        <p>Hora: <span id="currentTime"></span></p>
+      </div>
+    </div>
+
+    <!-- Pie de página -->
+    <div class="bg-gray-50 px-4 py-3 sm:px-6 border-t border-gray-200">
+      <p class="text-xs text-center text-gray-500">
+        Una vez abierta la caja, podrás comenzar a registrar ventas
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+<script>
+  $(document).ready(function () {
+    // Mostrar fecha y hora actual
+    function updateDateTime() {
+      const now = new Date();
+      const options = {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      };
+      $("#currentDate").text(now.toLocaleDateString("es-MX", options));
+
+      const timeOptions = {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+      };
+      $("#currentTime").text(now.toLocaleTimeString("es-MX", timeOptions));
+    }
+
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+
+    // Validación y envío del formulario
+    $("#aperturaForm").on("submit", function (event) {
+      event.preventDefault();
+
+      const monto = $("#monto_apertura_input").val();
+
+      if (!monto || monto <= 0) {
+        Swal.fire({
+          icon: "error",
+          title: "Error",
+          text: "Por favor, ingresa un monto válido mayor a cero",
+          confirmButtonColor: "#10b981",
+        });
+        return;
+      }
+
+      // Mostrar indicador de carga
+      Swal.fire({
+        title: "Procesando...",
+        text: "Registrando apertura de caja",
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading();
+        },
+      });
+
+      $.ajax({
+        url: "{% url 'caja_apertura' %}",
+        type: "POST",
+        data: {
+          csrfmiddlewaretoken: "{{ csrf_token }}",
+          action: "aperturar",
+          monto: monto,
+        },
+        dataType: "json",
+      })
+        .done(function (data) {
+          if (data.success) {
+            Swal.fire({
+              icon: "success",
+              title: "¡Caja Abierta Exitosamente!",
+              html: `
+              <div class="text-left">
+                <p><strong>Monto inicial:</strong> $${parseFloat(
+                  data.monto
+                ).toFixed(2)}</p>
+                <p><strong>Fecha:</strong> ${new Date().toLocaleDateString(
+                  "es-MX"
+                )}</p>
+                <p><strong>Hora:</strong> ${new Date().toLocaleTimeString(
+                  "es-MX"
+                )}</p>
+              </div>
+            `,
+              confirmButtonColor: "#10b981",
+              confirmButtonText: "Continuar a Ventas",
+            }).then(() => {
+              window.location.href = "/ventas/nueva/";
+            });
+          } else {
+            Swal.fire({
+              icon: "error",
+              title: "Error",
+              text: data.error || "Ha ocurrido un error al abrir la caja",
+              confirmButtonColor: "#10b981",
+            });
+          }
+        })
+        .fail(function (jqXHR, textStatus, errorThrown) {
+          Swal.fire({
+            icon: "error",
+            title: "Error de conexión",
+            text: "No se pudo procesar la solicitud",
+            footer: errorThrown,
+            confirmButtonColor: "#10b981",
+          });
+        });
+    });
+
+    // Formatear el monto al perder el foco
+    $("#monto_apertura_input").on("blur", function () {
+      const value = parseFloat($(this).val());
+      if (!isNaN(value)) {
+        $(this).val(value.toFixed(2));
+      }
+    });
+  });
+</script>
+{% endblock %}

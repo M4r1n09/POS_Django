@@ -1,0 +1,170 @@
+{% extends "base.html" %} {% load static %} {% block content %}
+<div class="flex justify-center items-center min-h-screen bg-gray-50 p-4">
+  <div class="bg-white rounded-lg shadow-lg overflow-hidden max-w-md w-full">
+    <!-- Encabezado con icono 
+    <div class="bg-blue-600 p-6 text-white">
+      <div class="flex items-center justify-center">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-12 w-12 mr-3"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
+          />
+        </svg>
+        <h1 class="text-2xl font-bold">Corte de Caja</h1>
+      </div>
+    </div>
+    -->
+
+    <!-- Contenido del formulario -->
+    <div class="p-6">
+      <div class="mb-6 text-center">
+        <h2 class="text-lg font-medium text-gray-700">
+          Hola {% if user.is_authenticated %} {{ user.username }} {% else %}
+          <a href="{% url 'login' %}" class="text-blue-500 hover:underline"
+            >Iniciar sesión</a
+          >
+          {% endif %}!
+        </h2>
+        <p class="text-gray-600 mt-2">
+          Ingresa el monto final para realizar el corte de caja
+        </p>
+      </div>
+
+      <form id="corteForm" class="space-y-6 text-center">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="corte" />
+
+        <div class="space-y-2">
+          <label
+            for="monto_corte_input"
+            class="block text-sm font-medium text-gray-700"
+            >Monto de Corte:</label
+          >
+          <div class="relative rounded-md shadow-sm">
+            <div
+              class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
+            >
+              <span class="text-gray-500 sm:text-sm">$</span>
+            </div>
+            <input
+              type="number"
+              id="monto_corte_input"
+              name="monto"
+              min="0"
+              step="0.01"
+              class="focus:ring-blue-500 focus:border-blue-500 block w-full pl-7 pr-12 sm:text-sm border-gray-300 rounded-md"
+              placeholder="0.00"
+              required
+            />
+          </div>
+          <p class="text-sm text-gray-500">
+            Ingresa el monto final con el que cerrarás la caja
+          </p>
+        </div>
+
+        <div class="flex justify-center">
+          <button
+            type="submit"
+            class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5 mr-2"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M5 2a2 2 0 00-2 2v14l3.5-2 3.5 2 3.5-2 3.5 2V4a2 2 0 00-2-2H5zm4.707 3.707a1 1 0 00-1.414-1.414l-3 3a1 1 0 000 1.414l3 3a1 1 0 001.414-1.414L8.414 9H10a3 3 0 013 3v1a1 1 0 102 0v-1a5 5 0 00-5-5H8.414l1.293-1.293z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            Realizar Corte
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+<script>
+  $(document).ready(function () {
+    $("#corteForm").on("submit", function (event) {
+      event.preventDefault();
+
+      const monto = $("#monto_corte_input").val();
+
+      if (!monto || monto <= 0) {
+        Swal.fire({
+          icon: "error",
+          title: "Error",
+          text: "Por favor, ingresa un monto válido mayor a cero",
+        });
+        return;
+      }
+
+      Swal.fire({
+        title: "¿Estás seguro?",
+        text: "Vas a realizar un corte de caja por $" + monto,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Sí, realizar corte",
+        cancelButtonText: "Cancelar",
+      }).then((result) => {
+        if (result.isConfirmed) {
+          $.ajax({
+            url: "{% url 'caja_corte' %}",
+            type: "POST",
+            data: {
+              csrfmiddlewaretoken: "{{ csrf_token }}",
+              action: "corte",
+              monto: monto,
+            },
+            dataType: "json",
+          })
+            .done(function (data) {
+              if (data.success) {
+                Swal.fire({
+                  icon: "success",
+                  title: "Corte Realizado",
+                  text: "Monto final: $" + data.diferencia,
+                  confirmButtonColor: "#3085d6",
+                }).then(() => {
+                  window.location.href = "/ventas/caja/apertura/";
+                });
+              } else {
+                Swal.fire({
+                  icon: "error",
+                  title: "Error",
+                  text: data.error || "Ha ocurrido un error",
+                  confirmButtonColor: "#3085d6",
+                });
+              }
+            })
+            .fail(function (jqXHR, textStatus, errorThrown) {
+              Swal.fire({
+                icon: "error",
+                title: "Error de conexión",
+                text: "No se pudo procesar la solicitud",
+                footer: errorThrown,
+                confirmButtonColor: "#3085d6",
+              });
+            });
+        }
+      });
+    });
+  });
+</script>
+{% endblock %}

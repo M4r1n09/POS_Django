@@ -7,6 +7,8 @@ from ventas.models import (
     Venta,
     ProductoVenta,
     CustomUser,
+    Caja,
+    Movimientos,
 )
 
 
@@ -105,6 +107,23 @@ class CustomUserAdmin(admin.ModelAdmin):
     list_filter = ()
 
 
+class CajaAdmin(admin.ModelAdmin):
+    list_display = ("id", "fecha_apertura", "fecha_cierre", "diferencia")
+    search_fields = ("fecha_apertura", "fecha_cierre")
+    readonly_fields = ("fecha_apertura", "fecha_cierre", "diferencia")
+    list_per_page = 50
+    ordering = ("fecha_apertura",)
+    list_filter = ()
+
+
+class MovimientosAdmin(admin.ModelAdmin):
+    list_display = ("id", "total_pago", "fecha_pago", "usuario", "caja_corte")
+    search_fields = ("usuario", "fecha_pago")
+    readonly_fields = ("usuario", "fecha_pago")
+    list_per_page = 50
+    ordering = ("fecha_pago",)
+
+
 # Registro de los modelos en el admin
 admin.site.register(ProductoPorPieza, ProductoPorPiezaAdmin)
 admin.site.register(ProductoAGranel, ProductoAGranelAdmin)
@@ -113,3 +132,5 @@ admin.site.register(Venta, VentaAdmin)
 admin.site.register(medio_pago, medio_pagoAdmin)
 admin.site.register(ProductoVenta, ProductoVentaAdmin)
 admin.site.register(CustomUser, CustomUserAdmin)
+admin.site.register(Caja, CajaAdmin)
+admin.site.register(Movimientos, MovimientosAdmin)

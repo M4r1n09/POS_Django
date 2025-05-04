@@ -294,74 +294,53 @@
           </div>
         </div>
       </div>
+
       <!-- Cuadrícula de Productos -->
       <div
         class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 quick-links"
         style="overflow: scroll; max-height: 77vh"
       >
         {% for product_bulk in productos_granel %}
-        <div class="col">
-          <div class="card h-100 product-card">
-            <div class="card-img-container">
-              <img
-                src="{% static 'index/img/categorias/' %}{{ product_bulk.categoria }}.png"
-                srcset="{% static 'index/img/categorias/' %}{{ product_bulk.categoria }}_small.png 500w, {% static 'index/img/categorias/' %}{{ product_bulk.categoria }}_medium.png 1000w, {% static 'index/img/categorias/' %}{{ product_bulk.categoria }}_large.png 1500w"
-                sizes="(max-width: 600px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                class="card-img-top p-2"
-                alt="{{ product_bulk.categoria.nombre }} - {{ product_bulk.nombre }}"
-              />
-            </div>
-            <div class="card-body text-center">
-              <h6 class="card-title text-muted">{{ product_bulk.nombre }}</h6>
-              <br /><br />
-              <p class="card-text text-muted">
-                ${{ product_bulk.precio_por_kilogramo }}
-              </p>
-
-              <p class="card-text text-muted">
-                {{ product_bulk.codigo_barras }}
-              </p>
+        <div class="col mb-3">
+          <div class="card h-100">
+            <img
+              src="{% static 'index/img/categorias/' %}{{ product_bulk.categoria }}.png"
+              class="card-img-top"
+              alt="..."
+            />
+            <div class="card-body text-dark">
+              <h5 class="card-title" style="text-align: center">
+                {{ product_bulk.nombre }}
+              </h5>
               <br />
-              <button
-                class="btn btn-primary add-to-cart"
-                data-id="{{ product_bulk.codigo_barras }}"
-                data-nombre="{{ product_bulk.nombre }}"
-                data-precio-por-kilogramo="{{ product_bulk.precio_por_kilogramo|floatformat:2 }}"
+              <p class="card-text">
+                ${{ product_bulk.precio_por_kilogramo }} Kilo
+              </p>
+            </div>
+            <div class="card-footer">
+              <small class="text-body-secondary text-dark"
+                >{{product_bulk.codigo_barras}}</small
               >
-                Agregar al carrito
-              </button>
             </div>
           </div>
         </div>
         {% endfor %} {% for product_unit in productos_pieza %}
-        <div class="col">
-          <div class="card h-100 product-card">
-            <div class="card-img-container">
-              <img
-                src="{% static 'index/img/categorias/' %}{{ product_unit.categoria }}.png"
-                srcset="{% static 'index/img/categorias/' %}{{ product_unit.categoria }}_small.png 500w, {% static 'index/img/categorias/' %}{{ product_unit.categoria }}_medium.png 1000w, {% static 'index/img/categorias/' %}{{ product_unit.categoria }}_large.png 1500w"
-                sizes="(max-width: 600px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                class="card-img-top p-2"
-                alt="{{ product_unit.categoria.nombre }} - {{ product_unit.nombre }}"
-              />
-            </div>
-            <div class="card-body text-center">
-              <h6 class="card-title text-muted">{{ product_unit.nombre }}</h6>
-              <br /><br />
-              <p class="card-text text-muted">${{ product_unit.precio }}</p>
-
-              <p class="card-text text-muted">
-                {{ product_unit.codigo_barras }}
-              </p>
+        <div class="col mb-3">
+          <div class="card h-100">
+            <img
+              src="{% static 'index/img/categorias/' %}{{ product_unit.categoria }}.png"
+              class="card-img-top"
+              alt="..."
+            />
+            <div class="card-body text-dark">
+              <h5 class="card-title">{{ product_unit.nombre }}</h5>
               <br />
-              <button
-                class="btn btn-primary add-to-cart"
-                data-id="{{ product_unit.codigo_barras }}"
-                data-nombre="{{ product_unit.nombre }}"
-                data-precio-por-kilogramo="{{ product_unit.precio|floatformat:2 }}"
+              <p class="card-text">${{ product_unit.precio }} Pieza</p>
+            </div>
+            <div class="card-footer">
+              <small class="text-body-secondary text-dark"
+                >{{ product_unit.codigo_barras }}</small
               >
-                Agregar al carrito
-              </button>
             </div>
           </div>
         </div>
@@ -536,10 +515,11 @@
     precioPorKilogramo
   ) {
     // Convertir gramos a kilogramos
-    const kilogramos = parseFloat(gramos) / 1000;
+    const kilogramos_1 = parseFloat(gramos) / 1000;
     const existingProduct = cart.find(
       (item) => item.id === productId && item.codigo === productCode
     );
+    let kilogramos = Math.floor(kilogramos_1 * 100) / 100;
 
     if (existingProduct) {
       // Si el producto ya existe, actualizar la cantidad
@@ -663,7 +643,6 @@
           const isNumber = !isNaN(searchTerm);
           if (isNumber) {
             // Realizar la búsqueda del producto por código de barras
-            alert("entro al if");
             fetch(
               "{% url 'SearchProductoCodigoBarras' 0 %}".replace(
                 "0",
@@ -679,7 +658,6 @@
             )
               .then((response) => response.json())
               .then((data) => {
-                console.log(data);
                 if (data.encontrado) {
                   // Si el producto es encontrado, agregarlo al carrito
                   if (data.producto.tipo === "pieza") {
@@ -713,13 +691,11 @@
                           });
                           return;
                         }
-
                         let gramos, precio;
-
                         if (gramosInput) {
                           if (
                             parseFloat(data.producto.stock) <
-                            parseFloat(gramosInput)
+                            parseFloat(gramosInput) / 1000
                           ) {
                             Swal.fire({
                               icon: "error",
@@ -732,7 +708,7 @@
                             gramos = parseFloat(gramosInput);
                             precio =
                               (gramos / 1000) *
-                              data.producto.precio_por_kilogramo; // Convertir gramos a kilogramos
+                              data.producto.precio_por_kilogramo;
                             Swal.fire({
                               icon: "info",
                               title: "Cálculo",
@@ -746,11 +722,25 @@
                             (precio /
                               parseFloat(data.producto.precio_por_kilogramo)) *
                             1000; // Convertir precio a gramos
-                          Swal.fire({
-                            icon: "info",
-                            title: "Cálculo",
-                            text: `Debes despachar: ${gramos.toFixed(2)} g`,
-                          });
+                          if (
+                            parseFloat(data.producto.stock) <
+                            parseFloat(
+                              precio / data.producto.precio_por_kilogramo
+                            )
+                          ) {
+                            Swal.fire({
+                              icon: "error",
+                              title: "",
+                              text: `No hay suficiente stock para ${data.producto.nombre}.`,
+                            });
+                            return;
+                          } else {
+                            Swal.fire({
+                              icon: "info",
+                              title: "Cálculo",
+                              text: `Debes despachar: ${gramos.toFixed(2)} g`,
+                            });
+                          }
                         } else {
                           Swal.fire({
                             icon: "error",
@@ -761,6 +751,19 @@
                         }
 
                         // Agregar al carrito
+                        console.log("id: ", data.producto.id);
+                        console.log(
+                          "codigo de barras: ",
+                          data.producto.codigo_barras
+                        );
+                        console.log("Nombre: ", data.producto.nombre);
+                        console.log("precio: ", precio);
+                        console.log("gramos: ", gramos);
+                        console.log("stock: ", data.producto.stock);
+                        console.log(
+                          "Precio kilo: ",
+                          data.producto.precio_por_kilogramo
+                        );
                         addToCartBulk(
                           data.producto.id,
                           data.producto.codigo_barras,
@@ -837,10 +840,10 @@
                         }
 
                         let gramos, precio;
-
+                        console.log(gramos);
                         if (gramosInput) {
                           if (
-                            parseFloat(data.producto.stock) <
+                            parseFloat(data.producto.stock) >
                             parseFloat(gramosInput)
                           ) {
                             Swal.fire({

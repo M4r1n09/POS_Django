@@ -10,6 +10,8 @@ from .models import (
     CustomUser,
     Categoria,
     Subcategoria,
+    Caja,
+    Movimientos,
 )
 from django.db.models import Prefetch
 from .forms import (
@@ -38,7 +40,8 @@ from ventas.utils import (
 from datetime import datetime
 from itertools import chain
 from django.utils import timezone
-from .decorators import user_is_not_employee
+from .decorators import user_is_not_employee, login_required
+import pytz
 
 
 ################################# Funciones para VENTAS ####################################
@@ -67,7 +70,8 @@ def open_cash_register(request):
 @user_is_not_employee
 def ventas_view(request):
     # Obtener la fecha y hora actual
-    ahora = timezone.now()
+    zona_horaria_mexico = pytz.timezone("America/Mexico_City")
+    ahora = datetime.now(zona_horaria_mexico)
     # Filtrar las ventas del día
     ventas_dia = Venta.objects.filter(fecha_pedido__date=ahora.date()).order_by(
         "-fecha_pedido"
@@ -94,15 +98,9 @@ def ventas_view(request):
 @user_is_not_employee
 def DetallesVenta(request, numero_orden):
     # Busca la venta usando el número de orden
-    print(request, numero_orden)
     venta = get_object_or_404(Venta, id=numero_orden)
-    print(f"venta: {venta}")
     # Obtén los productos asociados a esta venta
     productos_venta = ProductoVenta.objects.filter(venta=venta)
-    # productos_venta = get_object_or_404(
-    #     ProductoVenta, venta=venta
-    # )  # ProductoVenta.objects.filter(venta=venta)
-    print(f"productos venta: {productos_venta}")
     return render(
         request,
         "ventas/detalles_venta.html",
@@ -134,7 +132,7 @@ class NuevaVentaView(ListView):
                 data["verts"] = json.loads(data["verts"])
 
             if data.get("action") == "save":
-                response_data = self.handle_sale(data)
+                response_data = self.handle_sale(data, request.user)
         except ValueError as e:
             response_data["error"] = str(e)
         except Exception as e:
@@ -145,7 +143,7 @@ class NuevaVentaView(ListView):
         """Extrae y convierte los datos del POST a un diccionario."""
         return {key: value[0] for key, value in query_dict.lists()}
 
-    def handle_sale(self, data):
+    def handle_sale(self, data, usuario):
         """Maneja la lógica de la venta."""
 
         def safe_decimal(value):
@@ -185,12 +183,6 @@ class NuevaVentaView(ListView):
                 producto_filtrado = get_object_or_404(ProductoAGranel, pk=product_id)
             else:
                 continue  # Si el tipo no es reconocido, continuar con el siguiente producto
-
-            # Verificar el stock
-            print(f"producto_filtrado: {producto_filtrado}")
-            print(float(producto_filtrado.stock))
-            print(float(cantidad))
-            print(float(producto_filtrado.stock) < float(cantidad))
             if float(producto_filtrado.stock) < float(cantidad):
                 return {
                     "error": f"No hay suficiente stock de {producto_filtrado.nombre} para la venta."
@@ -209,11 +201,21 @@ class NuevaVentaView(ListView):
             tipo_pago=medio_pago_instance,
             subtotal=venta_total,
         )
-        self.process_products(datos.get("products", []), venta_instance)
-        return {
-            "success": "Venta guardada exitosamente.",
-            "cambio": round(cambio, 2),
-        }
+        proceso = self.process_products(datos.get("products", []), venta_instance)
+        if proceso:
+            try:
+                Movimientos.objects.create(
+                    total_pago=pago_total,
+                    total_efectivo=total_efectivo,
+                    cambio=cambio,
+                    usuario=usuario,
+                )
+                return {
+                    "success": "Venta guardada exitosamente.",
+                    "cambio": round(cambio, 2),
+                }
+            except BaseException as ex:
+                return {"error": f"{ex}"}
 
     def verificar_stock(self, productos):
 
@@ -223,17 +225,12 @@ class NuevaVentaView(ListView):
         """Procesa los productos de la venta."""
         for producto_data in products_data:
             product_id = producto_data["id"]
-            print(f"product_id: {product_id}")
-            print(f"tipo de producto: {producto_data['tipo']}")
             if producto_data["tipo"] == "Pieza":
                 producto_actual = get_object_or_404(ProductoPorPieza, pk=product_id)
-                cantidad = Decimal(
-                    producto_data["cantidad"]
-                )  # Usar Decimal para mayor precisión
+                cantidad = Decimal(producto_data["cantidad"])
                 if producto_actual.stock >= cantidad:
                     producto_actual.stock -= cantidad
                     producto_actual.save()
-
                     # Crear una instancia de ProductoVenta
                     ProductoVenta.objects.create(
                         venta=venta_instance,
@@ -244,14 +241,11 @@ class NuevaVentaView(ListView):
                         producto=producto_actual,
                         cantidad=cantidad,
                     )
+                    return True
 
             elif producto_data["tipo"] == "Granel":
                 producto_actual = get_object_or_404(ProductoAGranel, pk=product_id)
-                print(producto_actual)
-                cantidad = Decimal(
-                    producto_data["cantidad"]
-                )  # Usar Decimal para mayor precisión
-                print(f"Cantidad: {cantidad}")
+                cantidad = Decimal(producto_data["cantidad"])
                 if producto_actual.stock >= cantidad:
                     producto_actual.stock -= cantidad
                     producto_actual.save()
@@ -264,7 +258,7 @@ class NuevaVentaView(ListView):
                         producto=producto_actual,
                         cantidad=cantidad,
                     )
-                print(f"Stock: {producto_actual.stock}")
+                    return True
 
     def get_context_data(self, **kwargs):
         """Agrega contexto adicional para la plantilla."""
@@ -378,7 +372,6 @@ def AgregarProductoPiezaView(request):
 def SearchProductoCodigoBarras(request, codigo_barras):
     """Busca un producto por su código de barras."""
     response = {"encontrado": False}
-    print("codigo de barras")
     if request.method == "GET":
         # Buscar en productos_pieza
         try:
@@ -417,7 +410,6 @@ def SearchProductoCodigoBarras(request, codigo_barras):
 def SearchProductoNombre(request, nombre_producto):
     """Busca un producto por su nombre."""
     response = {"encontrado": False}
-    print(f"Tipo: {type(nombre_producto)}\nNombre: {nombre_producto}")
 
     if request.method == "GET":
         # Buscar en productos_granel
@@ -578,10 +570,7 @@ def user_login(request):
     if request.method == "POST":
         username = request.POST["username"]
         password = request.POST["password"]
-        print(username)
-        print(password)
         user = authenticate(request, username=username, password=password)
-        print(user)
         if user is not None:
             login(request, user)
             return redirect("dashboard")  # Redirige a la página de inicio
@@ -625,7 +614,7 @@ def dashboard(request):
         if request.user.role not in ["Administrador", "Manager"] and not (
             request.user.is_staff or request.user.is_superuser
         ):
-            return redirect("NuevaVenta")
+            return redirect("caja_apertura")
 
         ################## Sección para resumen de ventas ##################
         titulos = []
@@ -672,11 +661,7 @@ def empleados(request):
 
         if request.method == "POST":
             form = UserRegisterForm(request.POST)
-            print(
-                "Formulario válido:", form.is_valid()
-            )  # Imprime si el formulario es válido
             if form.is_valid():
-                print("Formulario:", form)  # Imprime el formulario si es válido
                 user = form.save()
                 user.role = form.cleaned_data.get("role")  # Asigna el rol
                 user.save()  # Guarda el usuario con el rol
@@ -721,3 +706,120 @@ def proveedores(request):
     if request.user.is_authenticated:
         return render(request, "dashboard/proveedores.html")
     return redirect("login")
+
+
+################################# seccion para Acciones de empleados #################################
+
+
+@login_required
+def apertura_caja(request):
+    if request.method == "POST":
+        accion = request.POST.get("action")
+        if accion == "aperturar":
+            today = timezone.now().date()
+            # Filtrar por fecha de apertura del día actual, por usuario y sin fecha de corte
+            caja = Caja.objects.filter(
+                fecha_apertura__date=today,
+                usuario=request.user,
+                fecha_cierre=None,
+            )
+            if caja.exists():
+                # Si existe una caja abierta, no se puede abrir otra
+                messages.error(request, "Ya hay una caja abierta para hoy.")
+                return JsonResponse(
+                    {
+                        "error": "Ya hay una caja abierta | realiza un corte para aperturar otra caja nueva."
+                    }
+                )
+
+            monto = request.POST.get("monto")
+            if not monto:
+                messages.error(request, "El monto no puede estar vacío.")
+                return JsonResponse(
+                    {"error": "El monto no puede estar vacio | Ingresa un valor."}
+                )
+
+            try:
+                monto_decimal = Decimal(monto)
+            except (InvalidOperation, ValueError):
+                messages.error(request, "El monto debe ser un número decimal válido.")
+                return JsonResponse(
+                    {"error": "El monto debe ser un número decimal válido."}
+                )
+
+            # Aquí puedes descomentar y usar el método update_or_create si es necesario
+            Caja.objects.create(
+                usuario=request.user, monto_apertura=monto_decimal, fecha_apertura=today
+            )
+            # messages.success(request, "Caja abierta con éxito.")
+            return JsonResponse({"success": "Caja abierta con éxito.", "monto": monto})
+
+        else:
+            return JsonResponse({"error": "Debes seleccionar una opcion correcta."})
+
+    return render(request, "caja/apertura_caja.html")
+
+
+@login_required
+def corte_caja(request):
+    if request.method == "POST":
+        accion = request.POST.get("action")
+        if accion == "corte":
+            # Lógica para realizar corte de caja
+            zona_horaria_mexico = pytz.timezone("America/Mexico_City")
+            today = datetime.now(zona_horaria_mexico).date()
+            efectivo_inicial = 0
+            caja = Caja.objects.filter(
+                fecha_apertura__date=today,
+                usuario=request.user,
+                fecha_cierre=None,
+            ).first()
+            if caja:
+                efectivo_inicial = caja.monto_apertura
+                # Filtrar movimientos
+                total_movimientos = Movimientos.objects.filter(
+                    fecha_pago__date=today, usuario=request.user, caja_corte=False
+                )
+                if total_movimientos:
+                    entradas_totales = Decimal("0.00")
+                    efectivo_total = Decimal("0.00")
+                    cambio_total = Decimal("0.00")
+
+                    for movimiento in total_movimientos:
+                        entradas_totales += movimiento.total_pago
+                        efectivo_total += movimiento.total_efectivo
+                        cambio_total += movimiento.cambio
+                        movimiento.caja_corte = True
+                        movimiento.save()
+
+                    # Calcular efectivo final
+                    efectivo_final = efectivo_inicial + efectivo_total - cambio_total
+
+                    # # Imprimir resultados
+                    # print(f"Efectivo Inicial: {efectivo_inicial}")
+                    # print(f"Entradas Totales: {entradas_totales}")
+                    # print(f"Efectivo Total: {efectivo_total}")
+                    # print(f"Cambio Total: {cambio_total}")
+                    # print(f"Efectivo Final: {efectivo_final}")
+
+                    # Verificar discrepancias
+                    efectivo_final_caja = Decimal(request.POST.get("monto"))
+                    caja.monto_cierre = efectivo_final_caja
+                    caja.fecha_cierre = timezone.now()
+                    diferencia = efectivo_final_caja - efectivo_final
+                    caja.diferencia = diferencia
+                    caja.save()
+                    return JsonResponse(
+                        {
+                            "success": "Corte satisfactorio",
+                            "diferencia": f"{diferencia}",
+                        }
+                    )
+                else:
+                    print("No hay movimientos para el dia")
+            else:
+                print("No hay caja para el día.")
+        else:
+            return JsonResponse({"error": "Debes seleccionar una opcion correcta."})
+
+    return render(request, "caja/corte_caja.html")
