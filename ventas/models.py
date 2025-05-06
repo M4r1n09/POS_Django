@@ -214,6 +214,7 @@ class Caja(models.Model):
     usuario = models.ForeignKey(
         CustomUser, on_delete=models.CASCADE, blank=True, null=True
     )
+    activa = models.BooleanField(blank=True, null=True, default=True)
 
 
 class Movimientos(models.Model):

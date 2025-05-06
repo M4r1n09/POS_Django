@@ -145,12 +145,25 @@
                   window.location.href = "/ventas/caja/apertura/";
                 });
               } else {
-                Swal.fire({
-                  icon: "error",
-                  title: "Error",
-                  text: data.error || "Ha ocurrido un error",
-                  confirmButtonColor: "#3085d6",
-                });
+                if (data.error == "No hay caja para el día.") {
+                  Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    text: data.error || "Ha ocurrido un error",
+                    confirmButtonColor: "#3085d6",
+                    confirmButtonText: "Aperturar caja >",
+                  }).then(() => {
+                    Swal.fire({
+                      title: "Procesando...",
+                      text: "Redirigiendo a apertura de caja",
+                      allowOutsideClick: false,
+                      didOpen: () => {
+                        Swal.showLoading();
+                      },
+                    });
+                    window.location.href = "/ventas/caja/apertura/";
+                  });
+                }
               }
             })
             .fail(function (jqXHR, textStatus, errorThrown) {

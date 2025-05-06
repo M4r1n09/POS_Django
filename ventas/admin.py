@@ -108,11 +108,11 @@ class CustomUserAdmin(admin.ModelAdmin):
 
 
 class CajaAdmin(admin.ModelAdmin):
-    list_display = ("id", "fecha_apertura", "fecha_cierre", "diferencia")
+    list_display = ("id", "fecha_apertura", "fecha_cierre", "diferencia", "activa")
     search_fields = ("fecha_apertura", "fecha_cierre")
     readonly_fields = ("fecha_apertura", "fecha_cierre", "diferencia")
     list_per_page = 50
-    ordering = ("fecha_apertura",)
+    ordering = ("-fecha_apertura",)
     list_filter = ()
 
 
@@ -121,7 +121,7 @@ class MovimientosAdmin(admin.ModelAdmin):
     search_fields = ("usuario", "fecha_pago")
     readonly_fields = ("usuario", "fecha_pago")
     list_per_page = 50
-    ordering = ("fecha_pago",)
+    ordering = ("-fecha_pago",)
 
 
 # Registro de los modelos en el admin

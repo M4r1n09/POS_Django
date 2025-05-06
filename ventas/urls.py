@@ -49,7 +49,8 @@ urlpatterns = [
     ),
     path("dashboard/", views.dashboard, name="dashboard"),
     path("dashboard/ventas/", views.ventas_view, name="ventas"),
-    path("dashboard/empleados", views.empleados, name="Empleados"),
-    path("dashboard/informes", views.informes, name="Informes"),
-    path("dashboard/proveedores", views.proveedores, name="Proveedores"),
+    path("dashboard/empleados/", views.empleados, name="Empleados"),
+    path("dashboard/informes/", views.informes, name="Informes"),
+    path("dashboard/proveedores/", views.proveedores, name="Proveedores"),
+    path("dashboard/funciones/", views.funciones, name="funciones_proveedores"),
 ]
