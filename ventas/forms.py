@@ -88,3 +88,21 @@ class ProductoAGranelForm(forms.ModelForm):
         self.fields["categoria"].queryset = Categoria.objects.all()
         self.fields["subcategoria"].queryset = Subcategoria.objects.all()
         self.fields["marca"].queryset = Marca.objects.all()
+
+
+class MarcaForm(forms.ModelForm):
+    class Meta:
+        model = Marca
+        fields = ["nombre"]
+
+
+class CategoriaForm(forms.ModelForm):
+    class Meta:
+        model = Categoria
+        fields = ["nombre"]
+
+
+class SubcategoriaForm(forms.ModelForm):
+    class Meta:
+        model = Subcategoria
+        fields = ["nombre"]

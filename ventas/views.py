@@ -12,12 +12,16 @@ from .models import (
     Subcategoria,
     Caja,
     Movimientos,
+    Marca,
 )
 from django.db.models import Prefetch
 from .forms import (
     ProductoPorPiezaForm,
     ProductoAGranelForm,
     UserRegisterForm,
+    MarcaForm,
+    CategoriaForm,
+    SubcategoriaForm,
 )
 from django.contrib import messages
 from django.views.generic import ListView
@@ -703,9 +707,55 @@ def informes(request):
 
 @user_is_not_employee
 def proveedores(request):
-    if request.user.is_authenticated:
-        return render(request, "dashboard/proveedores.html")
-    return redirect("login")
+    context = {}
+    context["formulario_marca"] = MarcaForm()
+    context["formulario_categoria"] = CategoriaForm()
+    context["formulario_subcategoria"] = SubcategoriaForm()
+    return render(request, "dashboard/proveedores.html", context=context)
+
+
+@user_is_not_employee
+def funciones(request):
+    if request.method == "POST":
+        tipo_solicitud = request.POST.get("tipo_solicitud")
+        nombre = request.POST.get("nombre")
+
+        # Mapeo de tipos de solicitud a sus respectivos modelos y nombres en español
+        modelos = {
+            "Marca": {"modelo": Marca, "nombre_esp": "marca"},
+            "Categoria": {"modelo": Categoria, "nombre_esp": "categoria"},
+            "Subcategoria": {"modelo": Subcategoria, "nombre_esp": "subcategoria"},
+        }
+
+        # Verificar si el tipo de solicitud es válido
+        if tipo_solicitud not in modelos:
+            return JsonResponse(
+                {"error": f"Tipo de solicitud '{tipo_solicitud}' no válido"}
+            )
+
+        # Obtener el modelo y nombre en español correspondientes
+        modelo_info = modelos[tipo_solicitud]
+        modelo = modelo_info["modelo"]
+        nombre_esp = modelo_info["nombre_esp"]
+
+        # Verificar si ya existe un objeto con ese nombre
+        if modelo.objects.filter(nombre=nombre).exists():
+            return JsonResponse(
+                {"error": f"Ya existe una {nombre_esp} con nombre {nombre}"}
+            )
+
+        # Crear el nuevo objeto
+        try:
+            nuevo_objeto = modelo.objects.create(nombre=nombre)
+            return JsonResponse(
+                {"success": f"Se creó la {nombre_esp} con nombre {nombre}"}
+            )
+        except Exception as e:
+            # Manejar cualquier error durante la creación
+            return JsonResponse({"error": f"Error al crear {nombre_esp}: {str(e)}"})
+
+    # Si no es una solicitud POST
+    return JsonResponse({"error": "Método no permitido"}, status=405)
 
 
 ################################# seccion para Acciones de empleados #################################
@@ -726,6 +776,7 @@ def apertura_caja(request):
             if caja.exists():
                 # Si existe una caja abierta, no se puede abrir otra
                 messages.error(request, "Ya hay una caja abierta para hoy.")
+                redirect("NuevaVenta")
                 return JsonResponse(
                     {
                         "error": "Ya hay una caja abierta | realiza un corte para aperturar otra caja nueva."
@@ -780,11 +831,10 @@ def corte_caja(request):
                 total_movimientos = Movimientos.objects.filter(
                     fecha_pago__date=today, usuario=request.user, caja_corte=False
                 )
+                entradas_totales = Decimal("0.00")
+                efectivo_total = Decimal("0.00")
+                cambio_total = Decimal("0.00")
                 if total_movimientos:
-                    entradas_totales = Decimal("0.00")
-                    efectivo_total = Decimal("0.00")
-                    cambio_total = Decimal("0.00")
-
                     for movimiento in total_movimientos:
                         entradas_totales += movimiento.total_pago
                         efectivo_total += movimiento.total_efectivo
@@ -795,19 +845,13 @@ def corte_caja(request):
                     # Calcular efectivo final
                     efectivo_final = efectivo_inicial + efectivo_total - cambio_total
 
-                    # # Imprimir resultados
-                    # print(f"Efectivo Inicial: {efectivo_inicial}")
-                    # print(f"Entradas Totales: {entradas_totales}")
-                    # print(f"Efectivo Total: {efectivo_total}")
-                    # print(f"Cambio Total: {cambio_total}")
-                    # print(f"Efectivo Final: {efectivo_final}")
-
                     # Verificar discrepancias
                     efectivo_final_caja = Decimal(request.POST.get("monto"))
                     caja.monto_cierre = efectivo_final_caja
                     caja.fecha_cierre = timezone.now()
                     diferencia = efectivo_final_caja - efectivo_final
                     caja.diferencia = diferencia
+                    caja.activa = False
                     caja.save()
                     return JsonResponse(
                         {
@@ -816,9 +860,30 @@ def corte_caja(request):
                         }
                     )
                 else:
-                    print("No hay movimientos para el dia")
+                    # Calcular efectivo final
+                    efectivo_final = efectivo_inicial + efectivo_total - cambio_total
+
+                    # Verificar discrepancias
+                    efectivo_final_caja = Decimal(request.POST.get("monto"))
+                    caja.monto_cierre = efectivo_final_caja
+                    caja.fecha_cierre = timezone.now()
+                    diferencia = efectivo_final_caja - efectivo_final
+                    caja.diferencia = diferencia
+                    caja.activa = False
+                    caja.save()
+                    return JsonResponse(
+                        {
+                            "success": "Corte satisfactorio | Sin Movimientos",
+                            "diferencia": f"{diferencia}",
+                        }
+                    )
             else:
-                print("No hay caja para el día.")
+                return JsonResponse(
+                    {
+                        "error": "No hay caja para el día.",
+                        "redireccion": "ventas/caja/apertura/",
+                    }
+                )
         else:
             return JsonResponse({"error": "Debes seleccionar una opcion correcta."})
 
