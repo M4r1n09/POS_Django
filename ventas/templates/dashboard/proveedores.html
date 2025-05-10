@@ -1,199 +1,218 @@
 {% extends 'base.html' %} {% load static %} {% block content %}
-<section class="quick-links text-center" style="alige:center; overflow-y:auto; max-height:80vh;">
+
+<section
+  class="quick-links text-center"
+  style="overflow-y: auto; max-height: 80vh"
+>
   <h2>PROVEEDORES <i class="fas fa-parachute-box"></i></h2>
 </section>
-<a class="btn btn-outline-dark" href="{% url "dashboard" %}" role="button"><i class="fas fa-chevron-left"></i>
-  Volver</a>
-<br>
-<br>
-<!-- Modal Marca -->
-<div
-  class="modal fade"
-  id="Marca"
-  data-bs-backdrop="static"
-  data-bs-keyboard="false"
-  tabindex="-1"
-  aria-labelledby="MarcaLabel"
-  aria-hidden="true"
->
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5" id="MarcaLabel">Crear Marca</h1>
-        <button
-          type="button"
-          class="btn-close"
-          data-bs-dismiss="modal"
-          aria-label="Close"
-        ></button>
-      </div>
-      <div class="modal-body">
-        <form
-          method="POST"
-          action="{% url 'funciones_proveedores' %}"
-          id="marcaForm"
-          class="entity-form"
-          data-entity-type="Marca"
-        >
-          {% csrf_token %}
-          <!-- Campo oculto para identificar el tipo de solicitud -->
-          <input type="hidden" name="tipo_solicitud" value="Marca" />
 
-          <div class="mb-3">
-            <label for="id_nombre" class="form-label">Nombre de la Marca</label>
-            {{ formulario_marca.nombre }}
-            <div class="form-text">Ingrese el nombre de la nueva marca.</div>
-          </div>
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-          Cancelar
-        </button>
-        <button
-          type="button"
-          class="btn btn-primary btn-guardar"
-          data-form-id="marcaForm"
-        >
-          Guardar Marca
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
+<a class="btn btn-outline-dark" href="{% url 'dashboard' %}" role="button">
+  <i class="fas fa-chevron-left"></i> Volver
+</a>
+<br /><br />
 
-<!-- Modal Categoria -->
-<div
-  class="modal fade"
-  id="Categoria"
-  data-bs-backdrop="static"
-  data-bs-keyboard="false"
-  tabindex="-1"
-  aria-labelledby="CategoriaLabel"
-  aria-hidden="true"
->
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5" id="CategoriaLabel">Crear Categoria</h1>
-        <button
-          type="button"
-          class="btn-close"
-          data-bs-dismiss="modal"
-          aria-label="Close"
-        ></button>
-      </div>
-      <div class="modal-body">
-        <form
-          method="POST"
-          action="{% url 'funciones_proveedores' %}"
-          id="categoriaForm"
-          class="entity-form"
-          data-entity-type="Categoria"
-        >
-          {% csrf_token %}
-          <!-- Campo oculto para identificar el tipo de solicitud -->
-          <input type="hidden" name="tipo_solicitud" value="Categoria" />
-
-          <div class="mb-3">
-            <label for="id_nombre" class="form-label"
-              >Nombre de la Categoria</label
-            >
-            {{ formulario_categoria.nombre }}
-            <div class="form-text">
-              Ingrese el nombre de la nueva Categoria.
+<!-- Modales para crear Marca, Categoria y Subcategoria -->
+<div class="modal-container">
+  <!-- Modal Marca -->
+  <div
+    class="modal fade"
+    id="Marca"
+    data-bs-backdrop="static"
+    data-bs-keyboard="false"
+    tabindex="-1"
+    aria-labelledby="MarcaLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="MarcaLabel">Crear Marca</h1>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div class="modal-body">
+          <form
+            method="POST"
+            action="{% url 'funciones_proveedores' %}"
+            id="marcaForm"
+            class="entity-form"
+            data-entity-type="Marca"
+          >
+            {% csrf_token %}
+            <input type="hidden" name="tipo_solicitud" value="Marca" />
+            <div class="mb-3">
+              <label for="id_nombre" class="form-label"
+                >Nombre de la Marca</label
+              >
+              {{ formulario_marca.nombre }}
+              <div class="form-text">Ingrese el nombre de la nueva marca.</div>
             </div>
-          </div>
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-          Cancelar
-        </button>
-        <button
-          type="button"
-          class="btn btn-primary btn-guardar"
-          data-form-id="categoriaForm"
-        >
-          Guardar Categoria
-        </button>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary btn-guardar"
+            data-form-id="marcaForm"
+          >
+            Guardar Marca
+          </button>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<!-- Modal Subcategoria -->
-<div
-  class="modal fade"
-  id="Subcategoria"
-  data-bs-backdrop="static"
-  data-bs-keyboard="false"
-  tabindex="-1"
-  aria-labelledby="SubcategoriaLabel"
-  aria-hidden="true"
->
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5" id="SubcategoriaLabel">
-          Crear Subcategoria
-        </h1>
-        <button
-          type="button"
-          class="btn-close"
-          data-bs-dismiss="modal"
-          aria-label="Close"
-        ></button>
-      </div>
-      <div class="modal-body">
-        <form
-          method="POST"
-          action="{% url 'funciones_proveedores' %}"
-          id="subcategoriaForm"
-          class="entity-form"
-          data-entity-type="Subcategoria"
-        >
-          {% csrf_token %}
-          <!-- Campo oculto para identificar el tipo de solicitud -->
-          <input type="hidden" name="tipo_solicitud" value="Subcategoria" />
-
-          <div class="mb-3">
-            <label for="id_nombre" class="form-label"
-              >Nombre de la Subcategoria</label
-            >
-            {{ formulario_subcategoria.nombre }}
-            <div class="form-text">
-              Ingrese el nombre de la nueva Subcategoria.
+  <!-- Modal Categoria -->
+  <div
+    class="modal fade"
+    id="Categoria"
+    data-bs-backdrop="static"
+    data-bs-keyboard="false"
+    tabindex="-1"
+    aria-labelledby="CategoriaLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="CategoriaLabel">Crear Categoria</h1>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div class="modal-body">
+          <form
+            method="POST"
+            action="{% url 'funciones_proveedores' %}"
+            id="categoriaForm"
+            class="entity-form"
+            data-entity-type="Categoria"
+          >
+            {% csrf_token %}
+            <input type="hidden" name="tipo_solicitud" value="Categoria" />
+            <div class="mb-3">
+              <label for="id_nombre" class="form-label"
+                >Nombre de la Categoria</label
+              >
+              {{ formulario_categoria.nombre }}
+              <div class="form-text">
+                Ingrese el nombre de la nueva Categoria.
+              </div>
             </div>
-          </div>
-        </form>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary btn-guardar"
+            data-form-id="categoriaForm"
+          >
+            Guardar Categoria
+          </button>
+        </div>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-          Cancelar
-        </button>
-        <button
-          type="button"
-          class="btn btn-primary btn-guardar"
-          data-form-id="subcategoriaForm"
-        >
-          Guardar Subcategoria
-        </button>
+    </div>
+  </div>
+
+  <!-- Modal Subcategoria -->
+  <div
+    class="modal fade"
+    id="Subcategoria"
+    data-bs-backdrop="static"
+    data-bs-keyboard="false"
+    tabindex="-1"
+    aria-labelledby="SubcategoriaLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="SubcategoriaLabel">
+            Crear Subcategoria
+          </h1>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div class="modal-body">
+          <form
+            method="POST"
+            action="{% url 'funciones_proveedores' %}"
+            id="subcategoriaForm"
+            class="entity-form"
+            data-entity-type="Subcategoria"
+          >
+            {% csrf_token %}
+            <input type="hidden" name="tipo_solicitud" value="Subcategoria" />
+            <div class="mb-3">
+              <label for="id_nombre" class="form-label"
+                >Nombre de la Subcategoria</label
+              >
+              {{ formulario_subcategoria.nombre }}
+              <div class="form-text">
+                Ingrese el nombre de la nueva Subcategoria.
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary btn-guardar"
+            data-form-id="subcategoriaForm"
+          >
+            Guardar Subcategoria
+          </button>
+        </div>
       </div>
     </div>
   </div>
 </div>
 
+<!-- Tarjetas para abrir modales -->
 <div class="row">
-  <div class="col-sm-4 mb-3 mb-sm-0">
-    <div class="card text-dark">
-      <div class="card-body">
-        <h5 class="card-title">Espacio para crear una marca.</h5>
-        <p class="card-text">Ingresa la Marca para tus productos.</p>
-        <!-- Button trigger modal Marca-->
+  <div class="col-md-4 mb-3">
+    <div class="card text-dark h-100">
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title">Crear Marca</h5>
+        <p class="card-text flex-grow-1">
+          Ingresa la Marca para tus productos.
+        </p>
         <button
           type="button"
-          class="btn btn-primary"
+          class="btn btn-primary mt-auto"
           data-bs-toggle="modal"
           data-bs-target="#Marca"
         >
@@ -202,15 +221,16 @@
       </div>
     </div>
   </div>
-  <div class="col-sm-4">
-    <div class="card text-dark">
-      <div class="card-body">
-        <h5 class="card-title">Espacio para crear una categoria.</h5>
-        <p class="card-text">Ingresa la Categoria para tus productos.</p>
-        <!-- Button trigger modal Categoria-->
+  <div class="col-md-4 mb-3">
+    <div class="card text-dark h-100">
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title">Crear Categoria</h5>
+        <p class="card-text flex-grow-1">
+          Ingresa la Categoria para tus productos.
+        </p>
         <button
           type="button"
-          class="btn btn-primary"
+          class="btn btn-primary mt-auto"
           data-bs-toggle="modal"
           data-bs-target="#Categoria"
         >
@@ -219,15 +239,16 @@
       </div>
     </div>
   </div>
-  <div class="col-sm-4 text-dark">
-    <div class="card text-dark">
-      <div class="card-body">
-        <h5 class="card-title">Espacio para crear una subcategoria</h5>
-        <p class="card-text">Ingresa la Subcategoria para tus productos.</p>
-        <!-- Button trigger modal Subcategoria-->
+  <div class="col-md-4 mb-3">
+    <div class="card text-dark h-100">
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title">Crear Subcategoria</h5>
+        <p class="card-text flex-grow-1">
+          Ingresa la Subcategoria para tus productos.
+        </p>
         <button
           type="button"
-          class="btn btn-primary"
+          class="btn btn-primary mt-auto"
           data-bs-toggle="modal"
           data-bs-target="#Subcategoria"
         >
@@ -253,10 +274,8 @@
         const formulario = document.getElementById(formId);
         const entityType = formulario.getAttribute("data-entity-type");
 
-        // Crear un objeto FormData con los datos del formulario
         const formData = new FormData(formulario);
 
-        // Mostrar indicador de carga
         Swal.fire({
           title: "Procesando...",
           text: `Guardando ${entityType.toLowerCase()}`,
@@ -267,7 +286,6 @@
           },
         });
 
-        // Enviar la solicitud mediante fetch
         fetch(formulario.action, {
           method: "POST",
           body: formData,
@@ -278,23 +296,17 @@
           .then((response) => response.json())
           .then((data) => {
             if (data.success) {
-              // Caso de éxito
               Swal.fire({
                 icon: "success",
                 title: "¡Éxito!",
                 text: data.success,
               });
-
-              // Limpiar el formulario
               formulario.reset();
-
-              // Cerrar el modal
               const modal = bootstrap.Modal.getInstance(
                 document.getElementById(entityType)
               );
               modal.hide();
             } else if (data.error) {
-              // Caso de error
               Swal.fire({
                 icon: "error",
                 title: "Error",
@@ -304,7 +316,6 @@
           })
           .catch((error) => {
             console.error("Error:", error);
-            // Error de red o del servidor
             Swal.fire({
               icon: "error",
               title: "Error",
@@ -315,4 +326,5 @@
     });
   });
 </script>
+
 {% endblock %}

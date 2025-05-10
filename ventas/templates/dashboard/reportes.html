@@ -1,178 +1,112 @@
-{% extends "base.html" %} {% load static %} {% load widget_tweaks %}    
- {% load humanize %} {% block content %}
+{% extends "base.html" %} {% load static %} {% load widget_tweaks %} {% load
+humanize %} {% block content %}
 
-<section class="quick-links text-center" style="alige:center; overflow-y:auto; max-height:80vh;">
-    <h2>Informes</h2>
+<section
+  class="quick-links text-center"
+  style="overflow-y: auto; max-height: 80vh"
+>
+  <h2>Informes</h2>
 </section>
-<!-- Contenido principal -->
-<a class="btn btn-outline-dark" href="{% url "dashboard" %}" role="button"><i class="fas fa-chevron-left"></i>
-    Volver</a>
-<br>
-<br>
-<main>
-    <!-- Enlaces rápidos -->
-    <section class="quick-links text-center" style="alige:center; overflow-y:auto; max-height:80vh;">
-        <div class="grid-container">
-            <!-- Informes -->
-            <div class="card info">
-                <div class="card-content">
-                    <div class="label">Informes</div>
-                </div>
-                <div class="icon">
-                    <i class="fas fa-chart-bar"></i>
-                </div>
+
+<a class="btn btn-outline-dark" href="{% url 'dashboard' %}" role="button">
+  <i class="fas fa-chevron-left"></i> Volver
+</a>
+<br /><br />
+
+<div class="container">
+  <main class="main-content">
+    <!-- Resumen de ventas -->
+    <section class="sales-summary text-center mb-4">
+      <h2>Resumen de Ventas</h2>
+      <div class="row">
+        <div class="col-md-4">
+          <div class="card text-white bg-primary mb-3">
+            <div class="card-header">Ventas del Día</div>
+            <div class="card-body">
+              <h5 class="card-title">${{ sales_count_day }}</h5>
             </div>
+          </div>
         </div>
+        <div class="col-md-4">
+          <div class="card text-white bg-success mb-3">
+            <div class="card-header">Ventas del Mes</div>
+            <div class="card-body">
+              <h5 class="card-title">${{ sales_count_month }}</h5>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card text-white bg-warning mb-3">
+            <div class="card-header">Comparación con el mes anterior</div>
+            <div class="card-body">
+              <h5 class="card-title">{{ sales_comparison }}%</h5>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
-</main>
-<br>
-<div class="dashboard-container">
 
+    <!-- Gráfico de ventas -->
+    <section class="sales-chart mb-4">
+      <h2>Tendencia de Ventas</h2>
+      <div id="salesChart" class="text-center">
+        {% if chart_barras %}
+        <img
+          src="data:image/png;base64, {{ chart_barras|safe }}"
+          alt="Gráfico de Ventas"
+          style="max-height: 40vh; width: auto"
+        />
+        {% endif %}
+      </div>
+    </section>
 
-    <!-- Contenido principal del dashboard -->
-    <main class="main-content">
+    <!-- Productos más vendidos -->
+    <section class="top-products mb-4">
+      <h2>Productos Más Vendidos</h2>
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Unidades Vendidas</th>
+            <th>Ingresos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Producto A</td>
+            <td>150</td>
+            <td>$3,000.00</td>
+          </tr>
+          <tr>
+            <td>Producto B</td>
+            <td>120</td>
+            <td>$2,400.00</td>
+          </tr>
+          <tr>
+            <td>Producto C</td>
+            <td>100</td>
+            <td>$2,000.00</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
 
-        <!-- Sección de acciones rápidas -->
-        <section class="quick-actions">
-            <button id="createAccountBtn" class="action-btn">Crear Cuenta</button>
-            <button id="openRegisterBtn" class="action-btn">Abrir Caja</button>
-        </section>
-
-        <!-- Resumen de ventas -->
-        <section class="sales-summary">
-            <h2>Resumen de Ventas</h2>
-            <div class="summary-cards">
-                <div class="card info">
-                    <h3>Ventas del Día</h3>
-                    <p class="amount">$1,234.56</p>
-                </div>
-                <div class="card info">
-                    <h3>Ventas del Mes</h3>
-                    <p class="amount">$45,678.90</p>
-                </div>
-                <div class="card">
-                    <h3>Comparación con el mes anterior</h3>
-                    <p class="amount increase">+15%</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Gráfico de ventas -->
-        <section class="sales-chart">
-            <h2>Tendencia de Ventas</h2>
-            <div id="salesChart">
-                <!-- Aquí se insertará el gráfico con JavaScript -->
-            </div>
-        </section>
-
-        <!-- Productos más vendidos -->
-        <section class="top-products">
-            <h2>Productos Más Vendidos</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Producto</th>
-                        <th>Unidades Vendidas</th>
-                        <th>Ingresos</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Producto A</td>
-                        <td>150</td>
-                        <td>$3,000.00</td>
-                    </tr>
-                    <tr>
-                        <td>Producto B</td>
-                        <td>120</td>
-                        <td>$2,400.00</td>
-                    </tr>
-                    <tr>
-                        <td>Producto C</td>
-                        <td>100</td>
-                        <td>$2,000.00</td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <!-- Alertas de inventario -->
-        <section class="inventory-alerts">
-            <h2>Alertas de Inventario</h2>
-            <ul>
-                <li>Producto X - Bajo stock (5 unidades restantes)</li>
-                <li>Producto Y - Stock agotado</li>
-                <li>Producto Z - Próximo a vencer</li>
-            </ul>
-        </section>
-
-    </main>
+    <!-- Alertas de inventario -->
+    <section class="inventory-alerts mb-4">
+      <h2>Alertas de Inventario</h2>
+      <ul class="list-group">
+        <li class="list-group-item list-group-item-danger">
+          Producto X - Bajo stock (5 unidades restantes)
+        </li>
+        <li class="list-group-item list-group-item-warning">
+          Producto Y - Stock agotado
+        </li>
+        <li class="list-group-item list-group-item-info">
+          Producto Z - Próximo a vencer
+        </li>
+      </ul>
+    </section>
+  </main>
 </div>
-
-<main>
-    <div class="container text-center">
-        <h2>Resumen</h2>
-        <div class="row align-items-start grid-container">
-
-            <div class="col card" style="color:rgb(37, 37, 37);">
-                <div class="card-content">
-                    <div class="label">
-                        <h3>Ventas del Día</h3>
-                        <br>
-                    </div>
-                    <div class="number">$ {{ sales_count_day }}</div>
-                </div>
-            </div>
-
-            <div class="col card" style="color:rgb(37, 37, 37);">
-                <div class="card-content">
-                    <div class="label">
-                        <h3>Ventas del Mes</h3>
-                        <br>
-                    </div>
-                    <div class="number">$ {{ sales_count_day }}</div>
-                </div>
-
-            </div>
-
-
-            <div class="col card" style="color:rgb(37, 37, 37);">
-                <div class="card-content">
-                    <div class="label">
-                        <h3>Comparación con el mes anterior</h3>
-                    </div>
-                    <div class="number">{{ sales_count_day }} %</div>
-                </div>
-
-            </div>
-        </div>
-    </div>
-    <div class="container text-center ">
-
-        <div class="row align-items-start grid-container">
-            <div class="col card" style="color:rgb(37, 37, 37);">
-                <div class="card-content">
-                    <div class="label">
-                        <h3>Tendencia de ventas</h3>
-                        <br>
-                    </div>
-                    <div class="number">$ {{ sales_count_day }}</div>
-                </div>
-            </div>
-            <div class="col card" style="color:rgb(37, 37, 37);">
-                <h2>Productos Más Vendidos</h2>
-                {% if chart_barras %}
-                <img src="data:image/png;base64, {{ chart_barras|safe }}" alt="Chart" style="max-height:40vh">
-                {% endif %}
-            </div>
-            <div class="col card" style="color:rgb(37, 37, 37);">
-                <h2>Alertas de Inventario</h2>
-                {% if chart_pie %}
-                <img src="data:image/png;base64, {{ chart_pie|safe }}" alt="Chart" style="max-height:40vh">
-                {% endif %}
-            </div>
-        </div>
-    </div>
-</main>
 
 {% endblock %}

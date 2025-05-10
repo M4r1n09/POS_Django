@@ -68,7 +68,7 @@
       <!-- Main Sidebar Container -->
       {% if user.is_staff or user.role == "Administrador" or user.role == "Manager" %}
       <aside class="main-sidebar sidebar-dark-primary elevation-4">
-        <a href="{% url 'ventas' %}" class="brand-link">
+        <a class="brand-link">
           <img
             src="{% static 'index/img/logo_empresarial_.png' %}"
             alt="Logo"
@@ -189,7 +189,7 @@
       </aside>
       {% else %}
       <aside class="main-sidebar sidebar-dark-primary elevation-4">
-        <a href="{% url 'ventas' %}" class="brand-link">
+        <a class="brand-link">
           <img
             src="{% static 'index/img/logo_empresarial_.png' %}"
             alt="Logo"

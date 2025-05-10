@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load static %}
+{% load widget_tweaks %}
+{% load humanize %}
+{% block content %}
+
+<section class="quick-links text-center" style="alige:center; overflow-y:auto; max-height:80vh;">
+  <h2>EMPLEADOS <i class="fas fa-users"></i></h2>
+</section>
+<a class="btn btn-outline-dark" href="{% url "dashboard" %}" role="button"><i class="fas fa-chevron-left"></i>
+  Volver</a>
+  <br>
+  <br>
+  <br>
+<br>
+
+<!-- Button trigger modal -->
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#RegisterModal">
+  Registrar Empleado
+</button>
+
+<!-- Modal -->
+<div class="modal fade" id="RegisterModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="RegisterModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="RegisterModalLabel">Registro de Empleado</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form method="POST" action="">
+          {% csrf_token %}
+          
+          <!-- Mostrar errores del formulario -->
+          {% if form.errors %}
+            <div class="alert alert-danger">
+              <ul>
+                {% for field, errors in form.errors.items %}
+                  <li>{{ field }}: {{ errors|join:", " }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+          
+          {% for field in form %}
+        <div class="mb-3">
+            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+            {{ field|add_class:"form-control" }}
+            <!-- Asegúrate de que el campo tenga la clase form-control -->
+            {% if field.help_text %}
+                <div id="{{ field.id_for_label }}Help" class="form-text">
+                    {{ field.help_text }}
+                </div>
+            {% endif %}
+            {% if field.errors %}
+                <div class="text-danger">
+                    {{ field.errors }}
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}<!-- Muestra todos los campos del formulario -->
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            <button type="submit" class="btn btn-primary">Registrar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<br>
+<br>
+<main>
+  <!-- Enlaces rápidos -->
+  <section class="quick-links text-center" style="overflow-y:auto; max-height:80vh;">
+    <div class="grid-container">
+      {% for empleado in empleados %}
+      <!-- empleados -->
+      <a href="#ModalEmpleado">
+        <div class="card navy" style="width: 18rem;">
+          <img src="{% static "index/img/Empleado.png" %}" class="card-img-top" alt="img_user_employe">
+          <div class="card-body">
+            <h5 class="card-title">{{empleado.username}}</h5>
+            <p class="card-text">{{empleado.role}}</p>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+<br>
+</div>
+
+{% endblock %}

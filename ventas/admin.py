@@ -108,7 +108,14 @@ class CustomUserAdmin(admin.ModelAdmin):
 
 
 class CajaAdmin(admin.ModelAdmin):
-    list_display = ("id", "fecha_apertura", "fecha_cierre", "diferencia", "activa")
+    list_display = (
+        "id",
+        "fecha_apertura",
+        "fecha_cierre",
+        "diferencia",
+        "usuario",
+        "activa",
+    )
     search_fields = ("fecha_apertura", "fecha_cierre")
     readonly_fields = ("fecha_apertura", "fecha_cierre", "diferencia")
     list_per_page = 50

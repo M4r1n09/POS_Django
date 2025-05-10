@@ -41,34 +41,33 @@ from ventas.utils import (
     obtener_plot_barras_solidas,
     obtener_plot_barras_color,
 )
-from datetime import datetime
+from datetime import datetime, timedelta
 from itertools import chain
 from django.utils import timezone
 from .decorators import user_is_not_employee, login_required
 import pytz
+import serial
 
 
 ################################# Funciones para VENTAS ####################################
 def open_cash_register(request):
     if request.method == "POST":
-        # # try:
-        data = {}
-        # # Cambia 'COM3' por el puerto correcto de tu caja registradora
-        # port = "COM3"  # Para Windows
-        # # port = '/dev/ttyUSB0'  # Para Linux
-        # # port = '/dev/tty.usbmodemXXXX'  # Para Mac
+        try:
+            data = {}
+            # Cambia '/dev/ttyUSB0' por el puerto correcto de tu caja registradora
+            port = "/dev/ttyUSB0"  # Para Linux
 
-        # # Configura el puerto serie
-        # ser = serial.Serial(port, baudrate=9600, timeout=1)
-        # ser.write(b"OPEN")  # Envía el comando para abrir la caja
-        # ser.close()  # Cierra el puerto
-        data["opened"] = True
+            # Configura el puerto serie
+            ser = serial.Serial(port, baudrate=9600, timeout=1)
+            ser.write(b"OPEN")  # Envía el comando para abrir la caja
+            ser.close()  # Cierra el puerto
 
-        return JsonResponse(data, safe=False)
-    #     except Exception as e:
-    #         return JsonResponse({"opened": False, "error": str(e)})
+            data["opened"] = True
+            return JsonResponse(data, safe=False)
+        except Exception as e:
+            return JsonResponse({"opened": False, "error": str(e)})
 
-    # return JsonResponse({"opened": False, "error": "Método no permitido."})
+    return JsonResponse({"opened": False, "error": "Método no permitido."})
 
 
 @user_is_not_employee
@@ -76,26 +75,27 @@ def ventas_view(request):
     # Obtener la fecha y hora actual
     zona_horaria_mexico = pytz.timezone("America/Mexico_City")
     ahora = datetime.now(zona_horaria_mexico)
-    # Filtrar las ventas del día
-    ventas_dia = Venta.objects.filter(fecha_pedido__date=ahora.date()).order_by(
-        "-fecha_pedido"
-    )
-    num_ventas_dia = ventas_dia.count()  # Contar las ventas del día
-
-    # Filtrar las ventas del mes actual
-    ventas_mes = Venta.objects.filter(
-        fecha_pedido__year=ahora.year, fecha_pedido__month=ahora.month
-    ).order_by("-fecha_pedido")
-    num_ventas_mes = ventas_mes.count()  # Contar las ventas del mes
-
-    # Contexto para la plantilla
+    # Obtener el filtro del request, por defecto será 'dia'
+    filtro = request.GET.get("filtro", "dia")
+    if filtro == "semana":
+        # Filtrar las ventas de la semana actual
+        inicio_semana = ahora - timedelta(
+            days=ahora.weekday()
+        )  # Lunes de la semana actual
+        fin_semana = inicio_semana + timedelta(days=6)  # Domingo de la semana actual
+        ventas = Venta.objects.filter(
+            fecha_pedido__range=(inicio_semana, fin_semana)
+        ).order_by("-fecha_pedido")
+    else:
+        # Filtrar las ventas del día
+        ventas = Venta.objects.filter(fecha_pedido__date=ahora.date()).order_by(
+            "-fecha_pedido"
+        )
+    num_ventas = ventas.count()
     context = {
-        "num_ventas_dia": num_ventas_dia,
-        "ventas_dia": ventas_dia,
-        "num_ventas_mes": num_ventas_mes,
-        "ventas_mes": ventas_mes,
+        "num_ventas": num_ventas,
+        "ventas": ventas,
     }
-
     return render(request, "ventas/ventas.html", context=context)
 
 
@@ -126,6 +126,14 @@ class NuevaVentaView(ListView):
     model = Venta
 
     def dispatch(self, request, *args, **kwargs):
+        today = timezone.now().date()
+        caja = Caja.objects.filter(
+            fecha_apertura__date=today,
+            usuario=request.user,
+            fecha_cierre=None,
+        ).first()
+        if not caja:
+            return redirect("caja_apertura")
         return super().dispatch(request, *args, **kwargs)
 
     def post(self, request, *args, **kwargs):
@@ -619,37 +627,20 @@ def dashboard(request):
             request.user.is_staff or request.user.is_superuser
         ):
             return redirect("caja_apertura")
-
-        ################## Sección para resumen de ventas ##################
-        titulos = []
-        valores = []
-        resumen_ventas = ReporteVentas()
-        for i in resumen_ventas.ventas_por_mes():
-            titulos.append(i["semana"])
-            valores.append(i["total_ventas"])
-
+        empleados_count = CustomUser.objects.filter(role="Empleado").count()
         # Sección para productos
         productos_por_pieza = ProductoPorPieza.objects.all()
         productos_a_granel = ProductoAGranel.objects.all()
         data = list(chain(productos_por_pieza, productos_a_granel))
         total_productos = len(data)
-        empleados_count = CustomUser.objects.filter(role="Empleado").count()
-        chart_pie = obtener_plot_pie(labels=titulos, sizes=valores)
-        chart_barras = obtener_plot_barras_color(
-            elements=titulos,
-            counts=valores,
-            titulo="Ventas del mes por semana",
-            y_label="Cantidad de Ventas",
-        )
+        # Sección para ventas
+        resumen_ventas = ReporteVentas()
+
         context = {
-            "current_datetime": datetime.time,
-            "products_count": total_productos,
             "sales_count": resumen_ventas.ventas_hoy_count(),
-            "sales_count_day": resumen_ventas.suma_ventas_hoy(),
+            "products_count": total_productos,
             "employes_count": empleados_count,
             "user": request.user,
-            "chart_pie": chart_pie,
-            "chart_barras": chart_barras,
         }
         return render(request, "dashboard/dashboard.html", context)
     else:
@@ -662,7 +653,8 @@ def empleados(request):
     if request.user.is_authenticated:
         # Obtener todos los usuarios con rol 'empleado'
         empleados_list = CustomUser.objects.filter(role="Empleado")
-
+        print(empleados_list[0].date_joined)
+        staff_list = CustomUser.objects.filter(role="Administrador")
         if request.method == "POST":
             form = UserRegisterForm(request.POST)
             if form.is_valid():
@@ -690,6 +682,7 @@ def empleados(request):
             "dashboard/empleados.html",
             {
                 "empleados": empleados_list,
+                "staff": staff_list,
                 "form": form,  # Pasa el formulario a la plantilla
             },
         )
@@ -701,7 +694,29 @@ def empleados(request):
 @user_is_not_employee
 def informes(request):
     if request.user.is_authenticated:
-        return render(request, "dashboard/reportes.html")
+        ################## Sección para resumen de ventas ##################
+        titulos = []
+        valores = []
+        resumen_ventas = ReporteVentas()
+        for i in resumen_ventas.ventas_por_mes():
+            titulos.append(i["semana"])
+            valores.append(i["total_ventas"])
+
+        chart_pie = obtener_plot_pie(labels=titulos, sizes=valores)
+        chart_barras = obtener_plot_barras_color(
+            elements=titulos,
+            counts=valores,
+            titulo="Ventas del mes por semana",
+            y_label="Cantidad de Ventas",
+        )
+        context = {
+            "current_datetime": datetime.time,
+            "sales_count": resumen_ventas.ventas_hoy_count(),
+            "sales_count_day": resumen_ventas.suma_ventas_hoy(),
+            "chart_pie": chart_pie,
+            "chart_barras": chart_barras,
+        }
+        return render(request, "dashboard/reportes.html", context=context)
     return redirect("login")
 
 
