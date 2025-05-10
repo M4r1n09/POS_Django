@@ -4,37 +4,58 @@
 {% load humanize %} 
 {% block content %}
 
-<section class="quick-links text-center" style="alige:center; overflow-y:auto; max-height:80vh;">
+<section class="quick-links text-center" style="overflow-y:auto; max-height:80vh;">
   <h2 class="text-center">Ventas <i class="fas fa-boxes"></i></h2>
 </section>
+
 <!-- Contenido principal -->
 <a class="btn btn-outline-dark" href="{% url "dashboard" %}" role="button"><i class="fas fa-chevron-left"></i> Volver</a>
-<br>
-<br>
+<br><br>
+
 <div class="row">
   <div class="col-md-12">
-    
+    <br>
     <div class="col-md-3 pb-2">
-      <a href={% url "NuevaVenta" %}>
+      <a href="{% url "NuevaVenta" %}">
         <button type="button" class="btn btn-success">
           Agregar Venta
           <i class="fas fa-plus-circle"></i>
         </button>
       </a>
     </div>
-
+    <br>
+    <!-- Formulario de filtrado -->
+    <div class="col-md-3 pb-2">
+      <form method="GET" action="{% url 'ventas' %}">
+        <div class="input-group">
+          <select class="form-select" name="filtro" aria-label="Filtrar por">
+            <option value="dia">Por Día</option>
+            <option value="semana">Por Semana</option>
+          </select>
+          <button class="btn btn-primary" type="submit">Filtrar</button>
+        </div>
+      </form>
+    </div>
+    <br><br>
     <div class="row quick-links" style="overflow: scroll; max-height: 75vh">
-    {% for sale in ventas_dia %}
-    <div class="col-sm-4 mb-3">  
-      <div class="card">
-        <div class="card-body text-dark">
-          <h5 class="card-title">Total: $ {{sale.total}}</h5>
-          <p class="card-text">{{sale.fecha_pedido}}</p>
-          <a href="{% url 'DetallesVenta' sale.id %}" class="btn btn-primary">Ver venta completa</a>
+      {% for sale in ventas %}
+      <div class="col-sm-4 mb-3">  
+        <div class="card">
+          <div class="card-body text-dark">
+            <h5 class="card-title">Total: $ {{ sale.total }}</h5>
+            <p class="card-text">{{ sale.fecha_pedido }}</p>
+            <a href="{% url 'DetallesVenta' sale.id %}" class="btn btn-primary">Ver venta completa</a>
+          </div>
         </div>
       </div>
+      {% empty %}
+      <div class="col-12">
+        <div class="alert alert-warning" role="alert">
+          No hay ventas disponibles para mostrar.
+        </div>
+      </div>
+      {% endfor %}
     </div>
-    {% endfor %}
   </div>
 </div>
 

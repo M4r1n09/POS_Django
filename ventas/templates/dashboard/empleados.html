@@ -5,7 +5,7 @@
 {% block content %}
 
 <section class="quick-links text-center" style="alige:center; overflow-y:auto; max-height:80vh;">
-  <h2>EMPLEADOS <i class="fas fa-users"></i></h2>
+  <h2>USUARIOS <i class="fas fa-users"></i></h2>
 </section>
 <a class="btn btn-outline-dark" href="{% url "dashboard" %}" role="button"><i class="fas fa-chevron-left"></i>
   Volver</a>
@@ -16,7 +16,7 @@
 
 <!-- Button trigger modal -->
 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#RegisterModal">
-  Registrar Empleado
+  Registrar Usuario
 </button>
 
 <!-- Modal -->
@@ -24,7 +24,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h1 class="modal-title fs-5" id="RegisterModalLabel">Registro de Empleado</h1>
+        <h1 class="modal-title fs-5" id="RegisterModalLabel">Registro de Usuario</h1>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -68,28 +68,42 @@
     </div>
   </div>
 </div>
-<br>
-<br>
-<main>
-  <!-- Enlaces rápidos -->
-  <section class="quick-links text-center" style="overflow-y:auto; max-height:80vh;">
-    <div class="grid-container">
-      {% for empleado in empleados %}
-      <!-- empleados -->
-      <a href="#ModalEmpleado">
-        <div class="card navy" style="width: 18rem;">
-          <img src="{% static "index/img/Empleado.png" %}" class="card-img-top" alt="img_user_employe">
-          <div class="card-body">
-            <h5 class="card-title">{{empleado.username}}</h5>
-            <p class="card-text">{{empleado.role}}</p>
-          </div>
-        </div>
-      </a>
-      {% endfor %}
-    </div>
-  </section>
-</main>
-<br>
 </div>
-
+<br>
+<h2>Staff</h2>
+<div class="row row-cols-1 row-cols-md-4 g-4">
+  {% for empleado in staff %}
+  <div class="col">
+    <div class="card h-100 bg-gray text-center">
+      <img src="{% static "index/img/Empleado.png" %}" class="card-img-top" alt="img_user_employe">
+      <div class="card-body text-center">
+        <h5 class="card-title " style="font-size:3rem;">{{empleado.username}}</h5>
+        <p class="card-text">{{empleado.role}}</p>
+      </div>
+      <div class="card-footer">
+        <small class="text-body-secondary">{{empleado.date_joined}}</small>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<br>
+<h2>Empleados</h2>
+<div class="row row-cols-1 row-cols-md-4 g-4">
+  {% for empleado in empleados %}
+  <div class="col">
+    <div class="card h-100 bg-gray text-center">
+      <img src="{% static "index/img/Empleado.png" %}" class="card-img-top" alt="img_user_employe">
+      <div class="card-body text-center">
+        <h5 class="card-title " style="font-size:3rem;">{{empleado.username}}</h5>
+        <p class="card-text">{{empleado.role}}</p>
+      </div>
+      <div class="card-footer">
+        <small class="text-body-secondary">{{empleado.date_joined}}</small>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<br>
 {% endblock %}
