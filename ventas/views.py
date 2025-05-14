@@ -253,7 +253,6 @@ class NuevaVentaView(ListView):
                         producto=producto_actual,
                         cantidad=cantidad,
                     )
-                    return True
 
             elif producto_data["tipo"] == "Granel":
                 producto_actual = get_object_or_404(ProductoAGranel, pk=product_id)
@@ -270,7 +269,7 @@ class NuevaVentaView(ListView):
                         producto=producto_actual,
                         cantidad=cantidad,
                     )
-                    return True
+        return True
 
     def get_context_data(self, **kwargs):
         """Agrega contexto adicional para la plantilla."""
@@ -653,7 +652,6 @@ def empleados(request):
     if request.user.is_authenticated:
         # Obtener todos los usuarios con rol 'empleado'
         empleados_list = CustomUser.objects.filter(role="Empleado")
-        print(empleados_list[0].date_joined)
         staff_list = CustomUser.objects.filter(role="Administrador")
         if request.method == "POST":
             form = UserRegisterForm(request.POST)
@@ -698,7 +696,7 @@ def informes(request):
         titulos = []
         valores = []
         resumen_ventas = ReporteVentas()
-        for i in resumen_ventas.ventas_por_mes():
+        for i in resumen_ventas.ventas_mes_por_semana():
             titulos.append(i["semana"])
             valores.append(i["total_ventas"])
 
@@ -709,12 +707,25 @@ def informes(request):
             titulo="Ventas del mes por semana",
             y_label="Cantidad de Ventas",
         )
+        productos_por_vencer_pieza, productos_vencidos_pieza = (
+            resumen_ventas.alert_stock_pieza()
+        )
+        productos_por_vencer_granel, productos_vencidos_granel = (
+            resumen_ventas.alert_stock_granel()
+        )
         context = {
-            "current_datetime": datetime.time,
+            "current_datetime": datetime.now().date,
             "sales_count": resumen_ventas.ventas_hoy_count(),
             "sales_count_day": resumen_ventas.suma_ventas_hoy(),
+            "sales_count_week": resumen_ventas.ventas_por_semana(),
+            "sales_count_month": resumen_ventas.ventas_por_mes(),
             "chart_pie": chart_pie,
             "chart_barras": chart_barras,
+            "best_selling_products": resumen_ventas.productos_mas_vendidos(),
+            "low_inventory_products_pieza": productos_por_vencer_pieza,
+            "expired_products_pieza": productos_vencidos_pieza,
+            "low_inventory_products_granel": productos_por_vencer_granel,
+            "expired_products_granel": productos_vencidos_granel,
         }
         return render(request, "dashboard/reportes.html", context=context)
     return redirect("login")

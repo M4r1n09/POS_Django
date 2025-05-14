@@ -5,7 +5,7 @@ humanize %} {% block content %}
   class="quick-links text-center"
   style="overflow-y: auto; max-height: 80vh"
 >
-  <h2>Informes</h2>
+  <h2>Informes {{current_datetime}}</h2>
 </section>
 
 <a class="btn btn-outline-dark" href="{% url 'dashboard' %}" role="button">
@@ -23,7 +23,15 @@ humanize %} {% block content %}
           <div class="card text-white bg-primary mb-3">
             <div class="card-header">Ventas del Día</div>
             <div class="card-body">
-              <h5 class="card-title">${{ sales_count_day }}</h5>
+              <h5 class="card-title">$ {{ sales_count_day }}</h5>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card text-white bg-warning mb-3">
+            <div class="card-header">Ventas de la semana</div>
+            <div class="card-body">
+              <h5 class="card-title">$ {{ sales_count_week }}</h5>
             </div>
           </div>
         </div>
@@ -31,15 +39,7 @@ humanize %} {% block content %}
           <div class="card text-white bg-success mb-3">
             <div class="card-header">Ventas del Mes</div>
             <div class="card-body">
-              <h5 class="card-title">${{ sales_count_month }}</h5>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="card text-white bg-warning mb-3">
-            <div class="card-header">Comparación con el mes anterior</div>
-            <div class="card-body">
-              <h5 class="card-title">{{ sales_comparison }}%</h5>
+              <h5 class="card-title">$ {{ sales_count_month }}</h5>
             </div>
           </div>
         </div>
@@ -68,43 +68,56 @@ humanize %} {% block content %}
           <tr>
             <th>Producto</th>
             <th>Unidades Vendidas</th>
-            <th>Ingresos</th>
           </tr>
         </thead>
         <tbody>
+          {% for product in best_selling_products %}
           <tr>
-            <td>Producto A</td>
-            <td>150</td>
-            <td>$3,000.00</td>
+            <td>{{product.producto}}</td>
+            <td>{{product.cantidad}}</td>
           </tr>
-          <tr>
-            <td>Producto B</td>
-            <td>120</td>
-            <td>$2,400.00</td>
-          </tr>
-          <tr>
-            <td>Producto C</td>
-            <td>100</td>
-            <td>$2,000.00</td>
-          </tr>
+          {% endfor %}
         </tbody>
       </table>
     </section>
 
     <!-- Alertas de inventario -->
     <section class="inventory-alerts mb-4">
-      <h2>Alertas de Inventario</h2>
-      <ul class="list-group">
-        <li class="list-group-item list-group-item-danger">
-          Producto X - Bajo stock (5 unidades restantes)
-        </li>
-        <li class="list-group-item list-group-item-warning">
-          Producto Y - Stock agotado
-        </li>
-        <li class="list-group-item list-group-item-info">
-          Producto Z - Próximo a vencer
-        </li>
-      </ul>
+      <div class="row">
+        <!-- Primera columna: Alertas de Inventario por Piezas -->
+        <div class="col-md-6">
+          <h2>Alertas de Inventario por Piezas</h2>
+          <ul class="list-group">
+            {% for product in expired_products_pieza %}
+            <li class="list-group-item list-group-item-danger">
+              {{ product.nombre }} - Stock agotado
+            </li>
+            {% endfor %} {% for product in low_inventory_products_pieza %}
+            <li class="list-group-item list-group-item-warning">
+              {{ product.nombre }} - Bajo stock ({{product.stock}} unidades
+              restantes)
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <!-- Segunda columna: Alertas de Inventario por Granel -->
+        <div class="col-md-6">
+          <h2>Alertas de Inventario por Granel</h2>
+          <ul class="list-group">
+            {% for product in expired_products_granel %}
+            <li class="list-group-item list-group-item-danger">
+              {{ product.nombre }} - Stock agotado
+            </li>
+            {% endfor %} {% for product in low_inventory_products_granel %}
+            <li class="list-group-item list-group-item-warning">
+              {{ product.nombre }} - Bajo stock ({{product.stock}} kilos
+              restantes)
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
     </section>
   </main>
 </div>
