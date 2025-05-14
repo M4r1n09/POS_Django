@@ -8,7 +8,13 @@ from io import BytesIO
 from datetime import datetime, timedelta
 from django.db.models import Count, Sum
 from django.db.models.functions import TruncWeek
-from .models import Venta  # Asegúrate de que la ruta del modelo sea correcta
+from .models import (
+    Venta,
+    ProductoVenta,
+    ProductoPorPieza,
+    ProductoAGranel,
+)  # Asegúrate de que la ruta del modelo sea correcta
+from django.contrib.contenttypes.models import ContentType
 
 
 def obtener_grafico():
@@ -117,62 +123,115 @@ class ReporteVentas:
             hour=23, minute=59, second=59, microsecond=999999
         )
 
-    def ventas_por_mes(self):
-        # Obtener el primer día del mes actual
+    def _obtener_fechas_mes(self):
         inicio_del_mes = self.ahora.replace(
             day=1, hour=0, minute=0, second=0, microsecond=0
         )
-        # Obtener el último día del mes actual
         fin_del_mes = (inicio_del_mes + timedelta(days=31)).replace(day=1) - timedelta(
             seconds=1
         )
+        return inicio_del_mes, fin_del_mes
 
-        # Filtrar las ventas del mes actual
-        ventas_mes = Venta.objects.filter(
-            fecha_pedido__range=(inicio_del_mes, fin_del_mes)
+    def _obtener_fechas_semana(self):
+        inicio_de_la_semana = self.ahora - timedelta(days=self.ahora.weekday())
+        inicio_de_la_semana = inicio_de_la_semana.replace(
+            hour=0, minute=0, second=0, microsecond=0
         )
+        fin_de_la_semana = inicio_de_la_semana + timedelta(
+            days=6, hours=23, minutes=59, seconds=59
+        )
+        return inicio_de_la_semana, fin_de_la_semana
 
-        # Agrupar las ventas por semana
+    def ventas_por_mes(self):
+        inicio_del_mes, fin_del_mes = self._obtener_fechas_mes()
+        total_ventas_mes = (
+            Venta.objects.filter(
+                fecha_pedido__range=(inicio_del_mes, fin_del_mes)
+            ).aggregate(total=Sum("total"))["total"]
+            or 0
+        )
+        return total_ventas_mes
+
+    def ventas_por_semana(self):
+        inicio_de_la_semana, fin_de_la_semana = self._obtener_fechas_semana()
+        total_ventas = (
+            Venta.objects.filter(
+                fecha_pedido__range=(inicio_de_la_semana, fin_de_la_semana)
+            ).aggregate(total=Sum("total"))["total"]
+            or 0
+        )
+        return total_ventas
+
+    def ventas_mes_por_semana(self):
+        inicio_del_mes, fin_del_mes = self._obtener_fechas_mes()
         ventas_por_semana = (
-            ventas_mes.annotate(semana=TruncWeek("fecha_pedido"))
+            Venta.objects.filter(fecha_pedido__range=(inicio_del_mes, fin_del_mes))
+            .annotate(semana=TruncWeek("fecha_pedido"))
             .values("semana")
             .annotate(total_ventas=Count("id"))
             .order_by("semana")
         )
 
-        # Formatear la fecha de la semana
-        resultado = []
-        for venta in ventas_por_semana:
-            semana_formateada = venta["semana"].strftime("%Y/%m/%d")
-            resultado.append(
-                {"semana": semana_formateada, "total_ventas": venta["total_ventas"]}
-            )
-
+        resultado = [
+            {
+                "semana": venta["semana"].strftime("%Y/%m/%d"),
+                "total_ventas": venta["total_ventas"],
+            }
+            for venta in ventas_por_semana
+        ]
         return resultado
 
     def ventas_hoy_count(self):
-        ventas_hoy = Venta.objects.filter(
+        return Venta.objects.filter(
             fecha_pedido__range=(self.inicio_del_dia, self.fin_del_dia)
-        )
-        total_ventas_dia = ventas_hoy.count()
-        return total_ventas_dia
+        ).count()
 
     def ventas_hoy(self):
-        ventas_dia = Venta.objects.filter(
-            fecha_pedido__date=self.ahora.date()
-        ).order_by("-fecha_pedido")
-        return ventas_dia
+        return Venta.objects.filter(fecha_pedido__date=self.ahora.date()).order_by(
+            "-fecha_pedido"
+        )
 
     def suma_ventas_hoy(self):
-        ventas_hoy = Venta.objects.filter(
-            fecha_pedido__range=(self.inicio_del_dia, self.fin_del_dia)
+        suma_ventas_dia = (
+            Venta.objects.filter(
+                fecha_pedido__range=(self.inicio_del_dia, self.fin_del_dia)
+            ).aggregate(total=Sum("total"))["total"]
+            or 0
         )
-        suma_ventas_dia = ventas_hoy.aggregate(
-            total_ventas=Sum("total")
-        )  # Asegúrate de que 'total' sea el campo correcto
-        suma_total_ventas_dia = (
-            suma_ventas_dia["total_ventas"]
-            if suma_ventas_dia["total_ventas"] is not None
-            else 0
+        return suma_ventas_dia
+
+    def productos_mas_vendidos(self):
+        """
+        Devuelve una lista de diccionarios con productos y la suma total de sus cantidades vendidas,
+        asegurando que cada producto aparezca solo una vez.
+        """
+        productos = []
+        productos_agregados = (
+            ProductoVenta.objects.values("content_type", "object_id")
+            .annotate(cantidad_total=Sum("cantidad"))
+            .order_by("-cantidad_total")[:5]
         )
-        return suma_total_ventas_dia
+        for item in productos_agregados:
+            content_type = ContentType.objects.get(id=item["content_type"])
+            producto = content_type.get_object_for_this_type(id=item["object_id"])
+            productos.append(
+                {
+                    "producto": producto.nombre,
+                    "cantidad": item["cantidad_total"],
+                }
+            )
+        return productos
+
+    def alert_stock_pieza(self):
+        productos_por_vencer = ProductoPorPieza.objects.filter(
+            stock__gt=0, stock__lt=10
+        ).order_by("-stock")[:5]
+        productos_vencidos = ProductoPorPieza.objects.filter(stock=0)
+        return productos_por_vencer, productos_vencidos
+
+    def alert_stock_granel(self):
+        productos_por_vencer = ProductoAGranel.objects.filter(
+            stock__gt=0, stock__lt=10
+        ).order_by("-stock")[:5]
+        productos_vencidos = ProductoAGranel.objects.filter(stock=0)
+        return productos_por_vencer, productos_vencidos
