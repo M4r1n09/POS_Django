@@ -54,11 +54,11 @@ INSTALLED_APPS = [
 
 """Configuracion de Jazzmin"""
 JAZZMIN_SETTINGS = {
-    "site_title": "Point Of Sale Marín",
-    "site_header": "POS Marín",
+    "site_title": env("NAME_PROJECT"),
+    "site_header": env("NAME_PROJECT"),
     "site_brand": env("NAME_PROJECT"),  # Nombre del proyecto
-    "site_logo": "index/img/logo_empresarial_.png",
-    "login_logo": "index/img/logo_empresarial_.svg",
+    "site_logo": "index/img/TonalTech.png",
+    "login_logo": "index/img/TonalTech.png",
     "welcome_sign": "Bienvenido al admin",
     "copyright": "Erick Marín",
     "show_sidebar": True,
@@ -110,15 +110,21 @@ WSGI_APPLICATION = "PuntoVenta.wsgi.application"
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql_psycopg2",
-        "NAME": env("DB_NAME"),
-        "USER": env("DB_USER"),
-        "PASSWORD": env("DB_PASSWORD"),
-        "HOST": env("DB_HOST"),
-        "PORT": env("DB_PORT"),
-    },
-}
+        "default":
+        {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / "db.sqlite3",
+    }
+    # "default": {
+    #     "ENGINE": "django.db.backends.postgresql_psycopg2",
+    #     "NAME": env("DB_NAME"),
+    #     "USER": env("DB_USER"),
+    #     "PASSWORD": env("DB_PASSWORD"),
+    #     "HOST": env("DB_HOST"),
+    #     "PORT": env("DB_PORT"),
+    # },
+    }
+
 
 
 # Password validation
@@ -149,7 +155,7 @@ TIME_ZONE = "America/Mexico_City"
 
 USE_I18N = True
 
-USE_TZ = False
+USE_TZ = True
 
 
 # Static files (CSS, JavaScript, Images)
