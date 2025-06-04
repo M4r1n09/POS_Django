@@ -8,6 +8,12 @@ pipfile = "*"
 pyserial = "*"
 matplotlib = "*"
 pytz = "*"
+django = "*"
+django-environ = "*"
+django-jazzmin = "*"
+l = "*"
+django-widget-tweaks = "*"
+django-weasyprint = "*"
 
 [dev-packages]
 

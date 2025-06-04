@@ -19,10 +19,14 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+import environ
 
+env = environ.Env(
+    DEBUG=(bool, True)
+)
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
+    path(f"{env("NAME_PROJECT").lower()}_management/", admin.site.urls),
     path("", include("ventas.urls")),
 ]
 
