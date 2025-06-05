@@ -26,7 +26,8 @@ env = environ.Env(
 )
 
 urlpatterns = [
-    path(f"{env("NAME_PROJECT").lower()}_management/", admin.site.urls),
+    # Extract value before using in f-string to avoid syntax error
+    path(f"{env('NAME_PROJECT').lower()}_management/", admin.site.urls),
     path("", include("ventas.urls")),
 ]
 
