@@ -634,6 +634,8 @@ def dashboard(request):
         ):
             return redirect("caja_apertura")
         empleados_count = CustomUser.objects.filter(role="Empleado").count()
+        roles = ["Administrador", "Staff", "Manager"]
+        staff_count = CustomUser .objects.filter(role__in=roles).count()
         # Sección para productos
         productos_por_pieza = ProductoPorPieza.objects.all()
         productos_a_granel = ProductoAGranel.objects.all()
@@ -645,7 +647,7 @@ def dashboard(request):
         context = {
             "sales_count": resumen_ventas.ventas_hoy_count(),
             "products_count": total_productos,
-            "employes_count": empleados_count,
+            "employes_count": empleados_count + staff_count,
             "user": request.user,
         }
         return render(request, "dashboard/dashboard.html", context)
@@ -655,7 +657,7 @@ def dashboard(request):
 
 
 @user_is_not_employee
-def empleados(request):
+def usuarios(request):
     if request.user.is_authenticated:
         # Obtener todos los usuarios con rol 'empleado'
         empleados_list = CustomUser.objects.filter(role="Empleado")
