@@ -126,6 +126,8 @@ class NuevaVentaView(ListView):
     model = Venta
 
     def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect("login")
         today = timezone.now().date()
         caja = Caja.objects.filter(
             fecha_apertura__date=today,
@@ -576,8 +578,13 @@ def export_pdf_view(request, id, iva):
 
 ################################# seccion para login, logout y register #################################
 
+def index(request):
+    return redirect("login")
 
 def user_login(request):
+    print(f"request: {request.user}")
+    if request.user.is_authenticated:
+        return redirect("dashboard")
     if request.method == "POST":
         username = request.POST["username"]
         password = request.POST["password"]

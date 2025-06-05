@@ -4,6 +4,7 @@ from . import views
 urlpatterns = [
     # path("export/", views.export_pdf_view, name="ExportPDF"),
     # path("export/<id>/<iva>", views.export_pdf_view, name="ExportPDF"),
+    path("", views.index, name="index"),
     path("login/", views.user_login, name="login"),
     path("logout/", views.user_logout, name="logout"),
     path("register/", views.register, name="register"),
