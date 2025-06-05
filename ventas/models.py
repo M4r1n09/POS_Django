@@ -9,7 +9,7 @@ from django.contrib.contenttypes.fields import GenericRelation
 class CustomUser(AbstractUser):
     ROLE_CHOICES = [
         ("Empleado", "Empleado"),
-        ("Administrador", "Administrador"),
+        ("Manager", "Manager"),
         # otros roles
     ]
     role = models.CharField(max_length=20, choices=ROLE_CHOICES)

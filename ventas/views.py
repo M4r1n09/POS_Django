@@ -48,7 +48,6 @@ from .decorators import user_is_not_employee, login_required
 import pytz
 import serial
 
-
 ################################# Funciones para VENTAS ####################################
 def open_cash_register(request):
     if request.method == "POST":
@@ -661,7 +660,7 @@ def usuarios(request):
     if request.user.is_authenticated:
         # Obtener todos los usuarios con rol 'empleado'
         empleados_list = CustomUser.objects.filter(role="Empleado")
-        staff_list = CustomUser.objects.filter(role="Administrador")
+        staff_list = CustomUser.objects.filter(role="Manager")
         if request.method == "POST":
             form = UserRegisterForm(request.POST)
             if form.is_valid():
@@ -742,7 +741,11 @@ def informes(request):
 
 @user_is_not_employee
 def proveedores(request):
-    context = {}
+    context = {
+    "marcas": Marca.objects.all(),
+    "categorias": Categoria.objects.all(),
+    "subcategorias": Subcategoria.objects.all()
+    }
     context["formulario_marca"] = MarcaForm()
     context["formulario_categoria"] = CategoriaForm()
     context["formulario_subcategoria"] = SubcategoriaForm()
