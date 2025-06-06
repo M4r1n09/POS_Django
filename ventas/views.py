@@ -14,6 +14,7 @@ from .models import (
     Movimientos,
     Marca,
 )
+from django.db.models import Q
 from django.db.models import Prefetch, Sum
 from .forms import (
     ProductoPorPiezaForm,
@@ -342,6 +343,137 @@ def AgregarProductoPiezaView(request):
     # Si no es un POST o el formulario no es válido, redirigir a productos
     return redirect("productos")
 
+# Vista para actualizar stock (agregar a tu views.py)
+import json
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_http_methods
+from django.contrib.auth.decorators import login_required
+
+@login_required
+@require_http_methods(["POST"])
+def BuscarProductoRapidoView(request):
+    try:
+        data = json.loads(request.body)
+        tipo_busqueda = data.get('tipo_busqueda')
+        metodo_busqueda = data.get('metodo_busqueda')
+        termino_busqueda = data.get('termino_busqueda', '').strip()
+        
+        if not tipo_busqueda or not termino_busqueda:
+            return JsonResponse({'success': False, 'message': 'Datos incompletos'})
+        
+        productos_encontrados = []
+        
+        # Importar tus modelos (ajusta según tu estructura)
+        from .models import ProductoPorPieza, ProductoAGranel
+        
+        # Construir query de búsqueda
+        def construir_query(termino, metodo):
+            if metodo == 'codigo':
+                return Q(codigo_barras__icontains=termino)
+            elif metodo == 'nombre':
+                return Q(nombre__icontains=termino)
+            else:  # ambos
+                return Q(codigo_barras__icontains=termino) | Q(nombre__icontains=termino)
+        
+        query = construir_query(termino_busqueda, metodo_busqueda)
+        
+        # Buscar en productos por pieza
+        if tipo_busqueda in ['pieza', 'ambos']:
+            productos_pieza = ProductoPorPieza.objects.filter(query).select_related('categoria')[:10]
+            for producto in productos_pieza:
+                productos_encontrados.append({
+                    'id': producto.id,
+                    'nombre': producto.nombre,
+                    'codigo_barras': producto.codigo_barras,
+                    'categoria': producto.categoria.nombre,
+                    'stock': float(producto.stock),
+                    'precio': float(producto.precio),
+                    'tipo': 'pieza'
+                })
+        
+        # Buscar en productos a granel
+        if tipo_busqueda in ['granel', 'ambos']:
+            productos_granel = ProductoAGranel.objects.filter(query).select_related('categoria')[:10]
+            for producto in productos_granel:
+                productos_encontrados.append({
+                    'id': producto.id,
+                    'nombre': producto.nombre,
+                    'codigo_barras': producto.codigo_barras,
+                    'categoria': producto.categoria.nombre,
+                    'stock': float(producto.stock),
+                    'precio_por_kilogramo': float(producto.precio_por_kilogramo),
+                    'tipo': 'granel'
+                })
+        
+        # Limitar resultados para evitar sobrecarga
+        productos_encontrados = productos_encontrados[:10]
+        
+        return JsonResponse({
+            'success': True,
+            'productos': productos_encontrados,
+            'total': len(productos_encontrados)
+        })
+        
+    except Exception as e:
+        return JsonResponse({'success': False, 'message': f'Error en la búsqueda: {str(e)}'})
+
+# Vista para actualizar stock (mantener la existente)
+@login_required
+@require_http_methods(["POST"])
+def ActualizarStockView(request):
+    try:
+        data = json.loads(request.body)
+        producto_id = data.get('producto_id')
+        tipo_producto = data.get('tipo_producto')
+        operacion = data.get('operacion')
+        cantidad = float(data.get('cantidad', 0))
+        stock_final = float(data.get('stock_final', 0))
+        
+        # Validaciones
+        if not producto_id or not tipo_producto or not operacion:
+            return JsonResponse({'success': False, 'error': 'Datos incompletos'})
+        
+        if stock_final < 0:
+            return JsonResponse({'success': False, 'error': 'El stock no puede ser negativo'})
+        
+        # Actualizar según el tipo de producto
+        if tipo_producto == 'pieza':
+            from .models import ProductoPorPieza
+            producto = ProductoPorPieza.objects.get(id=producto_id)
+            stock_anterior = producto.stock
+            producto.stock = stock_final
+            producto.save()
+        elif tipo_producto == 'granel':
+            from .models import ProductoAGranel
+            producto = ProductoAGranel.objects.get(id=producto_id)
+            stock_anterior = producto.stock
+            producto.stock = stock_final
+            producto.save()
+        else:
+            return JsonResponse({'success': False, 'error': 'Tipo de producto inválido'})
+        
+        # Opcional: Registrar el movimiento en un log
+        # LogMovimientoStock.objects.create(
+        #     producto_id=producto_id,
+        #     tipo_producto=tipo_producto,
+        #     operacion=operacion,
+        #     cantidad=cantidad,
+        #     stock_anterior=stock_anterior,
+        #     stock_nuevo=stock_final,
+        #     usuario=request.user,
+        #     fecha=timezone.now()
+        # )
+        
+        return JsonResponse({
+            'success': True, 
+            'message': 'Stock actualizado correctamente',
+            'nuevo_stock': stock_final,
+            'producto_nombre': producto.nombre
+        })
+        
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)})
 
 # @user_is_not_employee
 # def EditarProductosPiezaView(request):

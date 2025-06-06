@@ -12,7 +12,8 @@ urlpatterns = [
     path("ventas/caja/corte", views.corte_caja, name="caja_corte"),
     path("ventas/nueva/", views.NuevaVentaView.as_view(), name="NuevaVenta"),
     path("ventas/<str:numero_orden>/", views.DetallesVenta, name="DetallesVenta"),
-    path("dashboard/productos/", views.productos_view, name="productos"),
+    path('actualizar-stock/', views.ActualizarStockView, name='ActualizarStockView'),
+    path('buscar-producto-rapido/', views.BuscarProductoRapidoView, name='BuscarProductoRapidoView'),
     path(
         "productos/granel/",
         views.AgregarProductoGranel,  # POST para agregar
@@ -54,4 +55,5 @@ urlpatterns = [
     path("dashboard/informes/", views.informes, name="Informes"),
     path("dashboard/proveedores/", views.proveedores, name="Proveedores"),
     path("dashboard/funciones/", views.funciones, name="funciones_proveedores"),
+    path("dashboard/productos/", views.productos_view, name="productos"),
 ]
