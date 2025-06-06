@@ -1,6 +1,123 @@
-{% extends "base.html" %} {% load static %} {% load widget_tweaks %}
-<br />
+{% extends "base.html" %} {% load static %} {% load widget_tweaks %} <br />
 {% block content %}
+<!-- Modal para Búsqueda Rápida de Stock -->
+<div
+  class="modal fade"
+  id="BusquedaRapidaModal"
+  tabindex="-1"
+  aria-labelledby="BusquedaRapidaModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="BusquedaRapidaModalLabel">
+          <i class="fas fa-search"></i> Búsqueda Rápida para Actualizar Stock
+        </h5>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info" role="alert">
+          <i class="fas fa-info-circle"></i>
+          <strong>Busca rápidamente:</strong> Ingresa el código de barras o
+          nombre del producto para actualizar su stock sin buscar en la lista.
+        </div>
+
+        <form id="formBusquedaRapida">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="tipo-busqueda" class="form-label"
+                  >Tipo de Producto</label
+                >
+                <select
+                  class="form-select"
+                  id="tipo-busqueda"
+                  name="tipo_busqueda"
+                  required
+                >
+                  <option value="">Seleccionar tipo...</option>
+                  <option value="pieza">Producto por Pieza</option>
+                  <option value="granel">Producto a Granel</option>
+                  <option value="ambos">Buscar en Ambos</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="metodo-busqueda" class="form-label"
+                  >Buscar por</label
+                >
+                <select
+                  class="form-select"
+                  id="metodo-busqueda"
+                  name="metodo_busqueda"
+                >
+                  <option value="codigo">Código de Barras</option>
+                  <option value="nombre">Nombre del Producto</option>
+                  <option value="ambos">Código o Nombre</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="termino-busqueda" class="form-label"
+              >Término de Búsqueda</label
+            >
+            <div class="input-group">
+              <span class="input-group-text"
+                ><i class="fas fa-search"></i
+              ></span>
+              <input
+                type="text"
+                class="form-control form-control-lg"
+                id="termino-busqueda"
+                name="termino_busqueda"
+                placeholder="Ingresa código de barras o nombre del producto..."
+                autocomplete="off"
+                required
+              />
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                id="limpiar-busqueda"
+              >
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+            <div class="form-text">
+              <i class="fas fa-lightbulb"></i>
+              Tip: Puedes escanear el código de barras directamente en este
+              campo
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg w-100">
+            <i class="fas fa-search"></i> Buscar Producto
+          </button>
+        </form>
+
+        <!-- Spinner de carga -->
+        <div class="text-center mt-3 d-none" id="spinner-busqueda">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Buscando...</span>
+          </div>
+          <p class="mt-2">Buscando producto...</p>
+        </div>
+
+        <!-- Resultados de búsqueda -->
+        <div id="resultados-busqueda" class="mt-4"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Modal para Agregar Producto por Pieza -->
 <div
   class="modal fade"
@@ -29,54 +146,15 @@
             <label for="{{ field.id_for_label }}" class="form-label"
               >{{ field.label }}</label
             >
-            {{ field|add_class:"form-control" }}
-            <!-- Asegúrate de que el campo tenga la clase form-control -->
-            {% if field.help_text %}
+            {{ field|add_class:"form-control" }} {% if field.help_text %}
             <div id="{{ field.id_for_label }}Help" class="form-text">
               {{ field.help_text }}
             </div>
             {% endif %}
           </div>
           {% endfor %}
-
           <button type="submit" class="btn btn-primary">Agregar</button>
         </form>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Modal de Confirmación para Eliminar Producto -->
-<div
-  class="modal fade"
-  id="EliminarProductoModal"
-  tabindex="-1"
-  aria-labelledby="EliminarProductoModalLabel"
-  aria-hidden="true"
->
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="EliminarProductoModalLabel">
-          Eliminar Producto
-        </h5>
-        <button
-          type="button"
-          class="btn-close"
-          data-bs-dismiss="modal"
-          aria-label="Close"
-        ></button>
-      </div>
-      <div class="modal-body">
-        ¿Estás seguro de que deseas eliminar este producto?
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-          Cancelar
-        </button>
-        <button type="button" class="btn btn-danger" id="confirmarEliminar">
-          Eliminar
-        </button>
       </div>
     </div>
   </div>
@@ -110,16 +188,13 @@
             <label for="{{ field.id_for_label }}" class="form-label"
               >{{ field.label }}</label
             >
-            {{ field|add_class:"form-control" }}
-            <!-- Asegúrate de que el campo tenga la clase form-control -->
-            {% if field.help_text %}
+            {{ field|add_class:"form-control" }} {% if field.help_text %}
             <div id="{{ field.id_for_label }}Help" class="form-text">
               {{ field.help_text }}
             </div>
             {% endif %}
           </div>
           {% endfor %}
-
           <button type="submit" class="btn btn-primary">Agregar</button>
         </form>
       </div>
@@ -127,21 +202,19 @@
   </div>
 </div>
 
-{% comment %}
-<!-- Modal para Editar Producto a Granel -->
+<!-- Modal para Actualizar Stock -->
 <div
   class="modal fade"
-  id="EditarProductoGranelModal"
+  id="ActualizarStockModal"
   tabindex="-1"
-  role="dialog"
-  aria-labelledby="EditarProductoModalLabel"
+  aria-labelledby="ActualizarStockModalLabel"
   aria-hidden="true"
 >
-  <div class="modal-dialog" role="document">
+  <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="EditarProductoModalLabel">
-          Editar Producto
+        <h5 class="modal-title" id="ActualizarStockModalLabel">
+          <i class="fas fa-sync-alt"></i> Actualizar Stock
         </h5>
         <button
           type="button"
@@ -150,112 +223,162 @@
           aria-label="Close"
         ></button>
       </div>
-      <form
-        id="formEditarProducto"
-        method="POST"
-        action="{% url 'EditarProductoGranel' id=editar_producto_id %}"
-      >
-        {% csrf_token %}
-        <div class="modal-body">
-          <input type="hidden" id="editar_producto_id" name="data-nombre" />
-          <div class="form-group">
-            <label for="editar-nombre">Nombre</label>
-            <input
-              type="text"
-              class="form-control"
-              id="editar-nombre"
-              name="data-nombre"
-              required
-            />
-          </div>
-          <div class="form-group">
-            <label for="editar-codigo-barras">Código de Barras</label>
-            <input
-              type="text"
-              class="form-control"
-              id="editar-codigo-barras"
-              name="codigo_barras"
-              required
-            />
-          </div>
-          <div class="form-group">
-            <label for="editar-categorias">Categorías</label>
-            <select
-              multiple
-              class="form-select"
-              id="editar-categorias"
-              name="categorias"
-            >
-              {% for categoria in categorias %}
-              <option value="{{ categoria.id }}">{{ categoria.nombre }}</option>
-              {% endfor %}
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="editar-subcategorias">Subcategorías</label>
-            <select
-              multiple
-              class="form-select"
-              id="editar-subcategorias"
-              name="subcategorias"
-            >
-              {% for subcategoria in subcategorias %}
-              <option value="{{ subcategoria.id }}">
-                {{ subcategoria.nombre }}
-              </option>
-              {% endfor %}
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="editar-stock">Stock</label>
-            <input
-              type="number"
-              class="form-control"
-              id="editar-stock"
-              name="stock"
-              step="0.01"
-              required
-            />
-          </div>
-          <div class="form-group">
-            <label for="editar-precio">Precio</label>
-            <input
-              type="number"
-              class="form-control"
-              id="editar-precio"
-              name="precio"
-              step="0.01"
-              required
-            />
-          </div>
+      <div class="modal-body">
+        <div class="alert alert-info" role="alert">
+          <strong>Producto:</strong> <span id="producto-nombre"></span><br />
+          <strong>Código:</strong> <span id="producto-codigo"></span><br />
+          <strong>Stock actual:</strong> <span id="stock-actual"></span>
         </div>
-        <div class="modal-footer">
-          <button
-            type="button"
-            class="btn btn-secondary"
-            data-bs-dismiss="modal"
+
+        <form id="formActualizarStock">
+          {% csrf_token %}
+          <input type="hidden" id="producto-id" name="producto_id" />
+          <input type="hidden" id="tipo-producto" name="tipo_producto" />
+
+          <div class="mb-3">
+            <label for="operacion" class="form-label">Tipo de operación</label>
+            <select
+              class="form-select"
+              id="operacion"
+              name="operacion"
+              required
+            >
+              <option value="set">Establecer cantidad exacta</option>
+              <option value="add">Agregar al stock actual</option>
+              <option value="subtract">Restar del stock actual</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label for="cantidad" class="form-label" id="cantidad-label"
+              >Nueva cantidad</label
+            >
+            <input
+              type="number"
+              class="form-control"
+              id="cantidad"
+              name="cantidad"
+              step="0.01"
+              min="0"
+              required
+            />
+            <div class="form-text" id="cantidad-help">Ingresa la cantidad</div>
+          </div>
+
+          <!-- Vista previa del resultado -->
+          <div
+            class="alert alert-secondary d-none"
+            id="vista-previa"
+            role="alert"
           >
-            Cerrar
-          </button>
-          <button type="submit" class="btn btn-primary">Guardar Cambios</button>
-        </div>
-      </form>
+            <strong>Stock resultante:</strong>
+            <span id="stock-resultante"></span>
+          </div>
+
+          <!-- Alerta para stock negativo -->
+          <div
+            class="alert alert-danger d-none"
+            id="alerta-negativo"
+            role="alert"
+          >
+            <i class="fas fa-exclamation-triangle"></i> El stock no puede ser
+            negativo
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          id="confirmarActualizarStock"
+        >
+          <i class="fas fa-save"></i> Actualizar Stock
+        </button>
+      </div>
     </div>
   </div>
 </div>
-{% endcomment %}
 
+<!-- Modal de Confirmación para Eliminar Producto -->
+<div
+  class="modal fade"
+  id="EliminarProductoModal"
+  tabindex="-1"
+  aria-labelledby="EliminarProductoModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="EliminarProductoModalLabel">
+          <i class="fas fa-trash"></i> Eliminar Producto
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-warning" role="alert">
+          <i class="fas fa-exclamation-triangle"></i>
+          ¿Estás seguro de que deseas eliminar el producto
+          <strong id="producto-eliminar-nombre"></strong>? <br /><small
+            >Esta acción no se puede deshacer.</small
+          >
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancelar
+        </button>
+        <button type="button" class="btn btn-danger" id="confirmarEliminar">
+          <i class="fas fa-trash"></i> Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Header -->
 <section
   class="quick-links text-center"
   style="align: center; overflow-y: auto; max-height: 80vh"
 >
   <h2 class="text-center">Productos <i class="fas fa-boxes"></i></h2>
 </section>
-<a class="btn btn-outline-dark" href="{% url 'dashboard' %}" role="button"
-  ><i class="fas fa-chevron-left"></i> Volver</a
->
-<br />
-<br />
+
+<a class="btn btn-outline-dark" href="{% url 'dashboard' %}" role="button">
+  <i class="fas fa-chevron-left"></i> Volver
+</a>
+<br /><br />
+
+<!-- Botón de Búsqueda Rápida (Destacado) -->
+<div class="row mb-4">
+  <div class="col-12 text-center">
+    <button
+      type="button"
+      class="btn btn-warning btn-lg shadow-lg"
+      data-bs-toggle="modal"
+      data-bs-target="#BusquedaRapidaModal"
+    >
+      <i class="fas fa-bolt"></i> Actualización Rápida de Stock
+      <i class="fas fa-search ms-2"></i>
+    </button>
+    <br />
+    <small class="text-muted">
+      <i class="fas fa-info-circle"></i>
+      Busca productos por código de barras o nombre para actualizar stock
+      rápidamente
+    </small>
+  </div>
+</div>
+
+<!-- Botones de acción existentes -->
 <div class="row align-items-start">
   <div class="container text-center">
     <div class="row justify-content-around">
@@ -286,7 +409,7 @@
 </div>
 <br />
 
-<!-- Sección de lista de productos -->
+<!-- Tabla de productos -->
 <div class="card card-body">
   <div
     class="quick-links"
@@ -298,7 +421,7 @@
       max-height: 77vh;
     "
   >
-    <table class="table">
+    <table class="table table-hover">
       <thead class="table-dark">
         <tr>
           <th>Nombre</th>
@@ -306,77 +429,110 @@
           <th>Categoría</th>
           <th>Cantidades</th>
           <th>Precio Unitario</th>
-          <th>Opciones</th>
+          <th class="text-center">Opciones</th>
         </tr>
       </thead>
       <tbody>
         {% for producto in productos_por_pieza %}
         <tr>
-          <td>{{ producto.nombre }}</td>
-          <td>{{ producto.codigo_barras }}</td>
-          <td>{{ producto.categoria.nombre }}</td>
-          <td>{{ producto.stock }} pzs</td>
-          <td>$ {{ producto.precio }}</td>
           <td>
-            {% comment %}
-            <button
-              type="button"
-              class="btn btn-outline-dark btn-sm"
-              data-bs-toggle="modal"
-              data-bs-target="#EditarProductoGranelModal"
-              data-id="{{ producto.id }}"
-              data-nombre="{{ producto.nombre }}"
-              data-categoria="{{ producto.categoria.nombre }}"
-              data-subcategoria="{{ producto.subcategoria.nombre }}"
-              data-codigo-barras="{{ producto.codigo_barras }}"
-              data-descripcion="{{ producto.descripcion }}"
-              data-stock="{{ producto.stock }}"
-              data-precio="{{ producto.precio_por_kilogramo }}"
+            <strong>{{ producto.nombre }}</strong>
+          </td>
+          <td>
+            <code>{{ producto.codigo_barras }}</code>
+          </td>
+          <td>
+            <span class="badge bg-secondary"
+              >{{ producto.categoria.nombre }}</span
             >
-              <i class="fas fa-edit"></i>
-            </button>
-            {% endcomment %}
-            <button
-              onclick="eliminarProducto(this)"
-              class="btn btn-outline-dark btn-sm"
-              data-toggle="modal"
-              data-target="#EliminarProductoModal"
-              data-id="{{ producto.id }}"
-              data-tipo="pieza"
+          </td>
+          <td>
+            <span
+              class="{% if producto.stock < 10 %}text-danger fw-bold{% endif %}"
             >
-              <i class="fas fa-trash"></i>
-            </button>
+              {{ producto.stock }} pzs
+            </span>
+            {% if producto.stock < 10 %}
+            <i
+              class="fas fa-exclamation-triangle text-warning"
+              title="Stock bajo"
+            ></i>
+            {% endif %}
+          </td>
+          <td>$ {{ producto.precio }}</td>
+          <td class="text-center">
+            <div class="btn-group" role="group">
+              <button
+                type="button"
+                class="btn btn-outline-primary btn-sm"
+                onclick="abrirModalActualizarStock({{ producto.id }}, '{{ producto.nombre|escapejs }}', '{{ producto.codigo_barras|escapejs }}', {{ producto.stock }}, 'pieza')"
+                title="Actualizar Stock"
+              >
+                <i class="fas fa-sync-alt"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-danger btn-sm"
+                onclick="eliminarProducto(this)"
+                data-id="{{ producto.id }}"
+                data-tipo="pieza"
+                data-nombre="{{ producto.nombre|escapejs }}"
+                title="Eliminar Producto"
+              >
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
           </td>
         </tr>
         {% endfor %} {% for producto in productos_a_granel %}
         <tr>
-          <td>{{ producto.nombre }}</td>
-          <td>{{ producto.codigo_barras }}</td>
-          <td>{{ producto.categoria.nombre }}</td>
-          <td>{{ producto.stock }} kgs</td>
-          <td>$ {{ producto.precio_por_kilogramo }}</td>
           <td>
-            {% comment %}
-            <button
-              type="button"
-              class="btn btn-outline-dark btn-sm"
-              data-bs-toggle="modal"
-              data-bs-target="#EditarProductoGranelModal"
-              onclick="abrirModalEditarProducto('{{ producto.id }}', '{{ producto.nombre|escapejs }}', '{{ producto.codigo_barras|escapejs }}', '{{ producto.categoria.nombre|escapejs }}', '{{ producto.stock }}', '{{ producto.precio_por_kilogramo }}')"
+            <strong>{{ producto.nombre }}</strong>
+          </td>
+          <td>
+            <code>{{ producto.codigo_barras }}</code>
+          </td>
+          <td>
+            <span class="badge bg-secondary"
+              >{{ producto.categoria.nombre }}</span
             >
-              <i class="fas fa-edit"></i>
-            </button>
-            {% endcomment %}
-            <button
-              onclick="eliminarProducto(this)"
-              class="btn btn-outline-dark btn-sm"
-              data-toggle="modal"
-              data-target="#EliminarProductoGranelModal"
-              data-id="{{ producto.id }}"
-              data-tipo="granel"
+          </td>
+          <td>
+            <span
+              class="{% if producto.stock < 5 %}text-danger fw-bold{% endif %}"
             >
-              <i class="fas fa-trash"></i>
-            </button>
+              {{ producto.stock }} kgs
+            </span>
+            {% if producto.stock < 5 %}
+            <i
+              class="fas fa-exclamation-triangle text-warning"
+              title="Stock bajo"
+            ></i>
+            {% endif %}
+          </td>
+          <td>$ {{ producto.precio_por_kilogramo }}/kg</td>
+          <td class="text-center">
+            <div class="btn-group" role="group">
+              <button
+                type="button"
+                class="btn btn-outline-primary btn-sm"
+                onclick="abrirModalActualizarStock({{ producto.id }}, '{{ producto.nombre|escapejs }}', '{{ producto.codigo_barras|escapejs }}', {{ producto.stock }}, 'granel')"
+                title="Actualizar Stock"
+              >
+                <i class="fas fa-sync-alt"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-danger btn-sm"
+                onclick="eliminarProducto(this)"
+                data-id="{{ producto.id }}"
+                data-tipo="granel"
+                data-nombre="{{ producto.nombre|escapejs }}"
+                title="Eliminar Producto"
+              >
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
           </td>
         </tr>
         {% endfor %}
@@ -384,27 +540,375 @@
     </table>
   </div>
 </div>
-<br />
-<script>
-  let productoId; // Variable para almacenar el ID del producto a eliminar
-  let tipoProducto; // Variable para almacenar el tipo de producto
 
+<br />
+
+<!-- JavaScript -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+  // Variables globales
+  let productoId;
+  let tipoProducto;
+  let stockActual;
+  let nombreProducto;
+  let codigoProducto;
+
+  // Función para limpiar búsqueda
+  document
+    .getElementById("limpiar-busqueda")
+    .addEventListener("click", function () {
+      document.getElementById("termino-busqueda").value = "";
+      document.getElementById("resultados-busqueda").innerHTML = "";
+      document.getElementById("termino-busqueda").focus();
+    });
+
+  // Función para buscar producto
+  document
+    .getElementById("formBusquedaRapida")
+    .addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const tipoBusqueda = document.getElementById("tipo-busqueda").value;
+      const metodoBusqueda = document.getElementById("metodo-busqueda").value;
+      const terminoBusqueda = document
+        .getElementById("termino-busqueda")
+        .value.trim();
+
+      if (!tipoBusqueda || !terminoBusqueda) {
+        alert("Por favor completa todos los campos de búsqueda");
+        return;
+      }
+
+      // Mostrar spinner
+      document.getElementById("spinner-busqueda").classList.remove("d-none");
+      document.getElementById("resultados-busqueda").innerHTML = "";
+
+      // Hacer petición AJAX
+      fetch("{% url 'BuscarProductoRapidoView' %}", {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]")
+            .value,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          tipo_busqueda: tipoBusqueda,
+          metodo_busqueda: metodoBusqueda,
+          termino_busqueda: terminoBusqueda,
+        }),
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          // Ocultar spinner
+          document.getElementById("spinner-busqueda").classList.add("d-none");
+
+          if (data.success) {
+            mostrarResultadosBusqueda(data.productos);
+          } else {
+            mostrarSinResultados(data.message || "No se encontraron productos");
+          }
+        })
+        .catch((error) => {
+          document.getElementById("spinner-busqueda").classList.add("d-none");
+          console.error("Error:", error);
+          alert("Error al buscar el producto");
+        });
+    });
+
+  // Función para mostrar resultados de búsqueda
+  function mostrarResultadosBusqueda(productos) {
+    const contenedor = document.getElementById("resultados-busqueda");
+
+    if (productos.length === 0) {
+      mostrarSinResultados("No se encontraron productos con ese criterio");
+      return;
+    }
+
+    let html = '<div class="alert alert-success" role="alert">';
+    html += `<i class="fas fa-check-circle"></i> Se encontraron ${productos.length} producto(s)`;
+    html += "</div>";
+
+    productos.forEach((producto) => {
+      const unidad = producto.tipo === "pieza" ? "pzs" : "kgs";
+      const precio =
+        producto.tipo === "pieza"
+          ? producto.precio
+          : producto.precio_por_kilogramo;
+      const stockClass =
+        (producto.tipo === "pieza" && producto.stock < 10) ||
+        (producto.tipo === "granel" && producto.stock < 5)
+          ? "text-danger fw-bold"
+          : "";
+
+      html += `
+        <div class="card mb-2">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h6 class="card-title mb-1">
+                            <strong>${producto.nombre}</strong>
+                            <span class="badge bg-info ms-2">${
+                              producto.tipo === "pieza"
+                                ? "Por Pieza"
+                                : "A Granel"
+                            }</span>
+                        </h6>
+                        <p class="card-text mb-1">
+                            <small class="text-muted">
+                                <strong>Código:</strong> <code>${
+                                  producto.codigo_barras
+                                }</code> | 
+                                <strong>Categoría:</strong> ${
+                                  producto.categoria
+                                } | 
+                                <strong>Stock:</strong> <span class="${stockClass}">${
+        producto.stock
+      } ${unidad}</span> |
+                                <strong>Precio:</strong> $${precio}${
+        producto.tipo === "granel" ? "/kg" : ""
+      }
+                            </small>
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <button type="button" 
+                                class="btn btn-primary btn-sm"
+                                onclick="abrirModalActualizarStockDesdeBusqueda(${
+                                  producto.id
+                                }, '${producto.nombre.replace(
+        /'/g,
+        "\\'"
+      )}', '${producto.codigo_barras}', ${producto.stock}, '${producto.tipo}')">
+                            <i class="fas fa-sync-alt"></i> Actualizar Stock
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    });
+
+    contenedor.innerHTML = html;
+  }
+
+  // Función para mostrar mensaje sin resultados
+  function mostrarSinResultados(mensaje) {
+    const contenedor = document.getElementById("resultados-busqueda");
+    contenedor.innerHTML = `
+        <div class="alert alert-warning" role="alert">
+            <i class="fas fa-search"></i> ${mensaje}
+            <br><small>Intenta con otro término de búsqueda o verifica el tipo de producto.</small>
+        </div>`;
+  }
+
+  // Función para abrir modal desde búsqueda rápida
+  function abrirModalActualizarStockDesdeBusqueda(
+    id,
+    nombre,
+    codigo,
+    stock,
+    tipo
+  ) {
+    // Cerrar modal de búsqueda
+    $("#BusquedaRapidaModal").modal("hide");
+
+    // Esperar a que se cierre completamente antes de abrir el otro
+    setTimeout(() => {
+      abrirModalActualizarStock(id, nombre, codigo, stock, tipo);
+    }, 300);
+  }
+
+  // Función para abrir modal de actualizar stock (actualizada)
+  function abrirModalActualizarStock(id, nombre, codigo, stock, tipo) {
+    productoId = id;
+    nombreProducto = nombre;
+    codigoProducto = codigo;
+    stockActual = parseFloat(stock);
+    tipoProducto = tipo;
+
+    // Actualizar información en el modal
+    document.getElementById("producto-id").value = id;
+    document.getElementById("tipo-producto").value = tipo;
+    document.getElementById("producto-nombre").textContent = nombre;
+    document.getElementById("producto-codigo").textContent = codigo;
+    document.getElementById("stock-actual").textContent =
+      stock + (tipo === "pieza" ? " pzs" : " kgs");
+
+    // Resetear formulario
+    document.getElementById("operacion").value = "set";
+    document.getElementById("cantidad").value = "";
+    document.getElementById("vista-previa").classList.add("d-none");
+    document.getElementById("alerta-negativo").classList.add("d-none");
+
+    // Actualizar labels
+    actualizarLabels();
+
+    // Mostrar modal
+    $("#ActualizarStockModal").modal("show");
+  }
+
+  // Función para actualizar labels según la operación
+  function actualizarLabels() {
+    const operacion = document.getElementById("operacion").value;
+    const cantidadLabel = document.getElementById("cantidad-label");
+    const cantidadHelp = document.getElementById("cantidad-help");
+    const unidad = tipoProducto === "pieza" ? "piezas" : "kg";
+
+    switch (operacion) {
+      case "set":
+        cantidadLabel.textContent = "Nueva cantidad";
+        cantidadHelp.textContent = `Ingresa la cantidad en ${unidad}`;
+        break;
+      case "add":
+        cantidadLabel.textContent = "Cantidad a agregar";
+        cantidadHelp.textContent = `Cantidad que se sumará al stock actual (${unidad})`;
+        break;
+      case "subtract":
+        cantidadLabel.textContent = "Cantidad a restar";
+        cantidadHelp.textContent = `Cantidad que se restará del stock actual (${unidad})`;
+        break;
+    }
+  }
+
+  // Función para calcular y mostrar vista previa
+  function calcularVistaPrevia() {
+    const operacion = document.getElementById("operacion").value;
+    const cantidad = parseFloat(document.getElementById("cantidad").value);
+    const vistaPrevia = document.getElementById("vista-previa");
+    const stockResultante = document.getElementById("stock-resultante");
+    const alertaNegativo = document.getElementById("alerta-negativo");
+    const unidad = tipoProducto === "pieza" ? " pzs" : " kgs";
+
+    if (isNaN(cantidad) || cantidad < 0) {
+      vistaPrevia.classList.add("d-none");
+      alertaNegativo.classList.add("d-none");
+      return;
+    }
+
+    let resultado;
+    switch (operacion) {
+      case "set":
+        resultado = cantidad;
+        break;
+      case "add":
+        resultado = stockActual + cantidad;
+        break;
+      case "subtract":
+        resultado = stockActual - cantidad;
+        break;
+    }
+
+    if (resultado < 0) {
+      vistaPrevia.classList.add("d-none");
+      alertaNegativo.classList.remove("d-none");
+      document.getElementById("confirmarActualizarStock").disabled = true;
+    } else {
+      vistaPrevia.classList.remove("d-none");
+      alertaNegativo.classList.add("d-none");
+      stockResultante.textContent = resultado.toFixed(2) + unidad;
+      document.getElementById("confirmarActualizarStock").disabled = false;
+    }
+  }
+
+  // Event listeners
+  document.getElementById("operacion").addEventListener("change", function () {
+    actualizarLabels();
+    calcularVistaPrevia();
+  });
+
+  document
+    .getElementById("cantidad")
+    .addEventListener("input", calcularVistaPrevia);
+
+  // Función para confirmar actualización de stock
+  document
+    .getElementById("confirmarActualizarStock")
+    .addEventListener("click", function () {
+      const operacion = document.getElementById("operacion").value;
+      const cantidad = parseFloat(document.getElementById("cantidad").value);
+
+      if (isNaN(cantidad) || cantidad < 0) {
+        alert("Por favor ingresa una cantidad válida");
+        return;
+      }
+
+      // Calcular stock final
+      let stockFinal;
+      switch (operacion) {
+        case "set":
+          stockFinal = cantidad;
+          break;
+        case "add":
+          stockFinal = stockActual + cantidad;
+          break;
+        case "subtract":
+          stockFinal = stockActual - cantidad;
+          break;
+      }
+
+      if (stockFinal < 0) {
+        alert("El stock no puede ser negativo");
+        return;
+      }
+
+      // Hacer petición AJAX
+      fetch("{% url 'ActualizarStockView' %}", {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]")
+            .value,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          producto_id: productoId,
+          tipo_producto: tipoProducto,
+          operacion: operacion,
+          cantidad: cantidad,
+          stock_final: stockFinal,
+        }),
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.success) {
+            // Mostrar mensaje de éxito
+            alert(
+              `Stock actualizado correctamente.\nProducto: ${nombreProducto}\nNuevo stock: ${stockFinal.toFixed(
+                2
+              )} ${tipoProducto === "pieza" ? "pzs" : "kgs"}`
+            );
+            // Cerrar modal y recargar página
+            $("#ActualizarStockModal").modal("hide");
+            location.reload();
+          } else {
+            alert(
+              "Error al actualizar el stock: " +
+                (data.error || "Error desconocido")
+            );
+          }
+        })
+        .catch((error) => {
+          console.error("Error:", error);
+          alert("Error al actualizar el stock");
+        });
+    });
+
+  // Función para eliminar producto (tu código original mejorado)
   function eliminarProducto(button) {
-    // Obtener el ID y tipo del producto desde el botón
     productoId = button.getAttribute("data-id");
     tipoProducto = button.getAttribute("data-tipo");
-    // Mostrar el modal de confirmación
+    const nombreProducto = button.getAttribute("data-nombre");
+
+    document.getElementById("producto-eliminar-nombre").textContent =
+      nombreProducto;
     $("#EliminarProductoModal").modal("show");
   }
 
   document
     .getElementById("confirmarEliminar")
     .addEventListener("click", function () {
-      // Hacer una solicitud POST para eliminar el producto
       fetch("{% url 'BorrarProductoview' %}", {
         method: "POST",
         headers: {
-          "X-CSRFToken": "{{ csrf_token }}", // Asegúrate de incluir el token CSRF
+          "X-CSRFToken": "{{ csrf_token }}",
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -414,16 +918,39 @@
       })
         .then((response) => {
           if (response.ok) {
-            // Si la eliminación fue exitosa, recargar la página
-            location.reload(); // Recargar la página
+            alert("Producto eliminado correctamente");
+            location.reload();
           } else {
             alert("Error al eliminar el producto.");
           }
         })
         .catch((error) => {
           console.error("Error:", error);
+          alert("Error al eliminar el producto");
         });
     });
+
+  // Auto-focus en el campo de búsqueda cuando se abre el modal
+  $("#BusquedaRapidaModal").on("shown.bs.modal", function () {
+    $("#termino-busqueda").focus();
+  });
+
+  // Permitir búsqueda con Enter en el campo de texto
+  document
+    .getElementById("termino-busqueda")
+    .addEventListener("keypress", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document
+          .getElementById("formBusquedaRapida")
+          .dispatchEvent(new Event("submit"));
+      }
+    });
+
+  // Mostrar tooltips de Bootstrap
+  $(function () {
+    $('[data-bs-toggle="tooltip"]').tooltip();
+  });
 </script>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 {% endblock %}
