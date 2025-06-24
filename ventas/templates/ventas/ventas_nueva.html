@@ -665,16 +665,32 @@
   // Manejar la respuesta de búsqueda de productos
   function handleProductSearch(data) {
     if (data.encontrado) {
-      if (data.producto.tipo === "pieza") {
-        addToCartUnit(
-          data.producto.id,
-          data.producto.codigo_barras,
-          data.producto.nombre,
-          data.producto.precio
-        );
-      } else if (data.producto.tipo === "granel") {
-        showGranelModal(data.producto);
+      if (data.productos.length === 0) {
+        Swal.fire({
+          icon: "error",
+          title: "",
+          text: "No se encontraron productos.",
+        });
+        return;
+      } else if (data.productos.length > 1) {
+        Swal.fire({
+          icon: "info",
+          title: "",
+          text: "Se encontraron varios productos. Por favor, refine su búsqueda.",
+        });
+        return;
       }
+      if (data.productos[0].tipo === "pieza") {
+        addToCartUnit(
+          data.productos[0].id,
+          data.productos[0].codigo_barras,
+          data.productos[0].nombre,
+          data.productos[0].precio
+        );
+      } else if (data.productos[0].tipo === "granel") {
+        showGranelModal(data.productos[0]);
+      }
+
       $("#search").val(""); // Limpiar el campo de búsqueda
     } else {
       Swal.fire({
