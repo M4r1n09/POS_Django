@@ -264,11 +264,11 @@
             </tr>
           </thead>
           <tbody class="table-group-divider">
+            {% for categoria in categorias %}
             <tr>
-              {% for categoria in categorias %}
               <th scope="row">{{categoria}}</th>
-              {% endfor %}
             </tr>
+            {% endfor %}
           </tbody>
         </table>
       </div>
@@ -320,20 +320,33 @@
 </div>
 
 <!-- Script para manejar el envío del formulario -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+<script src="{% static "sweetalert2/dist/sweetalert2.all.min.js" %}"></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-    // Seleccionar todos los botones de guardar
-    const botonesGuardar = document.querySelectorAll(".btn-guardar");
+    // Seleccionar todos los formularios dentro de modales
+    const forms = document.querySelectorAll(".entity-form");
+    
+    // Prevenir envío tradicional en todos los formularios
+    forms.forEach(function(form) {
+      form.addEventListener("submit", function(e) {
+        e.preventDefault(); // Esto evita el envío tradicional
+        
+        // Simular click en el botón de guardar correspondiente
+        const formId = this.id;
+        const btnGuardar = document.querySelector(`button[data-form-id="${formId}"]`);
+        if(btnGuardar) {
+          btnGuardar.click();
+        }
+      });
+    });
 
-    // Añadir evento click a cada botón
-    botonesGuardar.forEach(function (boton) {
-      boton.addEventListener("click", function () {
-        // Obtener el ID del formulario desde el atributo data-form-id
+    // Manejo del botón guardar (tu código actual)
+    const botonesGuardar = document.querySelectorAll(".btn-guardar");
+    botonesGuardar.forEach(function(boton) {
+      boton.addEventListener("click", function() {
         const formId = this.getAttribute("data-form-id");
         const formulario = document.getElementById(formId);
         const entityType = formulario.getAttribute("data-entity-type");
-
         const formData = new FormData(formulario);
 
         Swal.fire({
@@ -353,38 +366,43 @@
             "X-Requested-With": "XMLHttpRequest",
           },
         })
-          .then((response) => response.json())
-          .then((data) => {
-            if (data.success) {
-              Swal.fire({
-                icon: "success",
-                title: "¡Éxito!",
-                text: data.success,
-              });
-              formulario.reset();
-              const modal = bootstrap.Modal.getInstance(
-                document.getElementById(entityType)
-              );
-              modal.hide();
-            } else if (data.error) {
-              Swal.fire({
-                icon: "error",
-                title: "Error",
-                text: data.error,
-              });
-            }
-          })
-          .catch((error) => {
-            console.error("Error:", error);
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.success) {
+            formulario.reset();
+            const modal = bootstrap.Modal.getInstance(
+              document.getElementById(entityType)
+            );
+            modal.hide();
+            Swal.fire({
+              icon: "success",
+              title: "¡Éxito!",
+              text: data.success,
+              confirmButtonText: "Aceptar",
+              preConfirm: () => {
+                location.reload();
+              },
+            });
+          } else if (data.error) {
             Swal.fire({
               icon: "error",
               title: "Error",
-              text: "Ocurrió un error al procesar la solicitud.",
+              text: data.error,
             });
+          }
+        })
+        .catch((error) => {
+          console.error("Error:", error);
+          Swal.fire({
+            icon: "error",
+            title: "Error",
+            text: "Ocurrió un error al procesar la solicitud.",
           });
+        });
       });
     });
   });
 </script>
+
 
 {% endblock %}
