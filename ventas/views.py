@@ -518,15 +518,19 @@ def user_login(request):
     return render(request, "autorizacion/login.html")
 
 
-def user_logout(request):
-    today = timezone.now().date()
-    caja = Caja.objects.filter(fecha_apertura__date=today, usuario=request.user, fecha_cierre=None).first()
-    
+def user_logout(request): 
+    today = _today()
+    caja = Caja.objects.filter(fecha_apertura__date=today, usuario=request.user, activa=True).first()
     if caja:
         return redirect("caja_corte")
     
     logout(request)
     return redirect("login")
+
+def _today():
+    mexico_tz = pytz.timezone(settings.TIME_ZONE)
+    today = datetime.now(mexico_tz).date()
+    return today
 
 
 def register(request):
@@ -708,11 +712,11 @@ def apertura_caja(request):
     if request.method == "POST":
         accion = request.POST.get("action")
         if accion == "aperturar":
-            today = timezone.now().date()
+            today = _today()
             caja = Caja.objects.filter(
                 fecha_apertura__date=today,
                 usuario=request.user,
-                fecha_cierre=None,
+                activa=False,
             ).first()
 
             if caja:
@@ -742,11 +746,11 @@ def corte_caja(request):
     if request.method == "POST":
         accion = request.POST.get("action")
         if accion == "corte":
-            today = timezone.now().date()
+            today = _today()
             caja = Caja.objects.filter(
                 fecha_apertura__date=today,
                 usuario=request.user,
-                fecha_cierre=None,
+                activa=True,
             ).first()
 
             if not caja:
