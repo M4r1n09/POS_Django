@@ -150,7 +150,7 @@ class ReporteVentas:
             ).aggregate(total=Sum("total"))["total"]
             or 0
         )
-        return total_ventas_mes
+        return round(total_ventas_mes, 2)
 
     def ventas_por_semana(self):
         inicio_de_la_semana, fin_de_la_semana = self._obtener_fechas_semana()
@@ -160,7 +160,7 @@ class ReporteVentas:
             ).aggregate(total=Sum("total"))["total"]
             or 0
         )
-        return total_ventas
+        return round(total_ventas, 2)
 
     def ventas_mes_por_semana(self):
         inicio_del_mes, fin_del_mes = self._obtener_fechas_mes()
@@ -198,7 +198,7 @@ class ReporteVentas:
             ).aggregate(total=Sum("total"))["total"]
             or 0
         )
-        return suma_ventas_dia
+        return round(suma_ventas_dia, 2)
 
     def productos_mas_vendidos(self):
         """
@@ -217,7 +217,7 @@ class ReporteVentas:
             productos.append(
                 {
                     "producto": producto.nombre,
-                    "cantidad": item["cantidad_total"],
+                    "cantidad": round(item["cantidad_total"], 2),
                 }
             )
         return productos

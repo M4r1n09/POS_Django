@@ -5,7 +5,7 @@
 <div class="container-fluid">
   <div class="row">
     <!-- Área Principal de Productos -->
-    <div class="col-md-9 p-3">
+    <div class="col-md-8 p-4">
       <!-- Modal para confirmar el pago -->
       <div
         class="modal fade"
@@ -344,10 +344,10 @@
     </div>
 
     <!-- Panel del Carrito -->
-    <div class="col-md-3 bg-white border-start full-height">
+    <div class="col-md-4 bg-white border-start full-height">
       <div class="sticky-top">
         <div
-          class="border-bottom p-3 d-flex align-items-center justify-content-between"
+          class="border-bottom p-4 d-flex align-items-center justify-content-between"
         >
           <div><i class="fas fa-print"></i></div>
           <div class="text-center flex-grow-1 mx-2">
@@ -357,7 +357,7 @@
         </div>
 
         <!-- productos -->
-        <div class="content p-3">
+        <div class="content p-4">
           <div class="quick-links">
             <table class="table table-borderless" id="cart-table">
               <tbody>
@@ -597,7 +597,6 @@
         // Determinar el método de búsqueda
         const isNumber = !isNaN(searchTerm);
         const searchMethod = isNumber ? "codigo" : "nombre"; // Cambié el nombre a "codigo" para mayor claridad
-
         const url = "{% url 'SearchProductView' %}";
 
         fetch(url, {
@@ -609,7 +608,7 @@
           body: JSON.stringify({
             termino_busqueda: searchTerm, // Asignar el término de búsqueda
             metodo_busqueda: searchMethod, // Método de búsqueda
-            tipo_busqueda: isNumber ? "pieza" : "granel", // Asignar tipo de búsqueda
+            tipo_busqueda: null,
           }),
         })
           .then((response) => {
@@ -622,45 +621,6 @@
       }
     }
   });
-
-  // Función para buscar en las listas locales
-  function buscarEnListasLocales(searchTerm) {
-    // Asumiendo que tienes estas variables disponibles globalmente
-    const productos_pieza = window.productos_pieza || [];
-    const productos_granel = window.productos_granel || [];
-
-    // Buscar en productos_pieza
-    const encontradoPieza = productos_pieza.find(
-      (producto) =>
-        producto.codigo_barras === searchTerm ||
-        producto.nombre.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-
-    if (encontradoPieza) {
-      return {
-        ...encontradoPieza,
-        tipo: "pieza",
-        origen: "local",
-      };
-    }
-
-    // Buscar en productos_granel
-    const encontradoGranel = productos_granel.find(
-      (producto) =>
-        producto.codigo_barras === searchTerm ||
-        producto.nombre.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-
-    if (encontradoGranel) {
-      return {
-        ...encontradoGranel,
-        tipo: "granel",
-        origen: "local",
-      };
-    }
-
-    return null;
-  }
 
   // Manejar la respuesta de búsqueda de productos
   function handleProductSearch(data) {
@@ -722,6 +682,7 @@
       let gramos, precio;
       if (gramosInput) {
         gramos = parseFloat(gramosInput);
+        alert("gramos: " + gramos);
         if (parseFloat(product.stock) < gramos / 1000) {
           Swal.fire({
             icon: "error",
@@ -730,7 +691,10 @@
           });
           return;
         }
-        precio = (gramos / 1000) * product.precio_por_kilogramo;
+        console.log("producto: ", product);
+        console.log("producto.precio: ", product.precio);
+        precio = (gramos / 1000) * product.precio;
+        alert("precio: " + precio);
         Swal.fire({
           icon: "info",
           title: "Cálculo",
@@ -738,7 +702,7 @@
         });
       } else if (precioInput) {
         precio = parseFloat(precioInput);
-        gramos = (precio / product.precio_por_kilogramo) * 1000;
+        gramos = (precio / product.precio) * 1000;
         if (parseFloat(product.stock) < gramos / 1000) {
           Swal.fire({
             icon: "error",
@@ -765,9 +729,9 @@
         product.id,
         product.codigo_barras,
         product.nombre,
-        precioInput ? precio : product.precio_por_kilogramo,
+        precioInput ? precio : product.precio,
         gramos,
-        product.precio_por_kilogramo
+        product.precio
       );
       $("#gramosInput, #precioInput").val(""); // Limpiar los campos
       Calcular.hide();

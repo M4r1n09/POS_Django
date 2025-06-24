@@ -370,7 +370,6 @@ def SearchProduct(request):
 
     if request.method == 'POST':
         data = json.loads(request.body)
-        
         # Extraer tipo de búsqueda y término
         tipo_busqueda = data.get("tipo_busqueda")
         metodo_busqueda = data.get("metodo_busqueda")
