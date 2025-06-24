@@ -611,6 +611,17 @@ def usuarios(request):
         "form": form,
     })
 
+@user_is_not_employee
+def eliminar_usuario(request):
+    if request.method == "POST":
+        user_id = request.POST.get("user_id")
+        try:
+            user = CustomUser.objects.get(id=user_id)
+            user.delete()
+            messages.success(request, "Usuario eliminado con éxito.")
+        except CustomUser.DoesNotExist:
+            messages.error(request, "Usuario no encontrado.")
+    return redirect("Usuarios")
 
 @user_is_not_employee
 def informes(request):

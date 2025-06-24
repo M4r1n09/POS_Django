@@ -49,6 +49,7 @@ urlpatterns = [
     path("dashboard/", views.dashboard, name="dashboard"),
     path("dashboard/ventas/", views.ventas_view, name="ventas"),
     path("dashboard/Usuarios/", views.usuarios, name="Usuarios"),
+    path("dashboard/usuarios/eliminar/", views.eliminar_usuario, name="delete_user"),
     path("dashboard/informes/", views.informes, name="Informes"),
     path("dashboard/proveedores/", views.proveedores, name="Proveedores"),
     path("dashboard/funciones/", views.funciones, name="funciones_proveedores"),
