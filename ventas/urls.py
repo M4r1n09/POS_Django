@@ -10,10 +10,17 @@ urlpatterns = [
     path("register/", views.register, name="register"),
     path("ventas/caja/apertura/", views.apertura_caja, name="caja_apertura"),
     path("ventas/caja/corte", views.corte_caja, name="caja_corte"),
+    path("open-cash-register/", views.open_cash_register, name="openCashRegister"),
+    path("prueba-cash/", views.prueba_cash, name="pruebaCash"),
     path("ventas/nueva/", views.NuevaVentaView.as_view(), name="NuevaVenta"),
     path("ventas/<str:numero_orden>/", views.DetallesVenta, name="DetallesVenta"),
     path('actualizar-stock/', views.ActualizarStockView, name='ActualizarStockView'),
-    path('buscar-producto-rapido/', views.BuscarProductoRapidoView, name='BuscarProductoRapidoView'),
+    # path('buscar-producto-rapido/', views.BuscarProductoRapidoView, name='BuscarProductoRapidoView'),
+    path(
+        "productos/search/",
+        views.SearchProduct,
+        name="SearchProductView",
+    ),
     path(
         "productos/granel/",
         views.AgregarProductoGranel,  # POST para agregar
@@ -34,16 +41,6 @@ urlpatterns = [
     #     views.EditarProductosPiezaView,  # PUT/PATCH para editar
     #     name="EditarProductoPieza",
     # ),
-    path(
-        "productos/codigo-barras/<str:codigo_barras>/",
-        views.SearchProductoCodigoBarras,
-        name="SearchProductoCodigoBarras",
-    ),
-    path(
-        "productos/nombre/<str:nombre_producto>/",
-        views.SearchProductoNombre,
-        name="SearchProductoNombre",
-    ),
     path(
         "borrar_producto/",
         views.BorrarProductoview,  # DELETE para borrar

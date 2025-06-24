@@ -243,8 +243,8 @@
               name="operacion"
               required
             >
+              <option value="add" selected>Agregar al stock actual</option>
               <option value="set">Establecer cantidad exacta</option>
-              <option value="add">Agregar al stock actual</option>
               <option value="subtract">Restar del stock actual</option>
             </select>
           </div>
@@ -545,6 +545,7 @@
 
 <!-- JavaScript -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
 <script>
   // Variables globales
   let productoId;
@@ -575,7 +576,11 @@
         .value.trim();
 
       if (!tipoBusqueda || !terminoBusqueda) {
-        alert("Por favor completa todos los campos de búsqueda");
+        Swal.fire({
+          icon: "warning",
+          title: "",
+          text: "Por favor completa todos los campos de búsqueda",
+        });
         return;
       }
 
@@ -584,7 +589,7 @@
       document.getElementById("resultados-busqueda").innerHTML = "";
 
       // Hacer petición AJAX
-      fetch("{% url 'BuscarProductoRapidoView' %}", {
+      fetch("{% url 'SearchProductView' %}", {
         method: "POST",
         headers: {
           "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]")
@@ -601,8 +606,7 @@
         .then((data) => {
           // Ocultar spinner
           document.getElementById("spinner-busqueda").classList.add("d-none");
-
-          if (data.success) {
+          if (data.encontrado) {
             mostrarResultadosBusqueda(data.productos);
           } else {
             mostrarSinResultados(data.message || "No se encontraron productos");
@@ -611,7 +615,11 @@
         .catch((error) => {
           document.getElementById("spinner-busqueda").classList.add("d-none");
           console.error("Error:", error);
-          alert("Error al buscar el producto");
+          Swal.fire({
+            icon: "warning",
+            title: "",
+            text: "Error al buscar el producto",
+          });
         });
     });
 
@@ -655,6 +663,7 @@
                         </h6>
                         <p class="card-text mb-1">
                             <small class="text-muted">
+                                <strong>Nombre:</strong> ${producto.nombre} |
                                 <strong>Código:</strong> <code>${
                                   producto.codigo_barras
                                 }</code> | 
@@ -870,24 +879,48 @@
         .then((data) => {
           if (data.success) {
             // Mostrar mensaje de éxito
-            alert(
-              `Stock actualizado correctamente.\nProducto: ${nombreProducto}\nNuevo stock: ${stockFinal.toFixed(
-                2
-              )} ${tipoProducto === "pieza" ? "pzs" : "kgs"}`
-            );
+            Swal.fire({
+              icon: "success",
+              title: "Stock actualizado correctamente",
+              html: `
+    <div style="text-align: left;">
+      <p><strong>Producto:</strong> ${nombreProducto}</p>
+      <p><strong>Nuevo stock:</strong> ${stockFinal.toFixed(2)} ${
+                tipoProducto === "pieza" ? "pzs" : "kgs"
+              }</p>
+    </div>
+  `,
+              confirmButtonText: "Aceptar",
+              preConfirm: () => {
+                location.reload(); // Recargar la página
+              },
+            });
+
             // Cerrar modal y recargar página
             $("#ActualizarStockModal").modal("hide");
-            location.reload();
+            //location.reload();
           } else {
-            alert(
-              "Error al actualizar el stock: " +
-                (data.error || "Error desconocido")
-            );
+            Swal.fire({
+              icon: "error",
+              title: "Operación fallida",
+              html: `
+    <div style="text-align: left">
+      <p><strong>Error al actualizar el stock</strong></p>
+      <p>${data.error || "Error desconocido"}</p>
+    </div>
+  `,
+              confirmButtonText: "Entendido",
+            });
           }
         })
         .catch((error) => {
           console.error("Error:", error);
-          alert("Error al actualizar el stock");
+          Swal.fire({
+            icon: "error",
+            title: "Error al actualizar el stock",
+            confirmButtonText: "Entendido",
+            confirmButtonColor: "#dc3545",
+          });
         });
     });
 

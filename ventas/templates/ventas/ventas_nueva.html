@@ -39,57 +39,57 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td>Efectivo {{moneda}} :</td>
+                    <td>Efectivo {{moneda}}:</td>
                     <td>
                       <input
                         type="number"
                         class="form-control"
                         id="efectivo"
-                        placeholder="$ 0.00 "
+                        placeholder="$ 0.00"
                       />
                     </td>
                   </tr>
                   <tr>
-                    <td>Tarjeta {{moneda}} :</td>
+                    <td>Tarjeta {{moneda}}:</td>
                     <td>
                       <input
                         type="number"
                         class="form-control"
                         id="tarjeta"
-                        placeholder="$ 0.00  "
+                        placeholder="$ 0.00"
                       />
                     </td>
                   </tr>
                   <tr>
-                    <td>Transferencia {{moneda}} :</td>
+                    <td>Transferencia {{moneda}}:</td>
                     <td>
                       <input
                         type="number"
                         class="form-control"
                         id="transferencia"
-                        placeholder="$ 0.00  "
+                        placeholder="$ 0.00"
                       />
                     </td>
                   </tr>
                   <tr>
-                    <td>Vales {{moneda}} :</td>
+                    <td>Vales {{moneda}}:</td>
                     <td>
                       <input
                         type="number"
                         class="form-control"
                         id="vales"
-                        placeholder="$ 0.00  "
+                        placeholder="$ 0.00"
                       />
                     </td>
                   </tr>
                   <tr>
-                    <td>Otro {{moneda}} :</td>
+                    <td>Otro {{moneda}}:</td>
                     <td>
                       <input
                         type="number"
                         class="form-control"
                         id="otro"
-                        placeholder="$ 0.00 "
+                        placeholder="$ 0.00"
                       />
                     </td>
                   </tr>
@@ -212,7 +212,7 @@
                 min="0"
               />
               <input
-                type="float"
+                type="number"
                 id="precio"
                 class="form-control"
                 placeholder="Ingrese precio"
@@ -238,6 +238,7 @@
           </div>
         </div>
       </div>
+
       <!-- Modal para ingresar cantidad en gramos y precio -->
       <div
         class="modal fade"
@@ -250,7 +251,7 @@
           <div class="modal-content">
             <div class="modal-header">
               <h5 class="modal-title" id="CalcularLabel">
-                ¿Que deseas calcular?
+                ¿Qué deseas calcular?
               </h5>
               <button
                 type="button"
@@ -300,46 +301,40 @@
         class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 quick-links"
         style="overflow: scroll; max-height: 77vh"
       >
-        {% for product_bulk in productos_granel %}
+        {% for product in productos_granel %}
         <div class="col mb-3">
           <div class="card h-100">
             <img
-              src="{% static 'index/img/categorias/' %}{{ product_bulk.categoria }}.png"
+              src="{% static 'index/img/categorias/' %}{{ product.categoria }}.png"
               class="card-img-top"
-              alt="..."
+              alt="{{ product.nombre }}"
             />
             <div class="card-body text-dark">
-              <h5 class="card-title" style="text-align: center">
-                {{ product_bulk.nombre }}
-              </h5>
-              <br />
-              <p class="card-text">
-                ${{ product_bulk.precio_por_kilogramo }} Kilo
-              </p>
+              <h5 class="card-title text-center">{{ product.nombre }}</h5>
+              <p class="card-text">${{ product.precio_por_kilogramo }} Kilo</p>
             </div>
             <div class="card-footer">
               <small class="text-body-secondary text-dark"
-                >{{product_bulk.codigo_barras}}</small
+                >{{ product.codigo_barras }}</small
               >
             </div>
           </div>
         </div>
-        {% endfor %} {% for product_unit in productos_pieza %}
+        {% endfor %} {% for product in productos_pieza %}
         <div class="col mb-3">
           <div class="card h-100">
             <img
-              src="{% static 'index/img/categorias/' %}{{ product_unit.categoria }}.png"
+              src="{% static 'index/img/categorias/' %}{{ product.categoria }}.png"
               class="card-img-top"
-              alt="..."
+              alt="{{ product.nombre }}"
             />
             <div class="card-body text-dark">
-              <h5 class="card-title">{{ product_unit.nombre }}</h5>
-              <br />
-              <p class="card-text">${{ product_unit.precio }} Pieza</p>
+              <h5 class="card-title">{{ product.nombre }}</h5>
+              <p class="card-text">${{ product.precio }} Pieza</p>
             </div>
             <div class="card-footer">
               <small class="text-body-secondary text-dark"
-                >{{ product_unit.codigo_barras }}</small
+                >{{ product.codigo_barras }}</small
               >
             </div>
           </div>
@@ -411,6 +406,7 @@
 
 <!-- SweetAlert2 JS -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
   // Inicialización del carrito
   let cart = []; // Arreglo para almacenar los productos en el carrito
@@ -420,7 +416,7 @@
 
   // Guardar datos
   function saveData() {
-    if (parseFloat(verts.items.total) == 0) {
+    if (parseFloat(verts.items.total) === 0) {
       Swal.fire({
         icon: "error",
         title: "",
@@ -435,26 +431,19 @@
       data: {
         csrfmiddlewaretoken: "{{ csrf_token }}",
         action: "save",
-        efectivo: document.getElementById("efectivo").value,
-        tarjeta: document.getElementById("tarjeta").value,
-        transferencia: document.getElementById("transferencia").value,
-        vales: document.getElementById("vales").value,
-        otro: document.getElementById("otro").value,
+        efectivo: $("#efectivo").val(),
+        tarjeta: $("#tarjeta").val(),
+        transferencia: $("#transferencia").val(),
+        vales: $("#vales").val(),
+        otro: $("#otro").val(),
         verts: JSON.stringify(verts.items),
       },
       dataType: "json",
     })
       .done(function (data) {
         if (data.success) {
-          $("#ConfirmacionModal").modal("hide"); // Cierra el modal
-          // Reiniciar los valores de los inputs al cerrar el modal
-          $("#ConfirmacionModal").on("hidden.bs.modal", function () {
-            $("#efectivo").val("");
-            $("#tarjeta").val("");
-            $("#transferencia").val("");
-            $("#vales").val("");
-            $("#otro").val("");
-          });
+          $("#ConfirmacionModal").modal("hide");
+          resetPaymentInputs();
           Swal.fire({
             icon: "success",
             title: "\nCambio: $" + data.cambio,
@@ -481,9 +470,13 @@
       });
   }
 
+  // Reiniciar los valores de los inputs al cerrar el modal
+  function resetPaymentInputs() {
+    $("#efectivo, #tarjeta, #transferencia, #vales, #otro").val("");
+  }
+
   // Función para agregar un producto al carrito si es tipo Pieza
   function addToCartUnit(productId, productCode, productName, productPrice) {
-    // Verificar si ya existe un producto en el carrito con el mismo productId y productCode
     const existingProduct = cart.find(
       (item) => item.id === productId && item.codigo === productCode
     );
@@ -492,17 +485,17 @@
       existingProduct.cantidad += 1; // Incrementar la cantidad
     } else {
       cart.push({
-        id: productId, // Guardar el productId
-        codigo: productCode, // Guardar el productCode
+        id: productId,
+        codigo: productCode,
         nombre: productName,
         precio: productPrice,
         tipo: "Pieza",
-        cantidad: 1, // Inicializar cantidad en 1
+        cantidad: 1,
       });
     }
 
-    updateCartTable(); // Actualizar la tabla del carrito
-    updateTotal(); // Actualizar el total
+    updateCartTable();
+    updateTotal();
   }
 
   // Función para agregar un producto al carrito si es tipo Granel
@@ -514,451 +507,283 @@
     gramos,
     precioPorKilogramo
   ) {
-    // Convertir gramos a kilogramos
-    const kilogramos_1 = parseFloat(gramos) / 1000;
+    const kilogramos = parseFloat(gramos) / 1000;
     const existingProduct = cart.find(
       (item) => item.id === productId && item.codigo === productCode
     );
-    let kilogramos = Math.floor(kilogramos_1 * 100) / 100;
 
     if (existingProduct) {
-      // Si el producto ya existe, actualizar la cantidad
       existingProduct.cantidad = (
         parseFloat(existingProduct.cantidad) + kilogramos
       ).toFixed(2);
     } else {
-      // Crear un nuevo objeto para el producto de tipo Granel
-      const new_cart = {
+      cart.push({
         id: productId,
         codigo: productCode,
         nombre: productNombre,
         precio: productPrecio,
         tipo: "Granel",
-        cantidad: kilogramos.toFixed(2), // Guardar como string con dos decimales
+        cantidad: kilogramos.toFixed(2),
         precio_kilo: precioPorKilogramo,
-      };
-      cart.push(new_cart); // Agregar el nuevo producto al carrito
+      });
     }
 
-    updateCartTable(); // Actualizar la tabla del carrito
-    updateTotal(); // Actualizar el total
+    updateCartTable();
+    updateTotal();
   }
 
   // Función para actualizar la tabla del carrito
   function updateCartTable() {
-    const cartTableBody = document.querySelector("#cart-table tbody");
-    cartTableBody.innerHTML = ""; // Limpiar la tabla
+    const cartTableBody = $("#cart-table tbody").empty(); // Limpiar la tabla
 
     cart.forEach((item, index) => {
-      const cantidad = parseFloat(item.cantidad); // Asegúrate de que la cantidad sea un número
-      let precioTotal;
+      const cantidad = parseFloat(item.cantidad);
+      const precioTotal = (
+        item.tipo === "Granel"
+          ? cantidad * item.precio_kilo
+          : item.precio * cantidad
+      ).toFixed(2);
 
-      // Calcular el precio total según el tipo de producto
-      if (item.tipo === "Granel") {
-        precioTotal = cantidad * item.precio_kilo;
-      } else {
-        precioTotal = item.precio * cantidad;
-      }
-
-      // Redondear a dos decimales
-      precioTotal = (Math.round(precioTotal * 100) / 100).toFixed(2);
-
-      const row = document.createElement("tr");
-      // Crear una fila en la tabla según el tipo de producto
-      if (item.tipo === "Granel") {
-        row.innerHTML = `
+      const row = $(`
+        <tr>
           <th scope="row">${item.nombre}</th>
-          <td>${cantidad.toFixed(2)} kg</td>
+          <td>${cantidad.toFixed(2)} ${
+        item.tipo === "Granel" ? "kg" : "pzs"
+      }</td>
           <td>$${precioTotal}</td>
           <td>
             <button type="button" class="btn btn-danger remove-item" data-index="${index}" aria-label="Eliminar ${
-          item.nombre
-        }">
+        item.nombre
+      }">
               <i class="fas fa-trash-alt"></i>
             </button>
           </td>
-        `;
-      } else {
-        row.innerHTML = `
-          <th scope="row">${item.nombre}</th>
-          <td>${cantidad.toFixed(2)} pzs</td>
-          <td>$${precioTotal}</td>
-          <td>
-            <button type="button" class="btn btn-danger remove-item" data-index="${index}" aria-label="Eliminar ${
-          item.nombre
-        }">
-              <i class="fas fa-trash-alt"></i>
-            </button>
-          </td>
-        `;
-      }
-      cartTableBody.appendChild(row); // Agregar la fila a la tabla del carrito
+        </tr>
+      `);
+      cartTableBody.append(row); // Agregar la fila a la tabla del carrito
     });
   }
 
   // Función para actualizar el total y el contador de productos
   function updateTotal() {
-    totalAmount = cart.reduce((sum, item) => {
-      const cantidadEnKilogramos = parseFloat(item.cantidad); // Asegúrate de que la cantidad sea un número
-      let precioTotal;
-
-      // Calcular el precio total según el tipo de producto
-      if (item.tipo === "Granel") {
-        precioTotal = cantidadEnKilogramos * item.precio_kilo;
-      } else {
-        precioTotal = item.precio * cantidadEnKilogramos;
-      }
-
-      return sum + precioTotal; // Sumar el precio total
-    }, 0);
-
-    // Redondear el total a dos decimales
-    totalAmount = Math.round(totalAmount * 100) / 100;
+    totalAmount = cart
+      .reduce((sum, item) => {
+        const cantidadEnKilogramos = parseFloat(item.cantidad);
+        const precioTotal =
+          item.tipo === "Granel"
+            ? cantidadEnKilogramos * item.precio_kilo
+            : item.precio * cantidadEnKilogramos;
+        return sum + precioTotal;
+      }, 0)
+      .toFixed(2);
 
     productCount = cart.reduce(
       (sum, item) => sum + parseFloat(item.cantidad),
       0
-    ); // Contar el número total de productos en el carrito
+    );
 
-    // Actualizar el objeto verts
     verts.items.total = totalAmount;
     verts.items.products = cart;
 
-    // Actualizar el DOM con el total y el conteo de productos
-    document.getElementById(
-      "total-amount"
-    ).textContent = `$${totalAmount.toFixed(2)}`;
-    document.getElementById(
-      "product-count"
-    ).textContent = `${productCount} productos`;
+    $("#total-amount").text(`$${totalAmount}`);
+    $("#product-count").text(`${productCount} productos`);
   }
 
   // Evento para manejar la búsqueda de productos
-  document
-    .getElementById("search")
-    .addEventListener("keydown", function (event) {
-      if (event.key === "Enter") {
-        const searchTerm = this.value.trim();
-        if (searchTerm.length >= 5) {
-          const isNumber = !isNaN(searchTerm);
-          if (isNumber) {
-            // Realizar la búsqueda del producto por código de barras
-            fetch(
-              "{% url 'SearchProductoCodigoBarras' 0 %}".replace(
-                "0",
-                searchTerm
-              ),
-              {
-                method: "GET",
-                headers: {
-                  "Content-Type": "application/x-www-form-urlencoded",
-                  "X-CSRFToken": getCookie("csrftoken"),
-                },
-              }
-            )
-              .then((response) => response.json())
-              .then((data) => {
-                if (data.encontrado) {
-                  // Si el producto es encontrado, agregarlo al carrito
-                  if (data.producto.tipo === "pieza") {
-                    addToCartUnit(
-                      data.producto.id,
-                      data.producto.codigo_barras,
-                      data.producto.nombre,
-                      data.producto.precio
-                    );
-                  } else if (data.producto.tipo === "granel") {
-                    // Mostrar modal para ingresar cantidad en gramos y precio
-                    const Calcular = new bootstrap.Modal(
-                      document.getElementById("Calcular")
-                    );
-                    Calcular.show();
+  $("#search").on("keydown", function (event) {
+    if (event.key === "Enter") {
+      const searchTerm = this.value.trim();
+      if (searchTerm.length >= 5) {
+        // Determinar el método de búsqueda
+        const isNumber = !isNaN(searchTerm);
+        const searchMethod = isNumber ? "codigo" : "nombre"; // Cambié el nombre a "codigo" para mayor claridad
 
-                    // Configurar el evento para el botón de calcular
-                    document.getElementById("calculateButton").onclick =
-                      function () {
-                        const gramosInput =
-                          document.getElementById("gramosInput").value;
-                        const precioInput =
-                          document.getElementById("precioInput").value;
+        const url = "{% url 'SearchProductView' %}";
 
-                        // Verificar si se ingresó precio y gramos
-                        if (gramosInput && precioInput) {
-                          Swal.fire({
-                            icon: "error",
-                            title: "Error",
-                            text: "Por favor, ingrese solo uno de los dos campos (gramos o precio).",
-                          });
-                          return;
-                        }
-                        let gramos, precio;
-                        if (gramosInput) {
-                          if (
-                            parseFloat(data.producto.stock) <
-                            parseFloat(gramosInput) / 1000
-                          ) {
-                            Swal.fire({
-                              icon: "error",
-                              title: "",
-                              text: `No hay suficiente stock para ${data.producto.nombre}.`,
-                            });
-                            return;
-                          } else {
-                            // Si se ingresan gramos, calcular el precio
-                            gramos = parseFloat(gramosInput);
-                            precio =
-                              (gramos / 1000) *
-                              data.producto.precio_por_kilogramo;
-                            Swal.fire({
-                              icon: "info",
-                              title: "Cálculo",
-                              text: `El precio total es: $${precio.toFixed(2)}`,
-                            });
-                          }
-                        } else if (precioInput) {
-                          // Si se ingresa precio, calcular los gramos
-                          precio = parseFloat(precioInput);
-                          gramos =
-                            (precio /
-                              parseFloat(data.producto.precio_por_kilogramo)) *
-                            1000; // Convertir precio a gramos
-                          if (
-                            parseFloat(data.producto.stock) <
-                            parseFloat(
-                              precio / data.producto.precio_por_kilogramo
-                            )
-                          ) {
-                            Swal.fire({
-                              icon: "error",
-                              title: "",
-                              text: `No hay suficiente stock para ${data.producto.nombre}.`,
-                            });
-                            return;
-                          } else {
-                            Swal.fire({
-                              icon: "info",
-                              title: "Cálculo",
-                              text: `Debes despachar: ${gramos.toFixed(2)} g`,
-                            });
-                          }
-                        } else {
-                          Swal.fire({
-                            icon: "error",
-                            title: "Error",
-                            text: "Por favor, ingrese un valor en gramos o precio.",
-                          });
-                          return;
-                        }
-
-                        // Agregar al carrito
-                        console.log("id: ", data.producto.id);
-                        console.log(
-                          "codigo de barras: ",
-                          data.producto.codigo_barras
-                        );
-                        console.log("Nombre: ", data.producto.nombre);
-                        console.log("precio: ", precio);
-                        console.log("gramos: ", gramos);
-                        console.log("stock: ", data.producto.stock);
-                        console.log(
-                          "Precio kilo: ",
-                          data.producto.precio_por_kilogramo
-                        );
-                        addToCartBulk(
-                          data.producto.id,
-                          data.producto.codigo_barras,
-                          data.producto.nombre,
-                          precioInput
-                            ? precio
-                            : data.producto.precio_por_kilogramo,
-                          gramos,
-                          data.producto.precio_por_kilogramo
-                        );
-
-                        // Limpiar los campos y cerrar el modal
-                        document.getElementById("gramosInput").value = "";
-                        document.getElementById("precioInput").value = "";
-                        Calcular.hide();
-                      };
-                  }
-                  document.getElementById("search").value = ""; // Limpiar el campo de búsqueda
-                } else {
-                  Swal.fire({
-                    icon: "error",
-                    title: "",
-                    text: data.mensaje,
-                  });
-                }
-              });
-          } else {
-            // Realizar la búsqueda del producto por nombre
-            fetch(
-              "{% url 'SearchProductoNombre' 'X' %}".replace("X", searchTerm),
-              {
-                method: "GET",
-                headers: {
-                  "Content-Type": "application/x-www-form-urlencoded",
-                  "X-CSRFToken": getCookie("csrftoken"),
-                },
-              }
-            )
-              .then((response) => response.json())
-              .then((data) => {
-                console.log(data);
-                if (data.encontrado) {
-                  // Si el producto es encontrado, agregarlo al carrito
-                  if (data.producto.tipo === "pieza") {
-                    addToCartUnit(
-                      data.producto.id,
-                      data.producto.codigo_barras,
-                      data.producto.nombre,
-                      data.producto.precio
-                    );
-                  } else if (data.producto.tipo === "granel") {
-                    // Mostrar modal para ingresar cantidad en gramos y precio
-                    const Calcular = new bootstrap.Modal(
-                      document.getElementById("Calcular")
-                    );
-                    Calcular.show();
-
-                    // Configurar el evento para el botón de calcular
-                    document.getElementById("calculateButton").onclick =
-                      function () {
-                        const gramosInput =
-                          document.getElementById("gramosInput").value;
-                        const precioInput =
-                          document.getElementById("precioInput").value;
-
-                        // Verificar si se ingresó precio y gramos
-                        if (gramosInput && precioInput) {
-                          Swal.fire({
-                            icon: "error",
-                            title: "Error",
-                            text: "Por favor, ingrese solo uno de los dos campos (gramos o precio).",
-                          });
-                          return;
-                        }
-
-                        let gramos, precio;
-                        console.log(gramos);
-                        if (gramosInput) {
-                          if (
-                            parseFloat(data.producto.stock) >
-                            parseFloat(gramosInput)
-                          ) {
-                            Swal.fire({
-                              icon: "error",
-                              title: "",
-                              text: `No hay suficiente stock para ${data.producto.nombre}.`,
-                            });
-                            return;
-                          } else {
-                            // Si se ingresan gramos, calcular el precio
-                            gramos = parseFloat(gramosInput);
-                            precio =
-                              (gramos / 1000) *
-                              data.producto.precio_por_kilogramo; // Convertir gramos a kilogramos
-                            Swal.fire({
-                              icon: "info",
-                              title: "Cálculo",
-                              text: `El precio total es: $${precio.toFixed(2)}`,
-                            });
-                          }
-                        } else if (precioInput) {
-                          // Si se ingresa precio, calcular los gramos
-                          precio = parseFloat(precioInput);
-                          gramos =
-                            (precio /
-                              parseFloat(data.producto.precio_por_kilogramo)) *
-                            1000; // Convertir precio a gramos
-                          Swal.fire({
-                            icon: "info",
-                            title: "Cálculo",
-                            text: `Debes despachar: ${gramos.toFixed(2)} g`,
-                          });
-                        } else {
-                          Swal.fire({
-                            icon: "error",
-                            title: "Error",
-                            text: "Por favor, ingrese un valor en gramos o precio.",
-                          });
-                          return;
-                        }
-
-                        // Agregar al carrito
-                        addToCartBulk(
-                          data.producto.id,
-                          data.producto.codigo_barras,
-                          data.producto.nombre,
-                          precioInput
-                            ? precio
-                            : data.producto.precio_por_kilogramo,
-                          gramos,
-                          data.producto.precio_por_kilogramo
-                        );
-
-                        // Limpiar los campos y cerrar el modal
-                        document.getElementById("gramosInput").value = "";
-                        document.getElementById("precioInput").value = "";
-                        Calcular.hide();
-                      };
-                  }
-                  document.getElementById("search").value = ""; // Limpiar el campo de búsqueda
-                } else {
-                  Swal.fire({
-                    icon: "error",
-                    title: "",
-                    text: data.mensaje,
-                  });
-                }
-              });
-          }
-        }
+        fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCookie("csrftoken"),
+          },
+          body: JSON.stringify({
+            termino_busqueda: searchTerm, // Asignar el término de búsqueda
+            metodo_busqueda: searchMethod, // Método de búsqueda
+            tipo_busqueda: isNumber ? "pieza" : "granel", // Asignar tipo de búsqueda
+          }),
+        })
+          .then((response) => {
+            if (!response.ok)
+              throw new Error("Error en la respuesta del servidor");
+            return response.json();
+          })
+          .then((data) => handleProductSearch(data))
+          .catch((error) => console.error("Error:", error));
       }
-    });
+    }
+  });
+
+  // Función para buscar en las listas locales
+  function buscarEnListasLocales(searchTerm) {
+    // Asumiendo que tienes estas variables disponibles globalmente
+    const productos_pieza = window.productos_pieza || [];
+    const productos_granel = window.productos_granel || [];
+
+    // Buscar en productos_pieza
+    const encontradoPieza = productos_pieza.find(
+      (producto) =>
+        producto.codigo_barras === searchTerm ||
+        producto.nombre.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    if (encontradoPieza) {
+      return {
+        ...encontradoPieza,
+        tipo: "pieza",
+        origen: "local",
+      };
+    }
+
+    // Buscar en productos_granel
+    const encontradoGranel = productos_granel.find(
+      (producto) =>
+        producto.codigo_barras === searchTerm ||
+        producto.nombre.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    if (encontradoGranel) {
+      return {
+        ...encontradoGranel,
+        tipo: "granel",
+        origen: "local",
+      };
+    }
+
+    return null;
+  }
+
+  // Manejar la respuesta de búsqueda de productos
+  function handleProductSearch(data) {
+    if (data.encontrado) {
+      if (data.producto.tipo === "pieza") {
+        addToCartUnit(
+          data.producto.id,
+          data.producto.codigo_barras,
+          data.producto.nombre,
+          data.producto.precio
+        );
+      } else if (data.producto.tipo === "granel") {
+        showGranelModal(data.producto);
+      }
+      $("#search").val(""); // Limpiar el campo de búsqueda
+    } else {
+      Swal.fire({
+        icon: "error",
+        title: "",
+        text: data.mensaje,
+      });
+    }
+  }
+
+  // Mostrar modal para ingresar cantidad en gramos y precio
+  function showGranelModal(product) {
+    const Calcular = new bootstrap.Modal(document.getElementById("Calcular"));
+    Calcular.show();
+
+    document.getElementById("calculateButton").onclick = function () {
+      const gramosInput = $("#gramosInput").val();
+      const precioInput = $("#precioInput").val();
+
+      if (gramosInput && precioInput) {
+        Swal.fire({
+          icon: "error",
+          title: "Error",
+          text: "Por favor, ingrese solo uno de los dos campos (gramos o precio).",
+        });
+        return;
+      }
+
+      let gramos, precio;
+      if (gramosInput) {
+        gramos = parseFloat(gramosInput);
+        if (parseFloat(product.stock) < gramos / 1000) {
+          Swal.fire({
+            icon: "error",
+            title: "",
+            text: `No hay suficiente stock para ${product.nombre}.`,
+          });
+          return;
+        }
+        precio = (gramos / 1000) * product.precio_por_kilogramo;
+        Swal.fire({
+          icon: "info",
+          title: "Cálculo",
+          text: `El precio total es: $${precio.toFixed(2)}`,
+        });
+      } else if (precioInput) {
+        precio = parseFloat(precioInput);
+        gramos = (precio / product.precio_por_kilogramo) * 1000;
+        if (parseFloat(product.stock) < gramos / 1000) {
+          Swal.fire({
+            icon: "error",
+            title: "",
+            text: `No hay suficiente stock para ${product.nombre}.`,
+          });
+          return;
+        }
+        Swal.fire({
+          icon: "info",
+          title: "Cálculo",
+          text: `Debes despachar: ${gramos.toFixed(2)} g`,
+        });
+      } else {
+        Swal.fire({
+          icon: "error",
+          title: "Error",
+          text: "Por favor, ingrese un valor en gramos o precio.",
+        });
+        return;
+      }
+
+      addToCartBulk(
+        product.id,
+        product.codigo_barras,
+        product.nombre,
+        precioInput ? precio : product.precio_por_kilogramo,
+        gramos,
+        product.precio_por_kilogramo
+      );
+      $("#gramosInput, #precioInput").val(""); // Limpiar los campos
+      Calcular.hide();
+    };
+  }
 
   // Evento para limpiar la búsqueda
-  document
-    .getElementById("clear-search")
-    .addEventListener("click", function () {
-      document.getElementById("search").value = ""; // Limpiar el campo de búsqueda
-    });
+  $("#clear-search").on("click", function () {
+    $("#search").val(""); // Limpiar el campo de búsqueda
+  });
 
   // Evento para eliminar un producto del carrito
-  document
-    .querySelector("#cart-table")
-    .addEventListener("click", function (event) {
-      if (event.target.classList.contains("remove-item")) {
-        const index = event.target.getAttribute("data-index");
-        cart.splice(index, 1); // Eliminar el producto del carrito
-        updateCartTable(); // Actualizar la tabla del carrito
-        updateTotal(); // Actualizar el total
-      }
-    });
+  $("#cart-table").on("click", ".remove-item", function () {
+    const index = $(this).data("index");
+    cart.splice(index, 1); // Eliminar el producto del carrito
+    updateCartTable();
+    updateTotal();
+  });
 
   // Función para obtener el valor de una cookie por su nombre
   function getCookie(name) {
-    let cookieValue = null;
-    if (document.cookie && document.cookie !== "") {
-      const cookies = document.cookie.split(";");
-      for (let i = 0; i < cookies.length; i++) {
-        const cookie = cookies[i].trim();
-        // Si esta cookie comienza con el nombre que buscamos
-        if (cookie.substring(0, name.length + 1) === name + "=") {
-          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-          break;
-        }
-      }
-    }
-    return cookieValue; // Retornar el valor de la cookie
+    const cookieValue = document.cookie
+      .split(";")
+      .find((cookie) => cookie.trim().startsWith(name + "="));
+    return cookieValue ? decodeURIComponent(cookieValue.split("=")[1]) : null; // Retornar el valor de la cookie
   }
 
   // Evento para agregar un producto de tipo Granel al carrito
-  document.getElementById("addToCartGranel").onclick = function () {
-    const kgInput = document.getElementById("kgInput").value;
-    const precioInput = document.getElementById("precioInput").value;
+  $("#addToCartGranel").on("click", function () {
+    const kgInput = $("#kgInput").val();
+    const precioInput = $("#precioInput").val();
 
-    // Verificar si se ingresó precio y gramos
     if (kgInput && precioInput) {
       Swal.fire({
         icon: "error",
@@ -969,27 +794,23 @@
     }
 
     let gramos, precio;
-
     if (kgInput) {
-      // Si se ingresan gramos, calcular el precio
       gramos = parseFloat(kgInput);
-      precio = (gramos / 1000) * parseFloat(precioInput); // Convertir gramos a kilogramos
+      precio = (gramos / 1000) * parseFloat(precioInput);
       Swal.fire({
         icon: "info",
         title: "Cálculo",
         text: `El precio total es: $${precio.toFixed(2)}`,
       });
     } else if (precioInput) {
-      // Si se ingresa precio, calcular los gramos
       precio = parseFloat(precioInput);
-      gramos = (precio / parseFloat(data.producto.precio_por_kilogramo)) * 1000; // Convertir precio a gramos
+      gramos = (precio / parseFloat(data.producto.precio_por_kilogramo)) * 1000;
       Swal.fire({
         icon: "info",
         title: "Cálculo",
         text: `La cantidad en gramos es: ${gramos.toFixed(2)} g`,
       });
     } else {
-      // Si ninguno de los campos está lleno
       Swal.fire({
         icon: "error",
         title: "Error",
@@ -998,7 +819,6 @@
       return;
     }
 
-    // Agregar al carrito
     addToCartBulk(
       data.producto.id,
       data.producto.codigo_barras,
@@ -1007,16 +827,13 @@
       gramos,
       data.producto.precio_por_kilogramo
     );
-
-    // Limpiar los campos y cerrar el modal
-    document.getElementById("kgInput").value = "";
-    document.getElementById("precioInput").value = "";
+    $("#kgInput, #precioInput").val(""); // Limpiar los campos
     const kgModal = new bootstrap.Modal(document.getElementById("kgModal"));
     kgModal.hide();
-  };
+  });
 
   // Evento para completar la venta
-  document.getElementById("sell-button").addEventListener("click", function () {
+  $("#sell-button").on("click", function () {
     if (cart.length === 0) {
       Swal.fire({
         icon: "error",
@@ -1025,16 +842,15 @@
       });
       return;
     }
-
-    // Mostrar el modal de confirmación
-    $("#ConfirmacionModal").modal("show");
+    $("#ConfirmacionModal").modal("show"); // Mostrar el modal de confirmación
   });
 
   // Evento para cancelar la venta
-  document.getElementById("cancel-sale").addEventListener("click", function () {
+  $("#cancel-sale").on("click", function () {
     cart = []; // Vaciar el carrito
     updateCartTable();
     updateTotal(); // Esto ahora actualizará verts también
   });
 </script>
+
 {% endblock %}
