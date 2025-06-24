@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" class="bg-white text-gray-700 font-sans">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Abrir Caja Registradora</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen flex items-center justify-center px-4">
+    <div class="max-w-md w-full border rounded-lg shadow-lg p-8 text-center">
+      <h1 class="text-4xl font-extrabold mb-6">Abrir Caja</h1>
+      <button
+        id="openBtn"
+        class="w-full py-3 bg-black text-white rounded-lg hover:bg-gray-800 transition"
+      >
+        Abrir Caja Registradora
+      </button>
+      <p id="statusMsg" class="mt-6 text-lg"></p>
+    </div>
+
+    <script>
+      const openBtn = document.getElementById("openBtn");
+      const statusMsg = document.getElementById("statusMsg");
+
+      openBtn.addEventListener("click", async () => {
+        statusMsg.textContent = "Abriendo caja...";
+        statusMsg.className = "mt-6 text-lg text-gray-700";
+
+        try {
+          const response = await fetch("{% url 'openCashRegister' %}", {
+            method: "POST",
+            headers: { "X-CSRFToken": getCookie("csrftoken") },
+          });
+          const data = await response.json();
+          if (data.opened) {
+            statusMsg.textContent = "✅ Caja abierta correctamente.";
+            statusMsg.className = "mt-6 text-lg text-green-600 font-semibold";
+          } else {
+            statusMsg.textContent = `❌ Error: ${
+              data.error || "No se pudo abrir la caja"
+            }`;
+            statusMsg.className = "mt-6 text-lg text-red-600 font-semibold";
+          }
+        } catch (error) {
+          statusMsg.textContent = `❌ Error inesperado: ${error.message}`;
+          statusMsg.className = "mt-6 text-lg text-red-600 font-semibold";
+        }
+      });
+
+      // Función para obtener la cookie CSRF
+      function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== "") {
+          const cookies = document.cookie.split(";");
+          for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === name + "=") {
+              cookieValue = decodeURIComponent(
+                cookie.substring(name.length + 1)
+              );
+              break;
+            }
+          }
+        }
+        return cookieValue;
+      }
+    </script>
+  </body>
+</html>
