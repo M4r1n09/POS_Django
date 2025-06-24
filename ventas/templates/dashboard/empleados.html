@@ -75,35 +75,70 @@
   {% for empleado in staff %}
   <div class="col">
     <div class="card h-100 bg-gray text-center">
-      <img src="{% static "index/img/Empleado.png" %}" class="card-img-top" alt="img_user_employe">
-      <div class="card-body text-center">
-        <h5 class="card-title " style="font-size:3rem;">{{empleado.username}}</h5>
-        <p class="card-text">{{empleado.role}}</p>
-      </div>
-      <div class="card-footer">
-        <small class="text-body-secondary">{{empleado.date_joined}}</small>
-      </div>
+      <img src="{% static "index/img/Empleado.png" %}" class="card-card-img-top" alt="img_user_employe"> 
+      <div class="card-body text-center"> 
+        <h5 class="card-title" style="font-size:3rem;">{{empleado.username}}</h5> 
+        <p class="card-text">{{empleado.role}}</p> 
+      </div> 
+      <div class="card-footer d-flex justify-content-between align-items-center"> 
+        <small class="text-body-secondary">{{empleado.date_joined}}</small> 
+        <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteUserModal" data-userid="{{empleado.id}}" data-username="{{empleado.username}}"> 
+          <i class="fas fa-trash"></i> Eliminar </button> 
+      </div> 
     </div>
-  </div>
-  {% endfor %}
+
+</div> 
+{% endfor %} 
+</div> 
+<br> 
+<h2>Empleados</h2> 
+<div class="row row-cols-1 row-cols-md-4 g-4"> 
+  {% for empleado in empleados %} 
+  <div class="col"> 
+    <div class="card h-100 bg-gray text-center"> 
+      <img src="{% static "index/img/Empleado.png" %}" class="card-img-top" alt="img_user_employe"> 
+      <div class="card-body text-center"> 
+        <h5 class="card-title" style="font-size:3rem;">{{empleado.username}}</h5> 
+        <p class="card-text">{{empleado.role}}</p> 
+      </div> 
+      <div class="card-footer d-flex justify-content-between align-items-center"> 
+        <small class="text-body-secondary">{{empleado.date_joined}}</small> 
+        <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteUserModal" data-userid="{{empleado.id}}" data-username="{{empleado.username}}"> 
+          <i class="fas fa-trash">
+          </i> Eliminar 
+        </button> 
+      </div> 
+    </div> 
+  </div> 
+  {% endfor %} 
+</div> 
+<!-- Modal de Confirmación para Eliminar Usuario --> 
+ <div class="modal fade" id="deleteUserModal" tabindex="-1" aria-labelledby="deleteUserModalLabel" aria-hidden="true"> 
+  <div class="modal-dialog"> 
+    <div class="modal-content"> 
+    <div class="modal-header"> 
+      <h5 class="modal-title" id="deleteUserModalLabel">Confirmar Eliminación</h5> 
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button> 
+    </div> 
+    <div class="modal-body"> ¿Estás seguro que deseas eliminar al usuario <strong id="usernameToDelete"></strong>? Esta acción no se puede deshacer. </div> 
+    <div class="modal-footer"> 
+      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button> 
+      <form id="deleteUserForm" method="POST" action="{% url 'delete_user' %}"> 
+        {% csrf_token %} <input type="hidden" name="user_id" id="userIdToDelete"> 
+        <button type="submit" class="btn btn-danger">Eliminar</button> 
+      </form> 
+    </div> 
+  </div> 
 </div>
-<br>
-<h2>Empleados</h2>
-<div class="row row-cols-1 row-cols-md-4 g-4">
-  {% for empleado in empleados %}
-  <div class="col">
-    <div class="card h-100 bg-gray text-center">
-      <img src="{% static "index/img/Empleado.png" %}" class="card-img-top" alt="img_user_employe">
-      <div class="card-body text-center">
-        <h5 class="card-title " style="font-size:3rem;">{{empleado.username}}</h5>
-        <p class="card-text">{{empleado.role}}</p>
-      </div>
-      <div class="card-footer">
-        <small class="text-body-secondary">{{empleado.date_joined}}</small>
-      </div>
-    </div>
-  </div>
-  {% endfor %}
-</div>
-<br>
+
+<!-- JavaScript para el Modal de Eliminación -->
+<script>
+  document.getElementById('deleteUserModal').addEventListener('show.bs.modal', function (event) {
+    const button = event.relatedTarget;
+    const userId = button.getAttribute('data-userid');
+    const username = button.getAttribute('data-username');
+    document.getElementById('usernameToDelete').textContent = username;
+    document.getElementById('userIdToDelete').value = userId;
+  });
+</script>
 {% endblock %}
