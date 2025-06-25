@@ -10,7 +10,7 @@ body {
     margin: 0;
     padding: 0;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    background-image: url('https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fcoscomatepec.gob.mx%2Fwp-content%2Fuploads%2F2022%2F01%2F66.jpg&f=1&nofb=1&ipt=6de32b13057dc4ac73c62d681dae838bb11dfc95f77d2acde783b0d2cde6fde8&ipo=images.png');
+    background-image: url("../img/background_login.jpg");
     background-size: cover;
     background-position: center;
     min-height: 100vh;

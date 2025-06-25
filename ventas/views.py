@@ -118,6 +118,14 @@ class NuevaVentaView(ListView):
     def dispatch(self, request, *args, **kwargs):
         if not request.user.is_authenticated:
             return redirect("login")
+        caja = Caja.objects.filter(
+            fecha_apertura__date=_today(),
+            usuario=request.user,
+            activa=True,
+        ).first()
+        if not caja:
+            messages.error(request, "No hay caja abierta para hoy. Por favor, apertúrela antes de realizar una venta.")
+            return redirect("caja_apertura")
         # Aquí se podrían reactivar las validaciones sobre caja abierta
         return super().dispatch(request, *args, **kwargs)
 
@@ -716,7 +724,7 @@ def apertura_caja(request):
             caja = Caja.objects.filter(
                 fecha_apertura__date=today,
                 usuario=request.user,
-                activa=False,
+                activa=True,
             ).first()
 
             if caja:
