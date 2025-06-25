@@ -206,7 +206,7 @@
                 Cancelar
               </button>
               <button
-                type="button"
+                type="submit"
                 class="btn btn-primary"
                 id="addToCartGranel"
               >
@@ -219,60 +219,64 @@
 
       <!-- Modal para ingresar cantidad en gramos y precio -->
       <div
-        class="modal fade"
-        id="Calcular"
-        tabindex="-1"
-        aria-labelledby="CalcularLabel"
-        aria-hidden="true"
-      >
-        <div class="modal-dialog">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 class="modal-title" id="CalcularLabel">
-                ¿Qué deseas calcular?
-              </h5>
-              <button
-                type="button"
-                class="btn-close"
-                data-bs-dismiss="modal"
-                aria-label="Close"
-              ></button>
-            </div>
-            <div class="modal-body">
-              <input
-                type="number"
-                id="gramosInput"
-                class="form-control"
-                placeholder="Ingrese cantidad en gramos"
-                min="0"
-              />
-              <input
-                type="number"
-                id="precioInput"
-                class="form-control"
-                placeholder="Ingrese precio"
-                min="0"
-              />
-            </div>
-            <div class="modal-footer">
-              <button
-                type="button"
-                class="btn btn-secondary"
-                data-bs-dismiss="modal"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                class="btn btn-primary"
-                id="calculateButton"
-              >
-                Calcular
-              </button>
-            </div>
-          </div>
-        </div>
+  class="modal fade"
+  id="Calcular"
+  tabindex="-1"
+  aria-labelledby="CalcularLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="CalcularLabel">
+          ¿Qué deseas calcular?
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
       </div>
+      <div class="modal-body">
+        <form id="calcularForm"> <!-- Agregar un formulario -->
+          <input
+            type="number"
+            id="gramosInput"
+            class="form-control"
+            placeholder="Ingrese cantidad en gramos"
+            min="0"
+          />
+          <input
+            type="number"
+            id="precioInput"
+            class="form-control"
+            placeholder="Ingrese precio"
+            min="0"
+          />
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          data-bs-dismiss="modal"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit" 
+          form="calcularForm" 
+          class="btn btn-primary"
+          id="calculateButton"
+        >
+          Calcular
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
       <!-- Cuadrícula de Productos -->
       <div
@@ -385,6 +389,7 @@
 <!-- SweetAlert2 JS -->
 <script src="{% static "sweetalert2/dist/sweetalert2.all.min.js" %}"></script>
 <script src="{% static "jQuery/jquery-3.6.0.min.js" %}"></script>
+
 <script>
   // Inicialización del carrito
   let cart = []; // Arreglo para almacenar los productos en el carrito
@@ -392,12 +397,17 @@
   let productCount = 0; // Variable para contar el número de productos en el carrito
   let verts = { items: { total: 0, products: [] } }; // Objeto para almacenar información adicional
 
+  $('#calcularForm').on('submit', function(e) {
+  e.preventDefault(); // Evitar recargar la página
+  calculate(); // Llama a la función que maneja el cálculo
+  });
+
   $('#ConfirmacionModal').on('keydown', function(event) {
   if (event.key === 'Enter') {
     event.preventDefault(); // Evita el comportamiento predeterminado
     $('#btn').click(); // Simula el clic en el botón
   }
-});
+  });
 
   // Guardar datos
   function saveData() {
@@ -667,7 +677,6 @@
       let gramos, precio;
       if (gramosInput) {
         gramos = parseFloat(gramosInput);
-        alert("gramos: " + gramos);
         if (parseFloat(product.stock) < gramos / 1000) {
           Swal.fire({
             icon: "error",
@@ -679,28 +688,52 @@
         console.log("producto: ", product);
         console.log("producto.precio: ", product.precio);
         precio = (gramos / 1000) * product.precio;
-        alert("precio: " + precio);
+        
         Swal.fire({
-          icon: "info",
-          title: "Cálculo",
+          icon: 'info',
+          title: 'Cálculo',
           text: `El precio total es: $${precio.toFixed(2)}`,
+          willOpen: () => {
+            // Agregar un evento de escucha para el teclado
+            const modal = Swal.getPopup(); // Obtener el popup de SweetAlert2
+            modal.addEventListener('keydown', function(event) {
+              if (event.key === 'Enter') {
+                Swal.close(); // Cerrar la alerta
+              }
+            });
+          }
         });
+
       } else if (precioInput) {
         precio = parseFloat(precioInput);
         gramos = (precio / product.precio) * 1000;
         if (parseFloat(product.stock) < gramos / 1000) {
           Swal.fire({
-            icon: "error",
-            title: "",
-            text: `No hay suficiente stock para ${product.nombre}.`,
+        icon: "error",
+        title: "",
+        text: `No hay suficiente stock para ${product.nombre}.`,
           });
           return;
         }
-        Swal.fire({
-          icon: "info",
-          title: "Cálculo",
-          text: `Debes despachar: ${gramos.toFixed(2)} g`,
-        });
+        // Mostrar la alerta de SweetAlert2
+          Swal.fire({
+            icon: 'info',
+            title: 'Cálculo',
+            text: `Debes despachar: ${gramos.toFixed(2)} g`,
+            willOpen: () => {
+          const modal = Swal.getPopup();
+          modal.addEventListener('keydown', function handler(event) {
+            if (event.key === 'Enter') {
+              Swal.close();
+              modal.removeEventListener('keydown', handler);
+            }
+          });
+            },
+            didOpen: () => {
+          // Enfocar el popup para que reciba el evento keydown
+          Swal.getPopup().focus();
+            }
+          });
       } else {
         Swal.fire({
           icon: "error",
