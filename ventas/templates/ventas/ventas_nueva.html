@@ -30,6 +30,7 @@
               ></button>
             </div>
             <div class="modal-body" style="overflow: scroll; max-height: 80vh">
+            <form id="paymentForm">
               <table class="table table-hover">
                 <thead class="table-light">
                   <tr>
@@ -41,61 +42,38 @@
                   <tr>
                     <td>Efectivo {{moneda}}:</td>
                     <td>
-                      <input
-                        type="number"
-                        class="form-control"
-                        id="efectivo"
-                        placeholder="$ 0.00"
-                      />
+                      <input type="number" class="form-control" id="efectivo" placeholder="$ 0.00" />
                     </td>
                   </tr>
                   <tr>
                     <td>Tarjeta {{moneda}}:</td>
                     <td>
-                      <input
-                        type="number"
-                        class="form-control"
-                        id="tarjeta"
-                        placeholder="$ 0.00"
-                      />
+                      <input type="number" class="form-control" id="tarjeta" placeholder="$ 0.00" />
                     </td>
                   </tr>
                   <tr>
                     <td>Transferencia {{moneda}}:</td>
                     <td>
-                      <input
-                        type="number"
-                        class="form-control"
-                        id="transferencia"
-                        placeholder="$ 0.00"
-                      />
+                      <input type="number" class="form-control" id="transferencia" placeholder="$ 0.00" />
                     </td>
                   </tr>
                   <tr>
                     <td>Vales {{moneda}}:</td>
                     <td>
-                      <input
-                        type="number"
-                        class="form-control"
-                        id="vales"
-                        placeholder="$ 0.00"
-                      />
+                      <input type="number" class="form-control" id="vales" placeholder="$ 0.00" />
                     </td>
                   </tr>
                   <tr>
                     <td>Otro {{moneda}}:</td>
                     <td>
-                      <input
-                        type="number"
-                        class="form-control"
-                        id="otro"
-                        placeholder="$ 0.00"
-                      />
+                      <input type="number" class="form-control" id="otro" placeholder="$ 0.00" />
                     </td>
                   </tr>
                 </tbody>
               </table>
-            </div>
+            </form>
+          </div>
+
             <div class="modal-footer bg-info">
               <button
                 type="button"
@@ -104,12 +82,12 @@
               >
                 Close
               </button>
-              <button
-                onclick="saveData()"
-                id="btn"
-                class="btn btn-success btn-lg"
-              >
-                Agregar Venta <i class="fas fa-money-bill"></i>
+              <button 
+              type="submit" 
+              onclick="saveData()" 
+              id="btn" 
+              class="btn btn-success btn-lg">
+              Agregar Venta <i class="fas fa-money-bill"></i>
               </button>
             </div>
           </div>
@@ -413,6 +391,13 @@
   let totalAmount = 0; // Variable para almacenar el total del carrito
   let productCount = 0; // Variable para contar el número de productos en el carrito
   let verts = { items: { total: 0, products: [] } }; // Objeto para almacenar información adicional
+
+  $('#ConfirmacionModal').on('keydown', function(event) {
+  if (event.key === 'Enter') {
+    event.preventDefault(); // Evita el comportamiento predeterminado
+    $('#btn').click(); // Simula el clic en el botón
+  }
+});
 
   // Guardar datos
   function saveData() {
