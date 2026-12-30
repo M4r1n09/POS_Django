@@ -230,3 +230,43 @@ class FlujoVentaTests(TestCase):
                 username="nuevo_empleado", role="Empleado"
             ).exists()
         )
+
+    # --- superusuarios fuera de la pantalla de Usuarios --------------
+
+    def test_superusuario_no_aparece_en_la_lista_de_usuarios(self):
+        """Un superusuario con rol Manager no debe listarse como Staff."""
+        CustomUser.objects.create_superuser(
+            username="root_tecnico",
+            password="Clave#Root2026",
+            email="root@example.com",
+            role="Manager",
+        )
+        respuesta = self.client.get(reverse("Usuarios"))
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertNotIn("root_tecnico", respuesta.content.decode())
+        self.assertIn("cajero_test", respuesta.content.decode())
+
+    def test_superusuario_no_se_puede_eliminar(self):
+        root = CustomUser.objects.create_superuser(
+            username="root_tecnico",
+            password="Clave#Root2026",
+            email="root@example.com",
+            role="Manager",
+        )
+        respuesta = self.client.post(
+            reverse("delete_user"), {"user_id": root.id}, follow=True
+        )
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTrue(CustomUser.objects.filter(pk=root.pk).exists())
+
+    def test_dashboard_no_cuenta_superusuarios(self):
+        CustomUser.objects.create_superuser(
+            username="root_tecnico",
+            password="Clave#Root2026",
+            email="root@example.com",
+            role="Manager",
+        )
+        respuesta = self.client.get(reverse("dashboard"))
+        self.assertEqual(respuesta.status_code, 200)
+        # Solo cajero_test (Manager, no superusuario).
+        self.assertEqual(respuesta.context["employes_count"], 1)

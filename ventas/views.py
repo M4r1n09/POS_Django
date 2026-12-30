@@ -588,8 +588,13 @@ def dashboard(request):
         caja = Caja.objects.filter(fecha_apertura__date=today, usuario=request.user, fecha_cierre=None).first()
         return redirect("NuevaVenta") if caja else redirect("caja_apertura")
 
-    empleados_count = CustomUser .objects.filter(role="Empleado").count()
-    staff_count = CustomUser .objects.filter(role__in=["Administrador", "Staff", "Manager"]).count()
+    # Mismo criterio que la pantalla de Usuarios: los superusuarios no cuentan.
+    empleados_count = CustomUser.objects.filter(
+        role="Empleado", is_superuser=False
+    ).count()
+    staff_count = CustomUser.objects.filter(
+        role__in=["Administrador", "Staff", "Manager"], is_superuser=False
+    ).count()
     
     total_productos = ProductoPorPieza.objects.count() + ProductoAGranel.objects.count()
 
@@ -611,8 +616,10 @@ def usuarios(request):
     if auth_redirect:
         return auth_redirect
 
-    empleados_list = CustomUser .objects.filter(role="Empleado")
-    staff_list = CustomUser .objects.filter(role="Manager")
+    # Los superusuarios no se listan: son cuentas tecnicas de administracion
+    # y no deben poder editarse ni borrarse desde esta pantalla.
+    empleados_list = CustomUser.objects.filter(role="Empleado", is_superuser=False)
+    staff_list = CustomUser.objects.filter(role="Manager", is_superuser=False)
     
     form = UserRegisterForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -638,8 +645,11 @@ def eliminar_usuario(request):
         user_id = request.POST.get("user_id")
         try:
             user = CustomUser.objects.get(id=user_id)
-            user.delete()
-            messages.success(request, "Usuario eliminado con éxito.")
+            if user.is_superuser:
+                messages.error(request, "No se puede eliminar un superusuario.")
+            else:
+                user.delete()
+                messages.success(request, "Usuario eliminado con éxito.")
         except CustomUser.DoesNotExist:
             messages.error(request, "Usuario no encontrado.")
     return redirect("Usuarios")
