@@ -642,7 +642,16 @@ def informes(request):
         return auth_redirect
 
     resumen_ventas = ReporteVentas()
-    titulos, valores = zip(*[(i["semana"], i["total_ventas"]) for i in resumen_ventas.ventas_mes_por_semana()])
+    # ventas_mes_por_semana() devuelve [] si no hay ventas en el mes.
+    # zip(*[]) no produce nada y el desempaquetado en dos variables falla
+    # con "not enough values to unpack (expected 2, got 0)".
+    ventas_semana = resumen_ventas.ventas_mes_por_semana()
+    if ventas_semana:
+        titulos, valores = zip(
+            *[(i["semana"], i["total_ventas"]) for i in ventas_semana]
+        )
+    else:
+        titulos, valores = (), ()
 
     chart_pie = obtener_plot_pie(labels=titulos, sizes=valores)
     chart_barras = obtener_plot_barras_color(
