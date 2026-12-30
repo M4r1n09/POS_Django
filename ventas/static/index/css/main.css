@@ -140,3 +140,35 @@ table, th, td {
    color: white; /* Color del texto del encabezado */
    z-index: 10; /* Asegúrate de que el encabezado esté por encima del contenido */
 }
+
+/* Sidebar: el boton de salir siempre pegado al fondo */
+.main-sidebar .sidebar {
+   display: flex;
+   flex-direction: column;
+   height: 100%;
+}
+
+.main-sidebar .sidebar nav {
+   flex: 1 1 auto;
+   overflow-y: auto;
+}
+
+.main-sidebar .sidebar .logout {
+   flex: 0 0 auto;
+   margin-top: auto;
+   padding: 0.5rem 0;
+   border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.main-sidebar .sidebar .logout .brand-link {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   gap: 0.5rem;
+   color: #c2c7d0;
+}
+
+.main-sidebar .sidebar .logout .brand-link:hover {
+   color: #fff;
+   text-decoration: none;
+}
