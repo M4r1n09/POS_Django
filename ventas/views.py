@@ -542,6 +542,7 @@ def _today():
     return today
 
 
+@user_is_not_employee
 def register(request):
     form = UserRegisterForm(request.POST or None)
 
@@ -549,6 +550,13 @@ def register(request):
         user = form.save(commit=False)
         user.role = form.cleaned_data.get("role")
         user.save()
+
+        # Si ya hay una sesion abierta (un Manager creando a otro usuario),
+        # no se cambia la sesion: iniciar sesion como el nuevo usuario
+        # sacaria al Manager de su propia cuenta.
+        if request.user.is_authenticated:
+            messages.success(request, f"Usuario {user.username} creado con rol {user.role}.")
+            return redirect("Usuarios")
 
         username = form.cleaned_data.get("username")
         password = form.cleaned_data.get("password1")
