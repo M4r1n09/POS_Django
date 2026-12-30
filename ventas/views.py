@@ -11,6 +11,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.contenttypes.models import ContentType
+from django.db import transaction
 from django.db.models import Prefetch, Q, Sum
 from django.http import JsonResponse, HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
@@ -156,6 +157,7 @@ class NuevaVentaView(ListView):
         except (ValueError, InvalidOperation, TypeError):
             return Decimal(0)
 
+    @transaction.atomic
     def handle_sale(self, data, usuario):
         total_efectivo = self.safe_decimal(data.get("efectivo"))
         total_tarjeta = self.safe_decimal(data.get("tarjeta"))
@@ -204,19 +206,18 @@ class NuevaVentaView(ListView):
 
         self.process_products(datos.get("products", []), venta_instance)
 
-        try:
-            Movimientos.objects.create(
-                total_pago=pago_total,
-                total_efectivo=total_efectivo,
-                cambio=cambio,
-                usuario=usuario,
-            )
-            return {
-                "success": "Venta guardada exitosamente.",
-                "cambio": round(cambio, 2),
-            }
-        except Exception as ex:
-            return {"error": str(ex)}
+        # Sin try/except local: si esto falla, la excepcion sube al caller y
+        # @transaction.atomic revierte medio_pago, Venta y el stock descontado.
+        Movimientos.objects.create(
+            total_pago=pago_total,
+            total_efectivo=total_efectivo,
+            cambio=cambio,
+            usuario=usuario,
+        )
+        return {
+            "success": "Venta guardada exitosamente.",
+            "cambio": round(cambio, 2),
+        }
 
     def process_products(self, products_data, venta_instance):
         """Procesa los productos de la venta."""
