@@ -24,6 +24,15 @@ services:
       - GUNICORN_WORKERS=3
       # Fuera del volumen montado: evita archivos con dueno root en el repo
       - STATIC_ROOT=/var/www/staticfiles
+      # Siembra inicial idempotente antes de arrancar (1 = activa)
+      - SEED_DATA=${SEED_DATA:-0}
+      # Postgres vive en el host: el entrypoint espera el puerto antes de migrar
+      - WAIT_FOR_DB=1
+      - DB_HOST=${DB_HOST:-172.17.0.1}
+      - DB_PORT=${DB_PORT:-5432}
+      - DJANGO_SUPERUSER_USERNAME=${DJANGO_SUPERUSER_USERNAME:-}
+      - DJANGO_SUPERUSER_PASSWORD=${DJANGO_SUPERUSER_PASSWORD:-}
+      - DJANGO_SUPERUSER_EMAIL=${DJANGO_SUPERUSER_EMAIL:-}
     restart: unless-stopped
 
   celery:

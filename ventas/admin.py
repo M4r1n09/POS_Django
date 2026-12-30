@@ -2,6 +2,9 @@ from django.contrib import admin
 from ventas.models import (
     ProductoAGranel,
     ProductoPorPieza,
+    Categoria,
+    Subcategoria,
+    Marca,
     company,
     medio_pago,
     Venta,
@@ -64,6 +67,27 @@ class ProductoVentaAdmin(admin.ModelAdmin):
     list_filter = ()
     filter_horizontal = ()
     fieldsets = ()
+
+
+class CategoriaAdmin(admin.ModelAdmin):
+    list_display = ("id", "nombre")
+    search_fields = ("nombre",)
+    list_per_page = 50
+    ordering = ("nombre",)
+
+
+class SubcategoriaAdmin(admin.ModelAdmin):
+    list_display = ("id", "nombre")
+    search_fields = ("nombre",)
+    list_per_page = 50
+    ordering = ("nombre",)
+
+
+class MarcaAdmin(admin.ModelAdmin):
+    list_display = ("id", "nombre")
+    search_fields = ("nombre",)
+    list_per_page = 50
+    ordering = ("nombre",)
 
 
 class companyAdmin(admin.ModelAdmin):
@@ -134,6 +158,9 @@ class MovimientosAdmin(admin.ModelAdmin):
 # Registro de los modelos en el admin
 admin.site.register(ProductoPorPieza, ProductoPorPiezaAdmin)
 admin.site.register(ProductoAGranel, ProductoAGranelAdmin)
+admin.site.register(Categoria, CategoriaAdmin)
+admin.site.register(Subcategoria, SubcategoriaAdmin)
+admin.site.register(Marca, MarcaAdmin)
 admin.site.register(company, companyAdmin)
 admin.site.register(Venta, VentaAdmin)
 admin.site.register(medio_pago, medio_pagoAdmin)

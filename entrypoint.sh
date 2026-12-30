@@ -78,6 +78,12 @@ case "$1" in
 
         echo "=== Running migrations ==="
         python manage.py migrate --noinput
+
+        # # Siembra inicial idempotente, antes de levantar el servidor.
+        # if [ "${SEED_DATA:-0}" = "1" ]; then
+        #     echo "=== Seed inicial (SEED_DATA=1) ==="
+        #     python manage.py seed_data
+        # fi
         ;;
 esac
 

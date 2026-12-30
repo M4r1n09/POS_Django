@@ -59,14 +59,17 @@ JAZZMIN_SETTINGS = {
     "site_brand": env("NAME_PROJECT"),  # Nombre del proyecto
     "site_logo": "index/img/TonalTech.png",
     "login_logo": "index/img/TonalTech.png",
-    "welcome_sign": "Bienvenido al admin",
-    "copyright": "Erick Marín",
+    "welcome_sign": "Bienvenido Administrador",
+    "copyright": "Tonal Tech",
     "show_sidebar": True,
     "hide_models": [],
     "icons": {
         "ventas.cliente": "fa fa-users",
         "ventas.company": "fas fa-building",
         "ventas.productos": "fa fa-cubes",
+        "ventas.Categoria": "fa fa-tags",
+        "ventas.Subcategoria": "fa fa-tag",
+        "ventas.Marca": "fa fa-copyright",
         "ventas.Egreso": "fa fa-cogs",
         "ventas.ProductosEgreso": "fa fa-shopping-cart",
     },
@@ -114,17 +117,14 @@ WSGI_APPLICATION = "PuntoVenta.wsgi.application"
 
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": env("DB_NAME"),
+        "USER": env("DB_USER"),
+        "PASSWORD": env("DB_PASSWORD"),
+        "HOST": env("DB_HOST"),
+        "PORT": env("DB_PORT", default="5432"),
+        "CONN_MAX_AGE": env.int("DB_CONN_MAX_AGE", default=60),
     }
-    # "default": {
-    #     "ENGINE": "django.db.backends.postgresql_psycopg2",
-    #     "NAME": env("DB_NAME"),
-    #     "USER": env("DB_USER"),
-    #     "PASSWORD": env("DB_PASSWORD"),
-    #     "HOST": env("DB_HOST"),
-    #     "PORT": env("DB_PORT"),
-    # },
 }
 
 
