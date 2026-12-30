@@ -76,6 +76,9 @@ JAZZMIN_SETTINGS = {
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # WhiteNoise sirve los estaticos directamente desde gunicorn.
+    # Debe ir justo despues de SecurityMiddleware.
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -110,10 +113,9 @@ WSGI_APPLICATION = "PuntoVenta.wsgi.application"
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
 DATABASES = {
-        "default":
-        {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / "db.sqlite3",
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
     }
     # "default": {
     #     "ENGINE": "django.db.backends.postgresql_psycopg2",
@@ -123,8 +125,7 @@ DATABASES = {
     #     "HOST": env("DB_HOST"),
     #     "PORT": env("DB_PORT"),
     # },
-    }
-
+}
 
 
 # Password validation
@@ -162,7 +163,21 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
 STATIC_URL = "/static/"
-STATIC_ROOT = os.path.join(BASE_DIR, "static")
+# STATIC_ROOT es la carpeta donde collectstatic concentra todo.
+# Se puede sobreescribir por entorno para no escribir sobre el
+# volumen montado (por defecto /var/www/staticfiles en Docker).
+STATIC_ROOT = env("STATIC_ROOT", default=os.path.join(BASE_DIR, "staticfiles"))
+
+# WhiteNoise: comprime y cachea los estaticos sin exigir manifest,
+# asi no falla si falta algun archivo referenciado.
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
 
 # Media Imagenes
 MEDIA_URL = "/media/"
@@ -172,4 +187,4 @@ MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-PORT_CASH_REGISTER = "/dev/ttyS7" #"/dev/ttyUSB0"
+PORT_CASH_REGISTER = "/dev/ttyS7"  # "/dev/ttyUSB0"

@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y \
     libcairo2 \
     libpango-1.0-0 \
     libpangocairo-1.0-0 \
-    libgdk-pixbuf2.0-0 \
+    libgdk-pixbuf-2.0-0 \
     libffi-dev \
     shared-mime-info \
     libgirepository1.0-dev \
@@ -37,8 +37,10 @@ RUN pip install -r requirements.txt
 # Copy project files
 COPY . /app/
 
+# Entrypoint: migraciones y arranque del servidor
+RUN chmod +x /app/entrypoint.sh
+
 # Expose port 8000 for Django default
 EXPOSE 8000
 
-# Default command, override in docker-compose
-CMD ["bash"]
+ENTRYPOINT ["/app/entrypoint.sh"]
