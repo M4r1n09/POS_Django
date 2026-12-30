@@ -2,8 +2,8 @@
 
 **Fecha:** 2026-12-30
 **Rama de trabajo:** `develop`
-**Estado:** flujo de venta verificado end-to-end. Bloqueantes de producción pendientes.
-**Objetivo inmediato:** cerrar bloqueantes y luego escribir el manual de usuario.
+**Estado:** bloqueantes B1–B5 cerrados y con tests. Base limpia. Manual de usuario escrito.
+**Objetivo inmediato:** desplegar en tienda y validar en hardware real.
 
 ---
 
@@ -50,15 +50,27 @@ Variables del compose: `SEED_DATA`, `WAIT_FOR_DB`, `STATIC_ROOT`, `GUNICORN_WORK
 ```
 origin/main    19b5351  Merge pull request #43 from M4r1n09/develop
 origin/develop 34227a4  Merge remote-tracking branch 'origin/develop'
-local develop  34227a4  (en sync con origin/develop)
-local main     34227a4  (behind 1 respecto a origin/main)
+local develop  be74a40  test(ventas): cubre el flujo de venta y las regresiones B3-B5
+local main     19b5351  (en sync con origin/main)
 ```
 
-**Acción pendiente:** `git checkout main && git pull` para nivelar `main` local con `origin/main`.
+`main` local ya está nivelado con `origin/main`. `develop` va 6 commits por
+delante de `origin/develop` y aún no se ha empujado.
 
-Árbol de trabajo limpio. Sin cambios sin commitear.
+**Acción pendiente:** `git push origin develop` cuando se revise la tanda.
 
 ### Commits relevantes de esta sesión
+
+| Hash | Contenido |
+|---|---|
+| `f6de833` | handoff del 2026-12-30 |
+| `85de61f` | B1+B2: `SECRET_KEY` del entorno, `DEBUG=False`, `ALLOWED_HOSTS` configurable |
+| `7a2861a` | B5: `fecha_pedido` a `auto_now_add` + migración `0002` |
+| `a65b70e` | B4: `handle_sale` con `transaction.atomic` |
+| `e05c8bb` | B3: `/register/` restringido a sesiones autenticadas |
+| `be74a40` | 12 tests del flujo de venta y regresiones B3–B5 |
+
+### Commits previos
 
 | Hash | Contenido |
 |---|---|
@@ -114,42 +126,55 @@ Listados responden 200 con sus 5 filas sembradas.
 
 ---
 
-## 4. Bloqueantes antes de instalar en tienda
+## 4. Bloqueantes cerrados (B1–B5)
+
+Los cinco están corregidos, commiteados y cubiertos por tests. Se dejan
+documentados con su causa para que no se reintroduzcan.
 
 ### B1. `DEBUG = True` y `SECRET_KEY` hardcodeada
-`PuntoVenta/settings.py:32,35`. Expone trazas y permite falsificar sesiones.
-**Fix:** leer de entorno con `env.bool("DEBUG", default=False)` y `env("SECRET_KEY")`.
+`PuntoVenta/settings.py:32,35`. Exponía trazas y permitía falsificar sesiones.
+**Fix aplicado:** `SECRET_KEY = env("SECRET_KEY")` (falla al arrancar si falta),
+`DEBUG = env.bool("DEBUG", default=False)`. **Cerrado en `85de61f`.**
 
 ### B2. `ALLOWED_HOSTS = []`
-`PuntoVenta/settings.py:37`. Solo acepta localhost; cualquier acceso por IP de LAN
-falla con `DisallowedHost`. Antes tenía la IP `192.168.249.189` y el merge la dejó vacía.
-**Fix:** `env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])`.
+`PuntoVenta/settings.py:37`. Solo aceptaba localhost; cualquier acceso por IP de LAN
+fallaba con `DisallowedHost`.
+**Fix aplicado:** `env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])`,
+con la IP de la tienda en `.env`. **Cerrado en `85de61f`.**
 
 ### B3. `/register/` abierto sin autenticación
-`ventas/views.py:544`. Cualquiera en la red puede crearse un usuario con rol **Manager**.
-**Fix:** `@login_required` + `@user_is_not_employee`, o eliminar la ruta.
+`ventas/views.py:544`. Cualquiera en la red podía crearse un usuario con rol **Manager**
+y quedaba con sesión iniciada en la misma petición.
+**Fix aplicado:** `@user_is_not_employee` (login + rol distinto de Empleado) y, si ya
+hay sesión, la vista redirige a `/dashboard/Usuarios/` sin cambiar de usuario.
+**Cerrado en `e05c8bb`.**
 
 ### B4. `handle_sale` sin `transaction.atomic`
-`ventas/views.py:159`. Crea `medio_pago` → `Venta` → descuenta stock sin transacción.
-La validación previa evita huérfanos hoy, pero un fallo intermedio deja inconsistencias.
-**Fix:** decorar `handle_sale` con `@transaction.atomic`.
+`ventas/views.py:159`. Creaba `medio_pago` → `Venta` → descontaba stock sin transacción.
+**Fix aplicado:** `@transaction.atomic` en `handle_sale` y se eliminó el `try/except`
+local que se tragaba la excepción de `Movimientos` y habría commiteado la venta parcial.
+**Cerrado en `a65b70e`.**
 
 ### B5. `Venta.fecha_pedido = auto_now=True`
-`ventas/models.py:156`. Re-guardar una venta mueve su fecha y la saca del día/semana
-del corte y los reportes. **Fix:** `auto_now_add=True` + migración.
+`ventas/models.py:156`. Re-guardar una venta movía su fecha y la sacaba del día/semana
+del corte y los reportes.
+**Fix aplicado:** `auto_now_add=True` + migración `ventas/0002_alter_venta_fecha_pedido.py`.
+**Cerrado en `7a2861a`.**
 
 ---
 
-## 5. Hallazgos medios
+## 5. Hallazgos medios pendientes
 
 - **Zona horaria naive** en `ReporteVentas.__init__` (`ventas/utils.py:118`):
   `datetime.now()` sin `make_aware` con `USE_TZ=True`. Desvía cortes de día y semana
   por el offset de `America/Mexico_City`. Emite `RuntimeWarning` en cada request.
-- **Venta con total 0** se persiste: basura y conteos descuadrados.
+  Nota: `_today()` en `views.py` sí usa `pytz`, así que el bug está localizado.
+- **Venta con total 0** se sigue persistiendo: basura y conteos descuadrados.
 - **`PORT_CASH_REGISTER = "/dev/ttyS7"`** hardcodeado (`settings.py:190`). En tienda
   suele ser `/dev/ttyUSB0`; mapear el dispositivo al contenedor o hacerlo configurable.
-- **Cero tests**: `ventas/tests.py` tiene 3 líneas, 0 `def test`.
 - **Bind mount `./:/app`** en el compose: en producción usar solo la imagen.
+
+Resuelto: los tests ya existen (`ventas/tests.py`, 12 casos).
 
 ## 6. Menores
 
@@ -160,36 +185,31 @@ del corte y los reportes. **Fix:** `auto_now_add=True` + migración.
 
 ---
 
-## 7. Residuos de prueba en la base
+## 7. Residuos de prueba: limpiados
 
-Las pruebas dejaron **2 ventas con total 0** y **1 `medio_pago` huérfano**.
-El gate bloqueó el borrado por ser irreversible y no estar pedido.
+Las 2 ventas con total 0 y los `medio_pago` huérfanos se eliminaron con
+confirmación explícita del usuario.
 
-Para limpiar, pedir confirmación explícita y ejecutar:
-
-```python
-# dentro de: docker compose exec -T -e PYTHONPATH=/app -w /app web python
-from ventas.models import Venta, medio_pago, ProductoVenta
-for v in Venta.objects.filter(total=0):
-    if ProductoVenta.objects.filter(venta=v).count() == 0:
-        mp = v.tipo_pago
-        v.delete()
-        if mp and not Venta.objects.filter(tipo_pago=mp).exists():
-            mp.delete()
-```
-
-Estado actual de tablas: `Venta=2`, `medio_pago=3`, `Movimientos=0`, `Caja=0`,
-`ProductoVenta=0`, `CustomUser=2` (`tmp_root`, `admin_tonal`, ambos con `role=""`).
+Estado actual de tablas: `Venta=0`, `medio_pago=0`, `Movimientos=0`, `Caja=0`,
+`ProductoVenta=0`, `CustomUser=2` (`tmp_root` con `role=""`, `admin_tonal` con
+`role="Manager"`).
 
 ---
 
 ## 8. Siguiente paso sugerido
 
-1. Nivelar `main` local: `git checkout main && git pull`.
-2. Corregir B1–B5 en `develop`, un commit por bloqueante.
-3. Añadir tests mínimos del flujo de venta (`ventas/tests.py`).
-4. Limpiar residuos de prueba (requiere confirmación).
-5. Escribir el manual de usuario con el flujo ya verificado.
+1. `git push origin develop` y abrir PR hacia `main`.
+2. Corregir la zona horaria naive de `ReporteVentas` (`ventas/utils.py:118`).
+3. Rechazar ventas con total 0 en `handle_sale`.
+4. Hacer configurable `PORT_CASH_REGISTER` y mapear el dispositivo al contenedor.
+5. Probar en la tienda con el hardware real (cajón, impresora, lector).
+6. Quitar el bind mount `./:/app` del compose de producción.
+
+## 8.1 Manual de usuario
+
+`docs/MANUAL_USUARIO.md` cubre acceso, roles, apertura de caja, cobro por pieza
+y granel, medios de pago, corte, informes, usuarios, productos y preguntas
+frecuentes. Escrito contra el flujo ya verificado por los tests.
 
 ## 9. Notas de operación
 
