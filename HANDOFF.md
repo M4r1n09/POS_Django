@@ -1,9 +1,9 @@
 # Handoff — SEPAN_POS_MARKET (POS_Django)
 
-**Fecha:** 2026-12-30
+**Fecha:** 2026-12-31
 **Rama de trabajo:** `develop`
-**Estado:** bloqueantes B1–B5 cerrados y con tests. Base limpia. Manual de usuario escrito.
-**Objetivo inmediato:** desplegar en tienda y validar en hardware real.
+**Estado:** bloqueantes B1–B5 cerrados y con tests. Tailwind v4 integrado offline. Base limpia.
+**Objetivo inmediato:** migrar plantillas a Tailwind (fase 0.2) y validar en hardware real.
 
 ---
 
@@ -49,15 +49,17 @@ Variables del compose: `SEED_DATA`, `WAIT_FOR_DB`, `STATIC_ROOT`, `GUNICORN_WORK
 
 ```
 origin/main    19b5351  Merge pull request #43 from M4r1n09/develop
-origin/develop 34227a4  Merge remote-tracking branch 'origin/develop'
-local develop  be74a40  test(ventas): cubre el flujo de venta y las regresiones B3-B5
+origin/develop 2f4b269  fix(ui): oculta las tarjetas de Backup y el item Informacion del menu
+local develop  01d0fc1  build(tailwind): integra Tailwind v4 offline sin Node ni CDN
 local main     19b5351  (en sync con origin/main)
 ```
 
-`main` local ya está nivelado con `origin/main`. `develop` va 6 commits por
-delante de `origin/develop` y aún no se ha empujado.
+`main` local está nivelado con `origin/main`. `origin/develop` ya recibió los
+commits de UI; `develop` va **1 commit por delante** (`01d0fc1`).
 
-**Acción pendiente:** `git push origin develop` cuando se revise la tanda.
+**Acción pendiente:** `git push origin develop`.
+
+`docs/pos/` (5.4 MB de mockups) sigue sin trackear y sin decisión tomada.
 
 ### Commits relevantes de esta sesión
 
@@ -69,6 +71,10 @@ delante de `origin/develop` y aún no se ha empujado.
 | `a65b70e` | B4: `handle_sale` con `transaction.atomic` |
 | `e05c8bb` | B3: `/register/` restringido a sesiones autenticadas |
 | `be74a40` | 12 tests del flujo de venta y regresiones B3–B5 |
+| `88b445c` | manual de usuario y handoff actualizado |
+| `9cf0bd7` | superusuarios fuera de la pantalla de Usuarios |
+| `2f4b269` | tarjetas de Backup e ítem Información ocultos |
+| `01d0fc1` | Tailwind v4 offline + propuesta visual, ADR de CRM y plan de migración |
 
 ### Commits previos
 
@@ -113,11 +119,13 @@ Pruebas end-to-end contra PostgreSQL real con `django.test.Client`.
 | Stock negativo | rechazado |
 | Cajón sin hardware | JSON de error, no 500 |
 
-### Rutas (todas 200)
+### Rutas
 
 `/dashboard/`, `/dashboard/ventas/`, `/dashboard/Usuarios/`, `/dashboard/informes/`,
-`/dashboard/proveedores/`, `/dashboard/productos/`, `/ventas/nueva/`,
-`/ventas/caja/apertura/`, `/ventas/caja/corte`, `/productos/search/?q=`.
+`/dashboard/proveedores/`, `/dashboard/productos/`, `/ventas/caja/apertura/`,
+`/ventas/caja/corte`, `/productos/search/?q=` responden 200.
+`/ventas/nueva/` responde 302 a la apertura de caja cuando no hay caja abierta,
+que es el comportamiento correcto.
 
 ### Admin
 
@@ -174,7 +182,7 @@ del corte y los reportes.
   suele ser `/dev/ttyUSB0`; mapear el dispositivo al contenedor o hacerlo configurable.
 - **Bind mount `./:/app`** en el compose: en producción usar solo la imagen.
 
-Resuelto: los tests ya existen (`ventas/tests.py`, 12 casos).
+Resuelto: los tests ya existen (`ventas/tests.py`, 15 casos).
 
 ## 6. Menores
 
@@ -198,18 +206,55 @@ Estado actual de tablas: `Venta=0`, `medio_pago=0`, `Movimientos=0`, `Caja=0`,
 
 ## 8. Siguiente paso sugerido
 
-1. `git push origin develop` y abrir PR hacia `main`.
-2. Corregir la zona horaria naive de `ReporteVentas` (`ventas/utils.py:118`).
-3. Rechazar ventas con total 0 en `handle_sale`.
-4. Hacer configurable `PORT_CASH_REGISTER` y mapear el dispositivo al contenedor.
-5. Probar en la tienda con el hardware real (cajón, impresora, lector).
-6. Quitar el bind mount `./:/app` del compose de producción.
+1. `git push origin develop`.
+2. Fase 0.2 de Tailwind: migrar `login.html` al diseño de `docs/pos/login_user.jpeg`.
+3. Corregir la zona horaria naive de `ReporteVentas` (`ventas/utils.py:118`).
+4. Rechazar ventas con total 0 en `handle_sale`.
+5. Hacer configurable `PORT_CASH_REGISTER` y mapear el dispositivo al contenedor.
+6. Probar en la tienda con el hardware real (cajón, impresora, lector).
+7. Quitar el bind mount `./:/app` del compose de producción.
 
-## 8.1 Manual de usuario
+## 8.1 Tailwind v4 offline (integrado en `01d0fc1`)
 
-`docs/MANUAL_USUARIO.md` cubre acceso, roles, apertura de caja, cobro por pieza
-y granel, medios de pago, corte, informes, usuarios, productos y preguntas
-frecuentes. Escrito contra el flujo ya verificado por los tests.
+El sistema final vive en una máquina **sin internet**, así que no se usa CDN ni
+npm en ningún punto. Se usa el CLI standalone, que no requiere Node.
+
+| Archivo | Función |
+|---|---|
+| `tools/tailwind/tailwindcss` | Binario v4.3.5 linux-x64, 104 MB, **ignorado por git** |
+| `tools/tailwind/VERSION` | Versión, arquitectura, sha256, tamaño y origen |
+| `Dockerfile` | Descarga el binario con `ARG` de versión y checksum; falla si no coincide |
+| `.dockerignore` | Excluye el binario del contexto de build |
+| `assets/css/input.css` | Tokens de `DISENO-001` con `@theme`, **sin preflight** |
+| `scripts/build-css.sh` | Compila; resuelve el binario en `tools/tailwind/` o en `PATH` |
+| `ventas/static/css/tailwind.css` | CSS compilado, 24,820 bytes, versionado |
+| `ventas/templates/base.html` | Carga `css/tailwind.css` después de Bootstrap |
+
+```bash
+./scripts/build-css.sh            # compila una vez, minificado
+./scripts/build-css.sh --watch    # recompila al guardar
+```
+
+**Sin preflight a propósito.** El reset de Tailwind rompe botones, inputs y
+márgenes de Bootstrap. Se activa en la fase 0.5, cuando no quede ninguna clase
+de Bootstrap en las plantillas. Ver `docs/PLAN-001-tailwind-offline.md`.
+
+**Trampa conocida:** pasar `--content` con una ruta fuera del proyecto hace que
+Tailwind no emita las utilidades de token cuando el binario vive dentro del
+repo. El script usa `--cwd` y el escaneo automático, que sí funciona.
+
+**Consecuencia:** el build de la imagen necesita internet para descargar el
+binario. El despliegue en tienda no, porque la imagen se transporta construida.
+
+## 8.2 Documentos de diseño
+
+| Archivo | Contenido |
+|---|---|
+| `docs/MANUAL_USUARIO.md` | Flujo diario de tienda, roles, caja, cobro, corte, informes |
+| `docs/ADR-001-arquitectura-crm.md` | Estrategia incremental para integrar un CRM |
+| `docs/DISENO-001-propuesta-visual.md` | Tokens, componentes, brecha por pantalla, Bootstrap vs Tailwind |
+| `docs/PLAN-001-tailwind-offline.md` | Ruta de migración a Tailwind sin internet |
+| `docs/pos/` | 8 mockups objetivo + 2 de login (5.4 MB, sin trackear) |
 
 ## 9. Notas de operación
 
@@ -217,6 +262,11 @@ frecuentes. Escrito contra el flujo ya verificado por los tests.
   Para desarrollo con autoreload, descomentar `command: python manage.py runserver 0.0.0.0:8000`
   en `docker-compose.yml`.
 - **CSS/JS**: requieren `collectstatic` (lo hace el entrypoint al arrancar).
+- **Tailwind**: tras editar plantillas o `assets/css/input.css`, ejecutar
+  `./scripts/build-css.sh` y luego `docker compose restart web`. El CSS compilado
+  se sirve desde `ventas/static/css/tailwind.css`; sin recompilar, las clases
+  nuevas no existen. Dentro del contenedor el binario está en
+  `/usr/local/bin/tailwindcss`; en el host, en `tools/tailwind/` (ignorado por git).
 - **Siembra**: `SEED_DATA=1 docker compose up -d` crea company, 5 categorías,
   5 subcategorías, 5 marcas, 5 productos por pieza y 2 a granel. Idempotente.
 - **Superusuario**: `createsuperuser` interactivo pide `role`; con `--noinput` queda vacío
