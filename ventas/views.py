@@ -11,6 +11,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.contenttypes.models import ContentType
+from django.db import transaction
 from django.db.models import Prefetch, Q, Sum
 from django.http import JsonResponse, HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
@@ -156,6 +157,7 @@ class NuevaVentaView(ListView):
         except (ValueError, InvalidOperation, TypeError):
             return Decimal(0)
 
+    @transaction.atomic
     def handle_sale(self, data, usuario):
         total_efectivo = self.safe_decimal(data.get("efectivo"))
         total_tarjeta = self.safe_decimal(data.get("tarjeta"))
@@ -204,19 +206,18 @@ class NuevaVentaView(ListView):
 
         self.process_products(datos.get("products", []), venta_instance)
 
-        try:
-            Movimientos.objects.create(
-                total_pago=pago_total,
-                total_efectivo=total_efectivo,
-                cambio=cambio,
-                usuario=usuario,
-            )
-            return {
-                "success": "Venta guardada exitosamente.",
-                "cambio": round(cambio, 2),
-            }
-        except Exception as ex:
-            return {"error": str(ex)}
+        # Sin try/except local: si esto falla, la excepcion sube al caller y
+        # @transaction.atomic revierte medio_pago, Venta y el stock descontado.
+        Movimientos.objects.create(
+            total_pago=pago_total,
+            total_efectivo=total_efectivo,
+            cambio=cambio,
+            usuario=usuario,
+        )
+        return {
+            "success": "Venta guardada exitosamente.",
+            "cambio": round(cambio, 2),
+        }
 
     def process_products(self, products_data, venta_instance):
         """Procesa los productos de la venta."""
@@ -541,6 +542,7 @@ def _today():
     return today
 
 
+@user_is_not_employee
 def register(request):
     form = UserRegisterForm(request.POST or None)
 
@@ -548,6 +550,13 @@ def register(request):
         user = form.save(commit=False)
         user.role = form.cleaned_data.get("role")
         user.save()
+
+        # Si ya hay una sesion abierta (un Manager creando a otro usuario),
+        # no se cambia la sesion: iniciar sesion como el nuevo usuario
+        # sacaria al Manager de su propia cuenta.
+        if request.user.is_authenticated:
+            messages.success(request, f"Usuario {user.username} creado con rol {user.role}.")
+            return redirect("Usuarios")
 
         username = form.cleaned_data.get("username")
         password = form.cleaned_data.get("password1")
@@ -579,8 +588,13 @@ def dashboard(request):
         caja = Caja.objects.filter(fecha_apertura__date=today, usuario=request.user, fecha_cierre=None).first()
         return redirect("NuevaVenta") if caja else redirect("caja_apertura")
 
-    empleados_count = CustomUser .objects.filter(role="Empleado").count()
-    staff_count = CustomUser .objects.filter(role__in=["Administrador", "Staff", "Manager"]).count()
+    # Mismo criterio que la pantalla de Usuarios: los superusuarios no cuentan.
+    empleados_count = CustomUser.objects.filter(
+        role="Empleado", is_superuser=False
+    ).count()
+    staff_count = CustomUser.objects.filter(
+        role__in=["Administrador", "Staff", "Manager"], is_superuser=False
+    ).count()
     
     total_productos = ProductoPorPieza.objects.count() + ProductoAGranel.objects.count()
 
@@ -602,8 +616,10 @@ def usuarios(request):
     if auth_redirect:
         return auth_redirect
 
-    empleados_list = CustomUser .objects.filter(role="Empleado")
-    staff_list = CustomUser .objects.filter(role="Manager")
+    # Los superusuarios no se listan: son cuentas tecnicas de administracion
+    # y no deben poder editarse ni borrarse desde esta pantalla.
+    empleados_list = CustomUser.objects.filter(role="Empleado", is_superuser=False)
+    staff_list = CustomUser.objects.filter(role="Manager", is_superuser=False)
     
     form = UserRegisterForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -629,8 +645,11 @@ def eliminar_usuario(request):
         user_id = request.POST.get("user_id")
         try:
             user = CustomUser.objects.get(id=user_id)
-            user.delete()
-            messages.success(request, "Usuario eliminado con éxito.")
+            if user.is_superuser:
+                messages.error(request, "No se puede eliminar un superusuario.")
+            else:
+                user.delete()
+                messages.success(request, "Usuario eliminado con éxito.")
         except CustomUser.DoesNotExist:
             messages.error(request, "Usuario no encontrado.")
     return redirect("Usuarios")

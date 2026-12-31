@@ -105,12 +105,17 @@
                   <p>Dashboard</p>
                 </a>
               </li>
+              {% comment %}
+              Item "Información" oculto: apunta a "#" y no tiene vista asociada.
+              Se conserva comentado para reactivarlo cuando exista la pantalla.
+
               <li class="nav-item">
                 <a href="#" class="nav-link">
                   <i class="nav-icon fas fa-globe"></i>
                   <p>Información</p>
                 </a>
               </li>
+              {% endcomment %}
               <li class="nav-item">
                 <a href="{% url 'Usuarios' %}" class="nav-link">
                   <i class="nav-icon fas fa-users-cog"></i>

@@ -153,7 +153,7 @@ class medio_pago(models.Model):
 class Venta(models.Model):
     total = models.DecimalField(max_digits=20, decimal_places=2, default=0)
     cambio = models.DecimalField(max_digits=20, decimal_places=2, default=0)
-    fecha_pedido = models.DateTimeField(auto_now=True)
+    fecha_pedido = models.DateTimeField(auto_now_add=True)
     tipo_pago = models.ForeignKey(
         medio_pago, on_delete=models.CASCADE, null=True, blank=True
     )
