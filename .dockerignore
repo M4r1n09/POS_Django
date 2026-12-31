@@ -1,0 +1,23 @@
+# Contexto de build: se excluye lo que no debe viajar al daemon.
+
+.git
+.gitignore
+.dockerignore
+
+# Binario de Tailwind (104 MB). La imagen lo descarga y verifica en el
+# build; mandarlo desde el host solo infla el contexto.
+tools/tailwind/tailwindcss
+
+# Entornos y artefactos locales
+.env
+venv/
+env/
+.venv/
+__pycache__/
+*.pyc
+staticfiles/
+node_modules/
+
+# Documentacion e imagenes de diseno
+docs/
+*.md

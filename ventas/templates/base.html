@@ -40,6 +40,10 @@
       rel="stylesheet"
       href="{% static 'bootstrap/css/bootstrap.min.css' %}"
     />
+    <!-- Tailwind: se carga despues de Bootstrap para que sus utilidades
+         ganen en especificidad sin activar preflight. Compilado con
+         ./scripts/build-css.sh -->
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}" />
     <link
       rel="stylesheet"
       href="{% static 'bootstrap/js/bootstrap.bundle.min.js' %}"

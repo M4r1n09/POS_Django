@@ -75,6 +75,11 @@ db.sqlite3
 # Estaticos recolectados por collectstatic (se regeneran en cada arranque)
 staticfiles/
 
+# Binario de Tailwind (104 MB). No se versiona: se instala en la imagen
+# Docker durante el build, con verificacion de checksum. Ver
+# tools/tailwind/VERSION y docs/PLAN-001-tailwind-offline.md.
+tools/tailwind/tailwindcss
+
 # Log files
 *.log
 
