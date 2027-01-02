@@ -1,83 +1,484 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>POS login</title>
-    <link rel="stylesheet" href="{% static 'index/css/style_login.css' %}" />
+    <title>Iniciar sesión · SEPAN POS</title>
     <link
       rel="icon"
-      type="image/png"
-      href="{% static 'index/img/TonalTech.png' %}"
+      type="image/svg+xml"
+      href="{% static 'index/img/logo_empresarial_.svg' %}"
     />
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}" />
   </head>
-  <body>
-    <div class="container">
-      <div class="login-form">
-        <div class="logo">
-          <img
-            src="{% static 'index/img/TonalTech.png' %}"
-            alt="TonalTech Logo"
-          />
-        </div>
-        <h1>Punto de Venta 👋</h1>
-        <p class="subtitle">Porfavor Ingresa Usuario y Contraseña</p>
+  <body class="login-page m-0 min-h-screen bg-sidebar font-sans text-ink antialiased">
+    <div class="login-backdrop relative flex min-h-screen flex-col">
+      <div class="absolute right-4 top-4 flex items-center gap-2 sm:right-6">
+        <span
+          class="flex items-center gap-1.5 rounded-lg bg-black/35 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur-sm"
+          title="Idioma: Español"
+        >
+          ES
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="h-3 w-3"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </span>
+        <span
+          id="clock"
+          class="rounded-lg bg-black/35 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur-sm"
+          >{% now "l, j \d\e F · h:i A" %}</span
+        >
+      </div>
 
-        <form method="POST" action="{% url 'login' %}">
-          {% csrf_token %}
-          <div class="input-group">
-            <input type="text" name="username" placeholder="Usuario" required />
+      <main class="flex flex-1 justify-center px-4 pb-6 pt-[7.5vh]">
+        <section
+          class="h-fit w-full max-w-[420px] rounded-2xl bg-card p-4 shadow-[0_18px_45px_rgba(15,23,42,0.28)]"
+        >
+          <div class="flex items-center justify-center gap-3">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="h-8 w-8 shrink-0 text-accent"
+              aria-hidden="true"
+            >
+              <path d="M5 9h14l-1.4 9.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8L5 9Z" />
+              <path d="M9 9 12 3l3 6" />
+              <path d="M9.5 13v3M14.5 13v3" />
+            </svg>
+            <div>
+              <h1 class="text-[20px] font-bold leading-tight tracking-tight text-ink">
+                SEPAN POS
+              </h1>
+              <p class="text-[10px] text-ink-soft">
+                Sistema Punto de Venta · Minisúper y Abarrotes
+              </p>
+            </div>
           </div>
-          <div class="input-group">
-            <input
-              type="password"
-              name="password"
-              placeholder="Contraseña"
-              required
-            />
-            <button type="button" class="toggle-password">
-              <img
-                src="{% static 'index/img/eye-regular.svg' %}"
-                alt="Toggle password"
-                style="height: 5vh"
-              />
+
+          <div class="mt-2.5 flex justify-center">
+            <span
+              class="rounded-full bg-emerald-50 px-3 py-0.5 text-[10px] font-semibold text-accent-strong"
+              >Caja 01 · Turno sin iniciar</span
+            >
+          </div>
+
+          <h2 class="mt-2.5 text-center text-[22px] font-bold leading-tight text-ink">
+            Iniciar Sesión
+          </h2>
+          <p class="mt-1 text-center text-[11px] text-ink-soft">
+            Ingresa tus credenciales o selecciona el usuario para abrir caja
+          </p>
+
+          <div class="mt-3 grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
+            <button
+              type="button"
+              data-tab="rapida"
+              aria-controls="panel-rapida"
+              aria-selected="false"
+              class="flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent bg-transparent px-2 py-1 text-[11px] font-medium text-ink-soft hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="h-3.5 w-3.5"
+                aria-hidden="true"
+              >
+                <path d="M16 19v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1" />
+                <circle cx="10" cy="7" r="3" />
+              </svg>
+              Selección Rápida
+            </button>
+            <button
+              type="button"
+              data-tab="usuario"
+              aria-controls="panel-usuario"
+              aria-selected="true"
+              class="flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-line bg-white px-2 py-1 text-[11px] font-semibold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="h-3.5 w-3.5"
+                aria-hidden="true"
+              >
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="m3 7 9 6 9-6" />
+              </svg>
+              Correo / Usuario
             </button>
           </div>
-            <button type="submit" class="login-btn">Log In</button>
+
+          <div
+            id="panel-rapida"
+            class="mt-3 hidden rounded-field border border-line bg-page px-3 py-3 text-[12px] text-ink-soft"
+          >
+            La selección rápida con PIN estará disponible cuando el sistema
+            tenga terminales y turnos configurados. Usa
+            <span class="font-semibold text-ink">Correo / Usuario</span> para
+            ingresar.
           </div>
 
-          {% comment %} <p class="signup-prompt">
-            ¿No tienes una cuenta?
-            <a href="{% url 'login' %}">Solicitar cuenta</a>
-          </p> {% endcomment %}
-        </form>
-      </div>
+          <form
+            id="panel-usuario"
+            method="post"
+            action="{% url 'login' %}"
+            class="mt-3"
+          >
+            {% csrf_token %}
+            {% if next %}
+            <input type="hidden" name="next" value="{{ next }}" />
+            {% endif %}
+
+            {% if messages %}
+            <div class="mb-3 space-y-2">
+              {% for message in messages %}
+              <div
+                role="alert"
+                class="rounded-field border border-danger/30 bg-red-50 px-3 py-2 text-[12px] font-medium text-danger"
+              >
+                {{ message }}
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+
+            <label for="username" class="block text-[11px] font-semibold text-ink"
+              >Correo electrónico o Usuario</label
+            >
+            <div class="relative mt-1">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+                aria-hidden="true"
+              >
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="m3 7 9 6 9-6" />
+              </svg>
+              <input
+                id="username"
+                name="username"
+                type="text"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+                placeholder="ej. carlos.martinez@abarrotes.mx"
+                value="{{ username|default:'' }}"
+                class="h-9 w-full rounded-field border border-line bg-white pl-9 pr-3 font-sans text-[12px] text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+              />
+            </div>
+
+            <label
+              for="password"
+              class="mt-2.5 block text-[11px] font-semibold text-ink"
+              >Contraseña</label
+            >
+            <div class="relative mt-1">
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+                class="h-9 w-full rounded-field border border-line bg-white pl-3 pr-10 font-sans text-[12px] text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+              />
+              <button
+                type="button"
+                id="toggle-password"
+                aria-label="Mostrar contraseña"
+                class="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-ink-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+              >
+                <svg
+                  id="eye-off"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="h-4 w-4"
+                  aria-hidden="true"
+                >
+                  <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="2.5" />
+                  <path d="m4 4 16 16" />
+                </svg>
+                <svg
+                  id="eye-on"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="hidden h-4 w-4"
+                  aria-hidden="true"
+                >
+                  <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="2.5" />
+                </svg>
+              </button>
+            </div>
+
+            <label
+              for="terminal"
+              class="mt-2.5 block text-[11px] font-semibold text-ink"
+              >Selecciona Caja / Terminal</label
+            >
+            <div class="relative mt-1">
+              <select
+                id="terminal"
+                class="h-9 w-full appearance-none rounded-field border border-line bg-white pl-3 pr-9 font-sans text-[12px] text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+              >
+                <option value="caja-01">Caja 01 - Principal</option>
+              </select>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </div>
+
+            <div class="mt-2.5 flex items-center justify-between gap-2">
+              <label for="remember" class="flex items-center gap-2 text-[11px] text-ink">
+                <input
+                  id="remember"
+                  name="remember"
+                  type="checkbox"
+                  value="1"
+                  checked
+                  class="m-0 h-3.5 w-3.5 accent-blue-600"
+                />
+                Recordar usuario en esta terminal
+              </label>
+              <button
+                type="button"
+                id="forgot"
+                class="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-[11px] font-medium text-info hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+              >
+                ¿Olvidaste tu contraseña?
+              </button>
+            </div>
+            <p id="forgot-hint" class="mt-1.5 hidden text-[11px] text-ink-soft">
+              Pide al gerente que restablezca tu contraseña desde el panel de
+              administración.
+            </p>
+
+            <button
+              type="submit"
+              class="mt-3 flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-field border-0 bg-accent px-4 text-[12px] font-bold uppercase tracking-wide text-white hover:bg-accent-strong focus:outline-none focus:ring-2 focus:ring-accent/40"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="h-4 w-4"
+                aria-hidden="true"
+              >
+                <circle cx="8" cy="15" r="4" />
+                <path d="m11 12 8-8M17 6l2 2M14 9l2 2" />
+              </svg>
+              <span>Ingresar y abrir caja</span>
+              <kbd
+                class="rounded border border-white/50 bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold normal-case"
+                >Enter</kbd
+              >
+            </button>
+          </form>
+
+          <div class="-mx-4 mt-3 border-t border-line"></div>
+          <div
+            class="-mx-4 flex items-center justify-between gap-2 px-4 pt-2 text-[10px] text-ink-soft"
+          >
+            <span class="flex items-center gap-1.5">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="h-3.5 w-3.5 text-ink-muted"
+                aria-hidden="true"
+              >
+                <path d="M12 4v16M6 8h12M6 8l-3 6h6L6 8ZM18 8l-3 6h6l-3-6Z" />
+              </svg>
+              <span title="Sin verificar">Báscula: N/D</span>
+            </span>
+            <span class="flex items-center gap-1.5">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="h-3.5 w-3.5 text-ink-muted"
+                aria-hidden="true"
+              >
+                <path d="M6 9V4h12v5" />
+                <rect x="4" y="9" width="16" height="7" rx="2" />
+                <path d="M7 16h10v4H7z" />
+              </svg>
+              <span title="Sin verificar">Impresora: N/D</span>
+            </span>
+            <span class="flex items-center gap-1.5">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="h-3.5 w-3.5 text-ink-muted"
+                aria-hidden="true"
+              >
+                <path d="M4 5v14M7 5v14M10 5v14M13 5v14M16 5v14M20 5v14" />
+              </svg>
+              <span title="Sin verificar">Lector: N/D</span>
+            </span>
+          </div>
+        </section>
+      </main>
+
+      <footer class="pb-4 text-center text-[11px] text-white/90 [text-shadow:0_1px_2px_rgba(0,0,0,0.55)]">
+        SEPAN POS · Todos los derechos reservados · Estado del sistema:
+        <span class="inline-flex items-center gap-1 font-medium text-emerald-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>En línea
+        </span>
+      </footer>
     </div>
+
     <script>
-      // static/js/script.js
-      document.addEventListener("DOMContentLoaded", function () {
-        // Password visibility toggle
-        const togglePassword = document.querySelector(".toggle-password");
-        const passwordInput = document.querySelector('input[type="password"]');
+      (function () {
+        var tabs = document.querySelectorAll("[data-tab]");
+        var panels = {
+          rapida: document.getElementById("panel-rapida"),
+          usuario: document.getElementById("panel-usuario"),
+        };
+        var activeClasses = ["border-line", "bg-white", "font-semibold", "text-ink", "shadow-sm"];
+        var idleClasses = ["font-medium", "text-ink-soft", "hover:text-ink"];
 
-        if (togglePassword && passwordInput) {
-          togglePassword.addEventListener("click", function () {
-            const type =
-              passwordInput.getAttribute("type") === "password"
-                ? "text"
-                : "password";
-            passwordInput.setAttribute("type", type);
-
-            // Update toggle button icon (you'll need to add these images)
-            const img = this.querySelector("img");
-            img.src =
-              type === "password"
-                ? "/static/index/img/eye-regular.svg"
-                : "/static/index/img/eye-slash-regular.svg";
+        function selectTab(name) {
+          tabs.forEach(function (tab) {
+            var active = tab.dataset.tab === name;
+            tab.setAttribute("aria-selected", active ? "true" : "false");
+            activeClasses.forEach(function (c) {
+              tab.classList.toggle(c, active);
+            });
+            idleClasses.forEach(function (c) {
+              tab.classList.toggle(c, !active);
+            });
+          });
+          Object.keys(panels).forEach(function (key) {
+            panels[key].classList.toggle("hidden", key !== name);
           });
         }
-      });
+
+        tabs.forEach(function (tab) {
+          tab.addEventListener("click", function () {
+            selectTab(tab.dataset.tab);
+          });
+        });
+
+        var toggle = document.getElementById("toggle-password");
+        var password = document.getElementById("password");
+        var eyeOff = document.getElementById("eye-off");
+        var eyeOn = document.getElementById("eye-on");
+        if (toggle && password) {
+          toggle.addEventListener("click", function () {
+            var visible = password.type === "password";
+            password.type = visible ? "text" : "password";
+            eyeOff.classList.toggle("hidden", visible);
+            eyeOn.classList.toggle("hidden", !visible);
+            toggle.setAttribute("aria-label", visible ? "Ocultar contraseña" : "Mostrar contraseña");
+          });
+        }
+
+        var form = document.getElementById("panel-usuario");
+        var username = document.getElementById("username");
+        var remember = document.getElementById("remember");
+        var KEY = "sepan_pos_login_user";
+        try {
+          var saved = window.localStorage.getItem(KEY);
+          if (saved && username && !username.value) {
+            username.value = saved;
+            if (remember) remember.checked = true;
+          }
+        } catch (e) {}
+        if (form) {
+          form.addEventListener("submit", function () {
+            try {
+              if (remember && remember.checked && username && username.value) {
+                window.localStorage.setItem(KEY, username.value);
+              } else {
+                window.localStorage.removeItem(KEY);
+              }
+            } catch (e) {}
+          });
+        }
+
+        var forgot = document.getElementById("forgot");
+        var hint = document.getElementById("forgot-hint");
+        if (forgot && hint) {
+          forgot.addEventListener("click", function () {
+            hint.classList.toggle("hidden");
+          });
+        }
+
+        var clock = document.getElementById("clock");
+        var dias = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+        var meses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+        function pintarReloj() {
+          if (!clock) return;
+          var now = new Date();
+          var horas = now.getHours();
+          var sufijo = horas >= 12 ? "PM" : "AM";
+          var hora12 = horas % 12 || 12;
+          var minutos = String(now.getMinutes()).padStart(2, "0");
+          clock.textContent =
+            dias[now.getDay()] + ", " + now.getDate() + " de " + meses[now.getMonth()] +
+            " · " + String(hora12).padStart(2, "0") + ":" + minutos + " " + sufijo;
+        }
+        pintarReloj();
+        setInterval(pintarReloj, 15000);
+      })();
     </script>
   </body>
 </html>

@@ -42,3 +42,20 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+
+/* El login no carga Bootstrap: se acota el box-sizing a esa pantalla. */
+.login-page,
+.login-page *,
+.login-page *::before,
+.login-page *::after {
+  box-sizing: border-box;
+}
+
+/* Fondo del login (fase 0.2): foto de tienda con respaldo en color solido. */
+@utility login-backdrop {
+  background-color: var(--color-sidebar);
+  background-image: url("../index/img/login_bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}

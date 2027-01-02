@@ -17,6 +17,7 @@ from django.http import JsonResponse, HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.template.loader import get_template
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import ListView
 
@@ -514,17 +515,30 @@ def user_login(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
 
+    next_url = request.POST.get("next") or request.GET.get("next", "")
+    username = ""
+
     if request.method == "POST":
-        username = request.POST.get("username")
+        username = request.POST.get("username", "")
         password = request.POST.get("password")
         user = authenticate(request, username=username, password=password)
 
         if user:
             login(request, user)
+            if next_url and url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(next_url)
             return redirect("dashboard")
         messages.error(request, "Credenciales inválidas. Intenta de nuevo.")
 
-    return render(request, "autorizacion/login.html")
+    return render(
+        request,
+        "autorizacion/login.html",
+        {"next": next_url, "username": username},
+    )
 
 
 def user_logout(request): 

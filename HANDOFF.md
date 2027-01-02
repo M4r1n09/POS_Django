@@ -1,9 +1,9 @@
 # Handoff — SEPAN_POS_MARKET (POS_Django)
 
-**Fecha:** 2026-12-31
+**Fecha:** 2027-01-01
 **Rama de trabajo:** `develop`
-**Estado:** bloqueantes B1–B5 cerrados y con tests. Tailwind v4 integrado offline. Base limpia.
-**Objetivo inmediato:** migrar plantillas a Tailwind (fase 0.2) y validar en hardware real.
+**Estado:** bloqueantes B1–B5 cerrados y con tests. Tailwind v4 integrado offline. Fase 0.2 (login) terminada, sin commit.
+**Objetivo inmediato:** commitear la fase 0.2 y avanzar a la fase 0.3 (`cash_register.html`, `ticket.html`).
 
 ---
 
@@ -49,17 +49,19 @@ Variables del compose: `SEED_DATA`, `WAIT_FOR_DB`, `STATIC_ROOT`, `GUNICORN_WORK
 
 ```
 origin/main    19b5351  Merge pull request #43 from M4r1n09/develop
-origin/develop 2f4b269  fix(ui): oculta las tarjetas de Backup y el item Informacion del menu
-local develop  01d0fc1  build(tailwind): integra Tailwind v4 offline sin Node ni CDN
+origin/develop d0cb623  docs: agrega AGENTS.md con la regla de commits
+local develop  d0cb623  (en sync con origin/develop)
 local main     19b5351  (en sync con origin/main)
 ```
 
-`main` local está nivelado con `origin/main`. `origin/develop` ya recibió los
-commits de UI; `develop` va **1 commit por delante** (`01d0fc1`).
+`main` local está nivelado con `origin/main` y `develop` está en sync con
+`origin/develop`; el push ya está hecho.
 
-**Acción pendiente:** `git push origin develop`.
+**Cambios sin commit (fase 0.2):** `PuntoVenta/settings.py`, `assets/css/input.css`,
+`ventas/static/css/tailwind.css`, `ventas/templates/autorizacion/login.html`,
+`ventas/views.py` y el nuevo `ventas/static/index/img/login_bg.jpg`.
 
-`docs/pos/` (5.4 MB de mockups) sigue sin trackear y sin decisión tomada.
+`docs/pos/` (5.4 MB de mockups) ya está versionado en `c06d550`.
 
 ### Commits relevantes de esta sesión
 
@@ -75,6 +77,8 @@ commits de UI; `develop` va **1 commit por delante** (`01d0fc1`).
 | `9cf0bd7` | superusuarios fuera de la pantalla de Usuarios |
 | `2f4b269` | tarjetas de Backup e ítem Información ocultos |
 | `01d0fc1` | Tailwind v4 offline + propuesta visual, ADR de CRM y plan de migración |
+| `c06d550` | handoff al 2026-12-31 y `docs/pos/` versionado |
+| `d0cb623` | `AGENTS.md` con la regla de commits |
 
 ### Commits previos
 
@@ -206,8 +210,8 @@ Estado actual de tablas: `Venta=0`, `medio_pago=0`, `Movimientos=0`, `Caja=0`,
 
 ## 8. Siguiente paso sugerido
 
-1. `git push origin develop`.
-2. Fase 0.2 de Tailwind: migrar `login.html` al diseño de `docs/pos/login_user.jpeg`.
+1. Commitear la fase 0.2 (ver 8.3).
+2. Fase 0.3 de Tailwind: `cash_register.html` (quitar el CDN) y `ticket.html`, y escribir `docs/GUIA-TAILWIND.md`.
 3. Corregir la zona horaria naive de `ReporteVentas` (`ventas/utils.py:118`).
 4. Rechazar ventas con total 0 en `handle_sale`.
 5. Hacer configurable `PORT_CASH_REGISTER` y mapear el dispositivo al contenedor.
@@ -254,7 +258,30 @@ binario. El despliegue en tienda no, porque la imagen se transporta construida.
 | `docs/ADR-001-arquitectura-crm.md` | Estrategia incremental para integrar un CRM |
 | `docs/DISENO-001-propuesta-visual.md` | Tokens, componentes, brecha por pantalla, Bootstrap vs Tailwind |
 | `docs/PLAN-001-tailwind-offline.md` | Ruta de migración a Tailwind sin internet |
-| `docs/pos/` | 8 mockups objetivo + 2 de login (5.4 MB, sin trackear) |
+| `docs/pos/` | 8 mockups objetivo + 2 de login (5.4 MB, versionado en `c06d550`) |
+
+## 8.3 Fase 0.2 — login migrado (sin commit)
+
+`login.html` quedó migrado a Tailwind con el diseño de `docs/pos/login_user.jpeg`
+y ya no carga Bootstrap ni `style_login.css`. Verificado: 15 tests en verde y
+`manage.py check` sin avisos.
+
+| Archivo | Cambio |
+|---|---|
+| `ventas/templates/autorizacion/login.html` | Reescrito con Tailwind y el mockup |
+| `assets/css/input.css` | `box-sizing` acotado a `.login-page` y utilidad `login-backdrop` |
+| `ventas/static/css/tailwind.css` | Recompilado (32,694 bytes) |
+| `ventas/static/index/img/login_bg.jpg` | Fondo nuevo (sin trackear) |
+| `PuntoVenta/settings.py` | `LOGIN_URL = "login"` |
+| `ventas/views.py` | `user_login` respeta `next` validado y conserva el usuario escrito |
+
+Desviaciones respecto al mockup: la marca es **SEPAN POS**, hay una sola terminal
+(no selector real), la pestaña **Selección Rápida** es informativa y los
+periféricos muestran **N/D**.
+
+Quedan sin uso `ventas/static/index/css/style_login.css` y
+`ventas/static/index/img/background_login.jpg`; se pueden borrar cuando el
+usuario lo confirme.
 
 ## 9. Notas de operación
 
