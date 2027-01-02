@@ -2,8 +2,8 @@
 
 **Fecha:** 2027-01-01
 **Rama de trabajo:** `develop`
-**Estado:** bloqueantes B1–B5 cerrados y con tests. Tailwind v4 integrado offline. Fase 0.2 (login) terminada, sin commit.
-**Objetivo inmediato:** commitear la fase 0.2 y avanzar a la fase 0.3 (`cash_register.html`, `ticket.html`).
+**Estado:** bloqueantes B1–B5 cerrados y con tests. Tailwind v4 integrado offline. Fases 0.2 (login) y 0.3 (`cash_register.html`, `ticket.html`, guía) terminadas; la 0.3 sin commit.
+**Objetivo inmediato:** commitear la fase 0.3 y avanzar a la fase 0.4 (resto de plantillas por orden de riesgo).
 
 ---
 
@@ -50,16 +50,18 @@ Variables del compose: `SEED_DATA`, `WAIT_FOR_DB`, `STATIC_ROOT`, `GUNICORN_WORK
 ```
 origin/main    19b5351  Merge pull request #43 from M4r1n09/develop
 origin/develop d0cb623  docs: agrega AGENTS.md con la regla de commits
-local develop  d0cb623  (en sync con origin/develop)
+local develop  56475fe  feat(auth): migrar login a Tailwind CSS local (fase 0.2)
 local main     19b5351  (en sync con origin/main)
 ```
 
-`main` local está nivelado con `origin/main` y `develop` está en sync con
-`origin/develop`; el push ya está hecho.
+`main` local está nivelado con `origin/main`. `develop` va **1 commit por delante**
+de `origin/develop` (`56475fe`, fase 0.2); el push de ese commit está pendiente.
 
-**Cambios sin commit (fase 0.2):** `PuntoVenta/settings.py`, `assets/css/input.css`,
-`ventas/static/css/tailwind.css`, `ventas/templates/autorizacion/login.html`,
-`ventas/views.py` y el nuevo `ventas/static/index/img/login_bg.jpg`.
+**Cambios sin commit (fase 0.3):** `assets/css/input.css`, `scripts/build-css.sh`,
+`scripts/build-css-pdf.py` (nuevo), `ventas/static/css/tailwind.css`,
+`ventas/static/css/tailwind-pdf.css` (nuevo),
+`ventas/templates/caja/cash_register.html`, `ventas/templates/ventas/ticket.html`,
+`ventas/views.py`, `docs/GUIA-TAILWIND.md` (nuevo) y `HANDOFF.md`.
 
 `docs/pos/` (5.4 MB de mockups) ya está versionado en `c06d550`.
 
@@ -79,6 +81,7 @@ local main     19b5351  (en sync con origin/main)
 | `01d0fc1` | Tailwind v4 offline + propuesta visual, ADR de CRM y plan de migración |
 | `c06d550` | handoff al 2026-12-31 y `docs/pos/` versionado |
 | `d0cb623` | `AGENTS.md` con la regla de commits |
+| `56475fe` | fase 0.2: login migrado a Tailwind local y redirecciones de autenticación |
 
 ### Commits previos
 
@@ -210,13 +213,15 @@ Estado actual de tablas: `Venta=0`, `medio_pago=0`, `Movimientos=0`, `Caja=0`,
 
 ## 8. Siguiente paso sugerido
 
-1. Commitear la fase 0.2 (ver 8.3).
-2. Fase 0.3 de Tailwind: `cash_register.html` (quitar el CDN) y `ticket.html`, y escribir `docs/GUIA-TAILWIND.md`.
+1. Commitear la fase 0.3 (ver 8.4).
+2. Fase 0.4 de Tailwind: resto de plantillas por orden de riesgo (ver `PLAN-001` sección 4).
 3. Corregir la zona horaria naive de `ReporteVentas` (`ventas/utils.py:118`).
 4. Rechazar ventas con total 0 en `handle_sale`.
 5. Hacer configurable `PORT_CASH_REGISTER` y mapear el dispositivo al contenedor.
 6. Probar en la tienda con el hardware real (cajón, impresora, lector).
 7. Quitar el bind mount `./:/app` del compose de producción.
+8. Decidir el futuro de `export_pdf_view` (ver 8.4): sigue sin URL y con
+   desajustes de modelo previos.
 
 ## 8.1 Tailwind v4 offline (integrado en `01d0fc1`)
 
@@ -230,8 +235,10 @@ npm en ningún punto. Se usa el CLI standalone, que no requiere Node.
 | `Dockerfile` | Descarga el binario con `ARG` de versión y checksum; falla si no coincide |
 | `.dockerignore` | Excluye el binario del contexto de build |
 | `assets/css/input.css` | Tokens de `DISENO-001` con `@theme`, **sin preflight** |
-| `scripts/build-css.sh` | Compila; resuelve el binario en `tools/tailwind/` o en `PATH` |
-| `ventas/static/css/tailwind.css` | CSS compilado, 24,820 bytes, versionado |
+| `scripts/build-css.sh` | Compila `tailwind.css` y deriva `tailwind-pdf.css`; resuelve el binario en `tools/tailwind/` o en `PATH` |
+| `scripts/build-css-pdf.py` | Deriva la variante PDF: sin `@layer`, sin `:host`, `--tw-*` en `:root` |
+| `ventas/static/css/tailwind.css` | CSS compilado para navegador, 34,001 bytes, versionado |
+| `ventas/static/css/tailwind-pdf.css` | CSS compilado para WeasyPrint, 33,790 bytes, versionado |
 | `ventas/templates/base.html` | Carga `css/tailwind.css` después de Bootstrap |
 
 ```bash
@@ -258,9 +265,10 @@ binario. El despliegue en tienda no, porque la imagen se transporta construida.
 | `docs/ADR-001-arquitectura-crm.md` | Estrategia incremental para integrar un CRM |
 | `docs/DISENO-001-propuesta-visual.md` | Tokens, componentes, brecha por pantalla, Bootstrap vs Tailwind |
 | `docs/PLAN-001-tailwind-offline.md` | Ruta de migración a Tailwind sin internet |
+| `docs/GUIA-TAILWIND.md` | Patrón replicable: tokens, utilidades propias, plantillas web y PDF, qué no usar |
 | `docs/pos/` | 8 mockups objetivo + 2 de login (5.4 MB, versionado en `c06d550`) |
 
-## 8.3 Fase 0.2 — login migrado (sin commit)
+## 8.3 Fase 0.2 — login migrado (cerrada en `56475fe`)
 
 `login.html` quedó migrado a Tailwind con el diseño de `docs/pos/login_user.jpeg`
 y ya no carga Bootstrap ni `style_login.css`. Verificado: 15 tests en verde y
@@ -283,6 +291,50 @@ Quedan sin uso `ventas/static/index/css/style_login.css` y
 `ventas/static/index/img/background_login.jpg`; se pueden borrar cuando el
 usuario lo confirme.
 
+## 8.4 Fase 0.3 — patrón replicable (sin commit)
+
+`cash_register.html` ya no carga el CDN de Tailwind y usa el CSS local;
+`ticket.html` quedó migrado de Bootstrap a utilidades de Tailwind para el PDF
+térmico de 58 mm; `docs/GUIA-TAILWIND.md` documenta el patrón. Verificado: 15
+tests en verde, `manage.py check` sin avisos, `/prueba-cash/` responde 200 sin
+CDN y el PDF del ticket se genera con los estilos aplicados.
+
+| Archivo | Cambio |
+|---|---|
+| `ventas/templates/caja/cash_register.html` | Reescrito con Tailwind local, sin CDN y con `{% csrf_token %}` |
+| `ventas/templates/ventas/ticket.html` | Migrado a utilidades de Tailwind; `@page` de 58 mm; `font-mono`, `money`, `rule-dashed` |
+| `assets/css/input.css` | `box-sizing` acotado a `.cash-page` y `.ticket-page`; utilidad `rule-dashed` |
+| `scripts/build-css.sh` | Genera también `tailwind-pdf.css` (también en `--watch`, con `--watch=always`) |
+| `scripts/build-css-pdf.py` | Nuevo: deriva la variante PDF sin `@layer` ni `:host` |
+| `ventas/static/css/tailwind.css` | Recompilado (34,001 bytes) |
+| `ventas/static/css/tailwind-pdf.css` | Nuevo, compilado para WeasyPrint (33,790 bytes) |
+| `ventas/views.py` | `export_pdf_view` usa `ventas/ticket.html` y `tailwind-pdf.css` |
+| `docs/GUIA-TAILWIND.md` | Nuevo: patrón replicable |
+
+Hallazgo: WeasyPrint 65.1 no soporta `@layer` (llegó en 67.0), ni `:host`, ni
+`@supports`; por eso el CSS web no sirve para el PDF y se genera una variante
+sin capas. `build-css.sh` la regenera en cada compilación.
+
+`--watch` verificado en copia temporal aislada con PTY y stdin abierto: al
+añadir una utilidad nueva a una plantilla se regeneran `tailwind.css` y
+`tailwind-pdf.css` (este último sin `@layer`). El binario se lanza en segundo
+plano, así que bash le asigna `stdin=/dev/null` y Tailwind v4 sale con código 0
+al cerrarse stdin (el «Polling for changes…» de 2 s no prueba nada); por eso el
+script usa `--watch=always`, que sigue vigilando con stdin cerrado. El proceso
+permanece vivo hasta Ctrl+C/SIGTERM y el `trap EXIT` mata al hijo.
+
+La plantilla anterior de `cash_register.html` no incluía `{% csrf_token %}` ni
+`ensure_csrf_cookie`, así que un cliente sin cookie `csrftoken` previa recibía
+403 en el POST. Ahora el token va en un `<input>` oculto y el JS lo envía en
+`X-CSRFToken`; verificado con `Client(enforce_csrf_checks=True)`: con token 200
+(JSON de error de puerto serie sin hardware), sin token 403.
+
+`export_pdf_view` sigue sin URL (comentada en `ventas/urls.py`) y conserva
+desajustes previos: filtra `ProductoVenta` por `egreso` (el campo es `venta`),
+pasa `empresa` como cadena y la plantilla usa `i.subtotal`/`i.iva`, que no
+existen en el modelo. Solo se corrigieron la ruta de la plantilla y la del CSS
+para que, cuando se reactive, use la plantilla y el CSS migrados.
+
 ## 9. Notas de operación
 
 - **gunicorn no recarga código.** Tras editar `.py` o plantillas: `docker compose restart web`.
@@ -290,10 +342,13 @@ usuario lo confirme.
   en `docker-compose.yml`.
 - **CSS/JS**: requieren `collectstatic` (lo hace el entrypoint al arrancar).
 - **Tailwind**: tras editar plantillas o `assets/css/input.css`, ejecutar
-  `./scripts/build-css.sh` y luego `docker compose restart web`. El CSS compilado
-  se sirve desde `ventas/static/css/tailwind.css`; sin recompilar, las clases
-  nuevas no existen. Dentro del contenedor el binario está en
-  `/usr/local/bin/tailwindcss`; en el host, en `tools/tailwind/` (ignorado por git).
+  `./scripts/build-css.sh` y luego `docker compose restart web`. El script genera
+  `ventas/static/css/tailwind.css` (navegador) y `ventas/static/css/tailwind-pdf.css`
+  (WeasyPrint, sin `@layer` ni `:host`); sin recompilar, las clases nuevas no
+  existen. `--watch` usa `--watch=always` (el binario va en segundo plano con
+  stdin cerrado) y regenera ambos CSS al guardar. Dentro del contenedor el binario está en `/usr/local/bin/tailwindcss`;
+  en el host, en `tools/tailwind/` (ignorado por git). El patrón está en
+  `docs/GUIA-TAILWIND.md`.
 - **Siembra**: `SEED_DATA=1 docker compose up -d` crea company, 5 categorías,
   5 subcategorías, 5 marcas, 5 productos por pieza y 2 a granel. Idempotente.
 - **Superusuario**: `createsuperuser` interactivo pide `role`; con `--noinput` queda vacío

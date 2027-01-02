@@ -1,69 +1,152 @@
+{% load static %}
 <!DOCTYPE html>
-<html lang="es" class="bg-white text-gray-700 font-sans">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Abrir Caja Registradora</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Abrir Caja Registradora · SEPAN POS</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="{% static 'index/img/logo_empresarial_.svg' %}"
+    />
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}" />
   </head>
-  <body class="min-h-screen flex items-center justify-center px-4">
-    <div class="max-w-md w-full border rounded-lg shadow-lg p-8 text-center">
-      <h1 class="text-4xl font-extrabold mb-6">Abrir Caja</h1>
-      <button
-        id="openBtn"
-        class="w-full py-3 bg-black text-white rounded-lg hover:bg-gray-800 transition"
+  <body class="cash-page m-0 min-h-screen bg-page font-sans text-ink antialiased">
+    <main class="flex min-h-screen items-center justify-center px-4 py-8">
+      <section
+        class="w-full max-w-md rounded-card border border-line bg-card p-6 shadow-card sm:p-8"
       >
-        Abrir Caja Registradora
-      </button>
-      <p id="statusMsg" class="mt-6 text-lg"></p>
-    </div>
+        <div class="flex items-center justify-center gap-2.5">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="h-6 w-6 shrink-0 text-accent"
+            aria-hidden="true"
+          >
+            <path d="M5 9h14l-1.4 9.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8L5 9Z" />
+            <path d="M9 9 12 3l3 6" />
+            <path d="M9.5 13v3M14.5 13v3" />
+          </svg>
+          <div>
+            <p class="text-[15px] font-bold leading-tight tracking-tight text-ink">
+              SEPAN POS
+            </p>
+            <p class="text-[10px] text-ink-soft">Caja registradora</p>
+          </div>
+        </div>
+
+        <div
+          class="mx-auto mt-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-accent-strong"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="h-7 w-7"
+            aria-hidden="true"
+          >
+            <path d="M3 8h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8Z" />
+            <path d="M3 8 5 4h14l2 4" />
+            <path d="M8 13h8" />
+            <path d="M8 17h4" />
+          </svg>
+        </div>
+
+        <h1 class="mt-4 text-center text-[22px] font-bold leading-tight text-ink">
+          Abrir Caja Registradora
+        </h1>
+        <p class="mt-1.5 text-center text-[12px] text-ink-soft">
+          Envía la orden de apertura al cajón monedero conectado a la terminal.
+        </p>
+
+        <form method="post" action="{% url 'openCashRegister' %}" class="mt-5">
+          {% csrf_token %}
+          <button
+            id="openBtn"
+            type="button"
+            class="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-field border-0 bg-accent px-4 text-[13px] font-bold uppercase tracking-wide text-white hover:bg-accent-strong focus:outline-none focus:ring-2 focus:ring-accent/40 disabled:cursor-wait disabled:opacity-60"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="h-4 w-4"
+              aria-hidden="true"
+            >
+              <path d="M12 3v10" />
+              <path d="m8 9 4 4 4-4" />
+              <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+            </svg>
+            <span id="openBtnLabel">Abrir Caja Registradora</span>
+          </button>
+        </form>
+
+        <p
+          id="statusMsg"
+          role="status"
+          aria-live="polite"
+          class="mt-4 hidden rounded-field border border-line bg-page px-3 py-2 text-center text-[12px] font-medium text-ink-soft"
+        ></p>
+      </section>
+    </main>
 
     <script>
-      const openBtn = document.getElementById("openBtn");
-      const statusMsg = document.getElementById("statusMsg");
+      (function () {
+        var form = document.querySelector("form");
+        var openBtn = document.getElementById("openBtn");
+        var openBtnLabel = document.getElementById("openBtnLabel");
+        var statusMsg = document.getElementById("statusMsg");
+        var tokenInput = form.querySelector("[name=csrfmiddlewaretoken]");
+        var baseClass =
+          "mt-4 rounded-field border px-3 py-2 text-center text-[12px]";
+        var pendingClass = baseClass + " border-line bg-page font-medium text-ink-soft";
+        var successClass =
+          baseClass + " border-accent/30 bg-emerald-50 font-semibold text-accent-strong";
+        var errorClass = baseClass + " border-danger/30 bg-red-50 font-semibold text-danger";
 
-      openBtn.addEventListener("click", async () => {
-        statusMsg.textContent = "Abriendo caja...";
-        statusMsg.className = "mt-6 text-lg text-gray-700";
-
-        try {
-          const response = await fetch("{% url 'openCashRegister' %}", {
-            method: "POST",
-            headers: { "X-CSRFToken": getCookie("csrftoken") },
-          });
-          const data = await response.json();
-          if (data.opened) {
-            statusMsg.textContent = "✅ Caja abierta correctamente.";
-            statusMsg.className = "mt-6 text-lg text-green-600 font-semibold";
-          } else {
-            statusMsg.textContent = `❌ Error: ${
-              data.error || "No se pudo abrir la caja"
-            }`;
-            statusMsg.className = "mt-6 text-lg text-red-600 font-semibold";
-          }
-        } catch (error) {
-          statusMsg.textContent = `❌ Error inesperado: ${error.message}`;
-          statusMsg.className = "mt-6 text-lg text-red-600 font-semibold";
+        function showStatus(text, className) {
+          statusMsg.textContent = text;
+          statusMsg.className = className;
         }
-      });
 
-      // Función para obtener la cookie CSRF
-      function getCookie(name) {
-        let cookieValue = null;
-        if (document.cookie && document.cookie !== "") {
-          const cookies = document.cookie.split(";");
-          for (let i = 0; i < cookies.length; i++) {
-            const cookie = cookies[i].trim();
-            if (cookie.substring(0, name.length + 1) === name + "=") {
-              cookieValue = decodeURIComponent(
-                cookie.substring(name.length + 1)
+        openBtn.addEventListener("click", async function () {
+          openBtn.disabled = true;
+          openBtnLabel.textContent = "Abriendo caja...";
+          showStatus("Abriendo caja...", pendingClass);
+
+          try {
+            var response = await fetch(form.action, {
+              method: "POST",
+              headers: { "X-CSRFToken": tokenInput ? tokenInput.value : "" },
+            });
+            var data = await response.json();
+            if (data.opened) {
+              showStatus("Caja abierta correctamente.", successClass);
+            } else {
+              showStatus(
+                "Error: " + (data.error || "No se pudo abrir la caja"),
+                errorClass
               );
-              break;
             }
+          } catch (error) {
+            showStatus("Error inesperado: " + error.message, errorClass);
+          } finally {
+            openBtn.disabled = false;
+            openBtnLabel.textContent = "Abrir Caja Registradora";
           }
-        }
-        return cookieValue;
-      }
+        });
+      })();
     </script>
   </body>
 </html>

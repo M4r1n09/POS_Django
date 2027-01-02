@@ -43,11 +43,24 @@
   text-align: right;
 }
 
-/* El login no carga Bootstrap: se acota el box-sizing a esa pantalla. */
+/* Linea punteada que separa secciones en los tickets. */
+@utility rule-dashed {
+  border-top: 1px dashed var(--color-ink);
+}
+
+/* Las pantallas que no cargan Bootstrap acotan el box-sizing a su raiz. */
 .login-page,
 .login-page *,
 .login-page *::before,
-.login-page *::after {
+.login-page *::after,
+.cash-page,
+.cash-page *,
+.cash-page *::before,
+.cash-page *::after,
+.ticket-page,
+.ticket-page *,
+.ticket-page *::before,
+.ticket-page *::after {
   box-sizing: border-box;
 }
 

@@ -465,7 +465,7 @@ def BorrarProductoview(request):
 
 def export_pdf_view(request, id, iva):
     # print(id)
-    template = get_template("ticket.html")
+    template = get_template("ventas/ticket.html")
     # print(id)
     subtotal = 0
     iva_suma = 0
@@ -493,13 +493,12 @@ def export_pdf_view(request, id, iva):
     response = HttpResponse(content_type="application/pdf")
     response["Content-Disposition"] = "inline; ticket.pdf"
     css_url = os.path.join(
-        settings.BASE_DIR, "index\static\index\css/bootstrap.min.css"
+        settings.BASE_DIR, "ventas", "static", "css", "tailwind-pdf.css"
     )
-    # HTML(string=html_template).write_pdf(target="ticket.pdf", stylesheets=[CSS(css_url)])
 
     font_config = FontConfiguration()
     HTML(string=html_template, base_url=request.build_absolute_uri()).write_pdf(
-        target=response, font_config=font_config, stylesheets=[CSS(css_url)]
+        target=response, font_config=font_config, stylesheets=[CSS(filename=css_url)]
     )
 
     return response

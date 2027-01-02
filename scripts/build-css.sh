@@ -12,6 +12,7 @@ set -euo pipefail
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENTRADA="$RAIZ/assets/css/input.css"
 SALIDA="$RAIZ/ventas/static/css/tailwind.css"
+SALIDA_PDF="$RAIZ/ventas/static/css/tailwind-pdf.css"
 
 # El binario puede estar en dos sitios:
 #   1. tools/tailwind/  -> desarrollo en el host, vendorizado a mano
@@ -35,13 +36,25 @@ fi
 ARGS=(-i "$ENTRADA" -o "$SALIDA" --cwd "$RAIZ")
 
 if [[ "${1:-}" == "--watch" ]]; then
-  ARGS+=(--watch --poll=500)
+  ARGS+=(--watch=always --poll=500)
 else
   ARGS+=(--minify)
 fi
 
-"$BIN" "${ARGS[@]}"
-
-if [[ "${1:-}" != "--watch" ]]; then
+if [[ "${1:-}" == "--watch" ]]; then
+  "$BIN" "${ARGS[@]}" &
+  WATCH_PID=$!
+  trap 'kill "$WATCH_PID" 2>/dev/null || true' EXIT
+  while kill -0 "$WATCH_PID" 2>/dev/null; do
+    if [[ ! -f "$SALIDA_PDF" || "$SALIDA" -nt "$SALIDA_PDF" ]]; then
+      python3 "$RAIZ/scripts/build-css-pdf.py" "$SALIDA" "$SALIDA_PDF"
+    fi
+    sleep 0.5
+  done
+  wait "$WATCH_PID"
+else
+  "$BIN" "${ARGS[@]}"
+  python3 "$RAIZ/scripts/build-css-pdf.py" "$SALIDA" "$SALIDA_PDF"
   echo "ok: $SALIDA ($(wc -c <"$SALIDA") bytes)"
+  echo "ok: $SALIDA_PDF ($(wc -c <"$SALIDA_PDF") bytes)"
 fi
